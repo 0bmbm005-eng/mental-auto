@@ -1,0 +1,2 @@
+import pathlib,json,hashlib
+p=pathlib.Path(__file__).resolve().parent;t=pathlib.Path('/Users/kei/projects/KG/mental-auto/memory/2026年11月28日.md');guard=json.loads((p/'followup-guard.json').read_text())['sha256'];assert hashlib.sha256(t.read_bytes()).hexdigest()==guard,'Note changed';t.write_bytes((p/'2026年11月28日-followup.md').read_bytes());assert t.read_bytes()==(p/'2026年11月28日-followup.md').read_bytes();print('Follow-up saved and verified')

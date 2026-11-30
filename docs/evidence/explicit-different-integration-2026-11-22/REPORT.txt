@@ -1,0 +1,24 @@
+2026-11-22 JST explicit-different 統合判定指示の限定検証
+ブランチ: codex/restore-hiragana-modifiers
+HEAD: ac37f189dd1673b92a23721a7475f9c4e1dffd44
+前回資料: /Users/kei/.codex/visualizations/2026/11/20/01a1f8da-a986-7b32-a555-4b8ca6ff7624/explicit-different-output-review-20261121/
+REVIEW.txt・human-authored-design-example.json・HANDOFF.txtを読了。11月のvisualizations内で見つかった引き継ぎはこのHANDOFF.txtのみ。
+
+目的: 実施候補最終化前の統合判定指示により、重複と古い対象の残存が消え、未実施誤分類が再発しないか確認。
+期待値・Schema・入力・モデル設定はv3から維持。追加指示、差分、A/B/Cと共通基準、SHA-256を送信前に固定。
+qwen3.5:9b / think=false / temperature=0 / seed=42 / num_predict=512 / timeout=180秒。
+モデルdigest: c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a。
+Ollamaは前回0.40.16、今回は0.40.17。この環境差により指示だけの効果とは断定できない。
+実行は新規1件1回のみ、stopで正常終了。再試行なし。設計例はモデルへ送信せず、試行・成功に数えない。
+
+結果: 全体不合格 0/1（過去系列とは別集計）。
+A: 翌日1件で件数合格（v3は2件）。ただし正しい統合に成功したとはいえない。
+B: 不合格。「昨日と同じ鏡」が有効対象に残る。
+C: 実施自体を未実施とする出力は観測せず。nonperformedなし、有効な拭く実施は残る。
+ただし訂正文全体をretractedとして除外しており、正しい対象と訂正根拠の保持・除外の意味整合は不合格。
+構造・日付・当日引用一致・辞書形・前日1件の保持は合格。引用一致は意味の正しさを保証しない。
+
+未解決: 訂正後の対象選択と訂正の意味処理。再現性・回帰・未知入力・後段の対象照合/最終統合は未検証。
+次の作業1つ: 今回の生応答を原文と対応付け、訂正文をretractedにした判断が現行指示のどこで逆転し得るかを静的レビューする（追加モデル実行なし）。
+既存ファイルと前回資料のSHA-256、git statusの一致を確認。本体変更・採用・コミット・pushなし。
+今回の追加は本検証の証跡ディレクトリのみ。

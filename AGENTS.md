@@ -10,7 +10,7 @@
 - `--stats` は実装済み
 - `--advice` は直近3件の日次ログと振り返り質問の表示、Ollamaによる助言生成のCLI接続まで実装済み
 - same-day append は実装済み
-- `--mirror-stats` / `--mirror-advice` / `mirror-logs` は未実装
+- `--sync-mirrors` / `--mirror-stats` / `--mirror-advice` は実装済み。Markdownを正本とする派生JSONを明示的に同期する
 - `npm run doctor` は実装済みで、ローカル基本状態の確認に使える
 - `--safe-share` は実装済みで、AI 共有前の最低限マスクに使える
 
@@ -69,10 +69,12 @@ node dist/index.js "確認メモ"
 
 ### CLI オプションの実装状況
 
-以下は現時点では未実装。
+以下は2026-11-29に実装済み。
 
 - `--mirror-stats`
 - `--mirror-advice`
+
+生成は `--sync-mirrors`。古い・不足したmirrorはエラーにする。`--grounded-advice` は引用一致を検証するJSON v2の別経路で、意味分類や網羅性は保証しない。`--select-modifiers FILE` は候補生成・位置付き選択のCLI入口（既定preview、`--run-selection`で送信）。Pythonは `MENTAL_AUTO_PYTHON` で指定可能。
 
 `--stats` は実装済み。
 
@@ -135,7 +137,7 @@ npm test
 
 - `mental-auto` は現時点では高度な分析 CLI ではない
 - 通常の `--advice` は AI なしで動作し、`--advice-provider ollama` を追加すると AI による助言を生成する
-- `mirror-logs` はまだ存在しない
+- `mirror-logs` はMarkdownから明示同期する派生JSONで、正本ではない
 - same-day append は実装済み
 - 同日再実行では既存ログを上書きせず、新しいエントリを末尾に追記する
 

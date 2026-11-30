@@ -1,0 +1,214 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f7fc"><meta name="description" content="言葉をタップして回答する、1問ずつの範囲チェック。"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'"><title>ことばの範囲チェック</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#172b46;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:17px;line-height:1.7}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1e64e6;outline-offset:3px}[hidden]{display:none!important}header,main,footer{max-width:760px;margin:auto;padding:18px 20px}header{padding-bottom:0}.brand{font-size:15px;font-weight:700;letter-spacing:.04em;color:#49627e;margin:0 0 12px}.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}#progress{font-weight:700}progress{width:100%;height:7px;accent-color:#285edb;margin:15px 0 0}.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#586d85;font-size:14px;margin:4px 0 10px}h1{font-size:clamp(23px,5.5vw,30px);line-height:1.5;margin:4px 0 14px;letter-spacing:.015em}h2{font-size:21px;margin-top:0}p{margin:12px 0}details{margin:14px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;color:#425d81;text-decoration:underline;text-underline-offset:4px}.card{background:white;border:1px solid #dfe7f0;border-radius:20px;padding:20px;margin:12px 0 18px;box-shadow:0 5px 24px #20345a06}#sentence{white-space:pre-wrap;line-height:2.8;margin:5px 0 15px;overflow-wrap:anywhere}.word{display:inline-block;min-height:44px;min-width:44px;padding:4px 7px;margin:3px 2px;border:1px solid #cad8e8;border-radius:8px;background:#f7faff;color:#172b46;font-size:18px;line-height:1.6;vertical-align:baseline}.word[aria-pressed="true"]{background:#dbe9ff;border-color:#3972d8;box-shadow:inset 0 -2px #3972d8}mark{display:inline-block;background:#ffe3a0;color:#573b00;border-radius:5px;padding:1px 6px;margin:0 3px;font-weight:750;line-height:1.8}.sentence-tail{line-height:2;font-size:18px}#tap-help{font-size:15px;color:#49627e;margin-top:0}.selection-heading{font-size:14px;color:#58708d;font-weight:700;letter-spacing:.04em;margin:0}.selected-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e6edf7;white-space:pre-wrap;overflow-wrap:anywhere}.empty-selection{color:#7b899c;font-size:16px}.text-button{border:0;background:transparent;color:#3d5c85;min-height:44px;padding:8px 10px;font-size:15px;white-space:nowrap}.subtle{font-size:14px;color:#58708d}#actions{position:sticky;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#f4f7fcf5;backdrop-filter:blur(12px);border-top:1px solid #dfe7f0;z-index:2}.action-inner{max-width:720px;margin:auto;display:grid;grid-template-columns:1fr 1.3fr;gap:12px}.primary,.secondary{min-height:52px;border-radius:12px;padding:10px 16px;font-weight:700;border:1px solid #b9cbe0}.primary{background:#285edb;color:white;border-color:#285edb}.secondary{background:white;color:#365578}.finish-actions{display:flex;flex-direction:column;gap:12px}.option{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:15px}.option input{width:20px;height:20px;flex-shrink:0;margin-top:4px}.reviewer-label{display:block;font-size:15px}.reviewer-label input{display:block;width:100%;border:1px solid #b9cbe0;border-radius:8px;padding:10px;margin:6px 0 14px;font-size:16px}.file-label{display:block;font-size:15px;margin:14px 0}.file-label input{display:block;width:100%;margin:8px 0;font-size:15px}#notice{max-width:720px;margin:0 auto;padding:0 20px;color:#7e390d;font-size:15px}footer{font-size:14px;color:#60718a;padding-bottom:28px;overflow-wrap:anywhere}.practice{font-size:16px}.options{border-top:1px solid #e6edf7;padding-top:6px}#credit{font-size:13px;margin-top:20px}#storage-status{max-width:100%}@media(max-width:400px){header,main,footer{padding-left:16px;padding-right:16px}.card{padding:16px}#actions{padding-left:16px;padding-right:16px}.word{padding-left:6px;padding-right:6px}}
+</style></head><body><noscript>この回答画面はJavaScriptが使えるブラウザで開いてください。</noscript>
+<header><p class="brand">ことばの範囲チェック</p><div class="top-row"><button id="back" class="text-button" type="button">戻る</button><span id="progress"></span><button id="export-top" class="text-button" type="button">途中で保存</button></div><progress id="progress-bar" value="0" max="1" aria-label="回答の進み具合"></progress><div class="meta"><span id="answered"></span><span id="storage-status" role="status"></span></div></header>
+<main><section id="question-view"><h1 id="question"></h1><details><summary>答え方を見る</summary><div class="practice"><p>説明の最初と最後の言葉をタップすると、その間が選ばれます。黄色い言葉は含めません。</p><p>例：昨日焼いた<strong>パン</strong>を食べた。<br>「どんなパン？」なら「昨日焼いた」を選びます。これは練習例です。</p><p>一つに決まらない場合は「わからない」で大丈夫です。「いつ・どこで・何回」も説明の一部だと思えば一緒に選びます。</p></div></details><article class="card"><p id="tap-help"></p><div id="sentence" aria-label="原文。黄色い言葉より前をタップして選択"></div><div class="options"><label class="option"><input id="character-mode" type="checkbox">細かく選びたいときは、1文字ずつ表示</label></div></article>
+<article class="card"><p class="selection-heading">選んだ部分</p><div id="selection" aria-live="polite"></div><details><summary>ほかの読み方も答えたいとき</summary><p class="subtle">今の範囲を残して、もう一つ選べます。</p><button id="add-reading" class="secondary" type="button">別の読み方を追加</button></details></article><button id="no-description" class="text-button" type="button">説明する部分はない</button></section>
+<section id="finish-view" hidden><article class="card"><h1 id="finish-count"></h1><p id="finish-detail"></p><p>回答はこのブラウザに保存されます。依頼した人へ渡すときは、下のボタンから回答ファイルを共有してください。</p><label class="option"><input id="blind" type="checkbox">モデルや他の人の回答を見ず、自分で考えて答えました</label><div class="finish-actions"><button id="export" class="primary" type="button">回答を保存・共有</button><button id="copy" class="secondary" type="button">回答をコピー</button><button id="review-again" class="secondary" type="button">回答を見直す</button></div></article><button id="new-review" class="text-button" type="button">別の人の回答を始める</button></section>
+<details><summary>名前・保存した回答の読み込み</summary><label class="reviewer-label">ニックネーム（そのままでも大丈夫です）<input id="reviewer" type="text" maxlength="100" autocomplete="off"></label><label class="file-label">保存した回答を読み込む<input id="load" type="file" accept="application/json,.json"></label><button id="copy-top" class="secondary" type="button">回答をコピー</button><p class="subtle">同じブラウザで再開できます。別の端末に移るときは、回答ファイルを保存して読み込んでください。</p></details></main>
+<p id="notice" role="status"></p><section id="copy-area" hidden style="max-width:720px;margin:auto;padding:20px"><label for="copy-data">回答データ（長押しでコピー）</label><textarea id="copy-data" readonly style="width:100%;min-height:180px;font-size:16px"></textarea></section><div id="actions"><div class="action-inner"><button id="unsure" class="secondary" type="button">わからない</button><button id="next" class="primary" type="button">次へ</button></div></div>
+<footer>回答は自動送信されません。途中でもファイルに保存できます。<p id="credit"></p></footer>
+<script id="packet" type="application/json">{"sourceSha256":"339362555d9b671e23716a793c68620ce27817ae35f56b94e2a1c19083115d94","cases":[{"caseId":"p1","source":"玄関で拾った手袋を乾かした。","target":{"coreQuote":"手袋","start":6,"end":8,"mentionId":"p1:target"}},{"caseId":"p2","source":"玄関で、拾った手袋を乾かした。","target":{"coreQuote":"手袋","start":7,"end":9,"mentionId":"p2:target"}},{"caseId":"p3","source":"拾った手袋を玄関で乾かした。","target":{"coreQuote":"手袋","start":3,"end":5,"mentionId":"p3:target"}},{"caseId":"p4","source":"庭から運んだ鉢を棚に置いた。","target":{"coreQuote":"鉢","start":6,"end":7,"mentionId":"p4:target"}},{"caseId":"f1","source":"毎週洗っていたタオルを畳んだ。","target":{"coreQuote":"タオル","start":7,"end":10,"mentionId":"f1:target"}},{"caseId":"f2","source":"毎週、洗っていたタオルを畳んだ。","target":{"coreQuote":"タオル","start":8,"end":11,"mentionId":"f2:target"}},{"caseId":"f3","source":"洗っていたタオルを毎週畳んだ。","target":{"coreQuote":"タオル","start":5,"end":8,"mentionId":"f3:target"}},{"caseId":"f4","source":"ときどき借りていた辞書を返した。","target":{"coreQuote":"辞書","start":9,"end":11,"mentionId":"f4:target"}},{"caseId":"m1","source":"作業台で何度も磨いた金具を取り付けた。","target":{"coreQuote":"金具","start":10,"end":12,"mentionId":"m1:target"}},{"caseId":"m2","source":"何度も、作業台で磨いた金具を取り付けた。","target":{"coreQuote":"金具","start":11,"end":13,"mentionId":"m2:target"}},{"caseId":"n1","source":"窓辺で育てていた\n苗を植え替えた。","target":{"coreQuote":"苗","start":9,"end":10,"mentionId":"n1:target"}},{"caseId":"r1","source":"庭で育てた苗を並べ、温室で育てた苗を運んだ。","target":{"coreQuote":"苗","start":16,"end":17,"mentionId":"r1:target"}},{"caseId":"u1","source":"😀港で見つけた浮きを片付けた。","target":{"coreQuote":"浮き","start":7,"end":9,"mentionId":"u1:target"}},{"caseId":"q1","source":"「毎朝読んだ」と書かれたノートを閉じた。","target":{"coreQuote":"ノート","start":12,"end":15,"mentionId":"q1:target"}},{"caseId":"l1","source":"朝は雨だった。傘を干し、靴を拭き、机の上を片付けた。昼には雨がやみ、玄関の湿り気も消えた。夕方、倉庫で長く使っていた脚立を物置に戻した。","target":{"coreQuote":"脚立","start":58,"end":60,"mentionId":"l1:target"}},{"caseId":"l2","source":"倉庫で長く使っていた脚立を物置に戻した。朝は雨だった。傘を干し、靴を拭き、机の上を片付けた。昼には雨がやみ、玄関の湿り気も消えた。","target":{"coreQuote":"脚立","start":10,"end":12,"mentionId":"l2:target"}}],"attribution":"mental-auto project evaluation inputs","source":"New blind supplement; no model answers or author span expectations. Not sent to Ollama before human annotation."}</script><script type="module">/** Browser-local annotation state. No model predictions or proposed answer ranges. */
+const decisions = ['annotated', 'ambiguous', 'not-relative-clause', 'unresolved'];
+const plainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const exactKeys = (value, keys) => plainObject(value) && Object.keys(value).sort().join(',') === [...keys].sort().join(',');
+function validSpan(input, span) {
+  return exactKeys(span, ['quote', 'start', 'end']) && typeof span.quote === 'string' && span.quote.trim().length > 0 &&
+    Number.isInteger(span.start) && Number.isInteger(span.end) && span.start >= 0 && span.start < span.end && span.end <= input.target.start &&
+    Array.from(input.source).slice(span.start, span.end).join('') === span.quote;
+}
+function validateReview(packet, review) {
+  if (!exactKeys(review, ['schemaVersion', 'sourceSha256', 'annotator', 'items']) || review.schemaVersion !== 1 || review.sourceSha256 !== packet.sourceSha256 ||
+    !exactKeys(review.annotator, ['id', 'kind', 'method', 'independenceDeclared']) || typeof review.annotator.id !== 'string' || !review.annotator.id.trim() ||
+    !['human', 'model', 'author'].includes(review.annotator.kind) || !['blind-review', 'assisted-review', 'self-review'].includes(review.annotator.method) ||
+    typeof review.annotator.independenceDeclared !== 'boolean' || !Array.isArray(review.items) ||
+    review.annotator.independenceDeclared && (review.annotator.kind !== 'human' || review.annotator.method !== 'blind-review')) throw Error('この問題の回答ファイルではないか、形式が正しくありません。');
+  const seen = new Set();
+  for (const item of review.items) {
+    const input = packet.cases.find(c => c.caseId === item?.caseId);
+    if (!input || seen.has(item.caseId) || !exactKeys(item, ['caseId', 'decision', 'spans', 'note']) || !decisions.includes(item.decision) || typeof item.note !== 'string' || !Array.isArray(item.spans)) throw Error('回答の項目が正しくありません。');
+    seen.add(item.caseId);
+    if (item.spans.some(s => !validSpan(input, s)) || new Set(item.spans.map(s => `${s.start}:${s.end}`)).size !== item.spans.length) throw Error('回答の範囲が原文と一致しません。');
+    if (item.decision === 'annotated' ? item.spans.length !== 1 : item.decision === 'ambiguous' ? item.spans.length < 2 || !item.note.trim() : item.spans.length !== 0 || !item.note.trim()) throw Error('回答の種類と範囲が一致しません。');
+  }
+  return review;
+}
+function emptyDraft() { return { alternatives: [], range: null, anchor: null }; }
+function createState(packet, id) {
+  return { version: 1, sourceSha256: packet.sourceSha256, index: 0,
+    review: { schemaVersion: 1, sourceSha256: packet.sourceSha256,
+      annotator: { id, kind: 'human', method: 'assisted-review', independenceDeclared: false },
+      items: packet.cases.map(c => ({ caseId: c.caseId, decision: 'unresolved', spans: [], note: '未回答' })) },
+    drafts: packet.cases.map(emptyDraft), completed: packet.cases.map(() => false) };
+}
+function prefixUnits(input, mode = 'words') {
+  const text = Array.from(input.source).slice(0, input.target.start).join('');
+  const pieces = mode === 'characters' || typeof Intl.Segmenter !== 'function'
+    ? Array.from(text) : [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)].map(s => s.segment);
+  let start = 0;
+  return pieces.map(quote => { const span = { quote, start, end: start + Array.from(quote).length }; start = span.end; return span; });
+}
+function tapUnit(input, draft, unit) {
+  if (!validSpan(input, unit)) throw Error('黄色い言葉より前の部分を選んでください。');
+  const anchor = draft.anchor;
+  if (!anchor) return { ...draft, anchor: { ...unit }, range: { ...unit } };
+  const start = Math.min(anchor.start, unit.start), end = Math.max(anchor.end, unit.end);
+  return { ...draft, anchor: null, range: { quote: Array.from(input.source).slice(start, end).join(''), start, end } };
+}
+function addAlternative(draft) {
+  if (!draft.range) throw Error('先に範囲を選んでください。');
+  if (draft.alternatives.some(s => s.start === draft.range.start && s.end === draft.range.end)) throw Error('同じ範囲は追加済みです。');
+  return { alternatives: [...draft.alternatives, { ...draft.range }], range: null, anchor: null };
+}
+function commitAnswer(packet, state, special = null) {
+  const i = state.index, input = packet.cases[i], draft = state.drafts[i];
+  if (!input) throw Error('問題がありません。');
+  let item;
+  if (special) {
+    if (!['unresolved', 'not-relative-clause'].includes(special)) throw Error('回答の種類が正しくありません。');
+    item = { caseId: input.caseId, decision: special, spans: [], note: special === 'unresolved' ? '回答者が「わからない」を選択（理由未記入）' : '回答者が「説明部分なし」を選択（理由未記入）' };
+    state.drafts[i] = emptyDraft();
+  } else {
+    const spans = [...draft.alternatives, ...(draft.range ? [draft.range] : [])].filter((s, index, all) => all.findIndex(v => v.start === s.start && v.end === s.end) === index);
+    if (!spans.length || spans.some(s => !validSpan(input, s))) throw Error('範囲を選ぶか、「わからない」を押してください。');
+    item = { caseId: input.caseId, decision: spans.length > 1 ? 'ambiguous' : 'annotated', spans: spans.map(s => ({ ...s })), note: spans.length > 1 ? '回答者が複数の読み方を選択（理由未記入）' : '' };
+  }
+  state.review.items[i] = item; state.completed[i] = true; state.index = Math.min(i + 1, packet.cases.length);
+  return state;
+}
+function validateSavedState(packet, state) {
+  if (!exactKeys(state, ['version', 'sourceSha256', 'index', 'review', 'drafts', 'completed']) || state.version !== 1 || state.sourceSha256 !== packet.sourceSha256 ||
+    !Number.isInteger(state.index) || state.index < 0 || state.index > packet.cases.length || !Array.isArray(state.drafts) || state.drafts.length !== packet.cases.length ||
+    !Array.isArray(state.completed) || state.completed.length !== packet.cases.length || state.completed.some(v => typeof v !== 'boolean')) throw Error('途中保存の形式が正しくありません。');
+  validateReview(packet, state.review);
+  if (state.review.items.length !== packet.cases.length || state.review.items.some((item, i) => item.caseId !== packet.cases[i].caseId)) throw Error('途中保存の問題順が一致しません。');
+  state.drafts.forEach((draft, i) => {
+    if (!exactKeys(draft, ['alternatives', 'range', 'anchor']) || !Array.isArray(draft.alternatives) || draft.alternatives.some(s => !validSpan(packet.cases[i], s)) ||
+      draft.range !== null && !validSpan(packet.cases[i], draft.range) || draft.anchor !== null && !validSpan(packet.cases[i], draft.anchor)) throw Error('途中保存の選択範囲が正しくありません。');
+  });
+  return state;
+}
+function importReview(packet, review) {
+  validateReview(packet, review);
+  const state = createState(packet, review.annotator.id); state.review.annotator = { ...review.annotator };
+  for (const item of review.items) {
+    const i = packet.cases.findIndex(c => c.caseId === item.caseId);
+    state.review.items[i] = structuredClone(item);
+    const spans = item.spans.map(s => ({ ...s })); state.drafts[i] = { alternatives: spans.slice(0, -1), range: spans.at(-1) ?? null, anchor: null };
+    state.completed[i] = item.decision !== 'unresolved' || item.note === '回答者が「わからない」を選択（理由未記入）';
+  }
+  const first = state.completed.indexOf(false); state.index = first < 0 ? packet.cases.length : first;
+  return state;
+}
+
+const packet = JSON.parse(document.getElementById('packet').textContent);
+const $ = id => document.getElementById(id);
+const storageKey = 'mental-auto:annotation-tap:v1:' + packet.sourceSha256;
+const newId = () => '確認者-' + (globalThis.crypto?.randomUUID?.().slice(0, 8) ?? Math.random().toString(36).slice(2, 10));
+let state = createState(packet, newId()), mode = 'words', storageProblem = false;
+try { const raw = localStorage.getItem(storageKey); if (raw) state = validateSavedState(packet, JSON.parse(raw)); }
+catch { storageProblem = true; }
+function tell(text) { $('notice').textContent = text; }
+function persist() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); storageProblem = false; }
+  catch { storageProblem = true; }
+  $('storage-status').textContent = storageProblem ? '自動保存できません。閉じる前に回答を保存してください。' : 'このブラウザに自動保存';
+}
+function chosen(draft) { return [...draft.alternatives, ...(draft.range ? [draft.range] : [])]; }
+function render() {
+  const input = packet.cases[state.index], finished = !input;
+  $('question-view').hidden = finished; $('finish-view').hidden = !finished; $('actions').hidden = finished;
+  const count = state.completed.filter(Boolean).length;
+  $('progress').textContent = finished ? '回答を保存できます' : `${state.index + 1} / ${packet.cases.length}`;
+  $('progress-bar').value = count; $('progress-bar').max = packet.cases.length;
+  $('answered').textContent = `${count}問を記録`;
+  $('back').disabled = state.index === 0;
+  $('reviewer').value = state.review.annotator.id;
+  $('blind').checked = state.review.annotator.independenceDeclared;
+  $('character-mode').checked = mode === 'characters';
+  if (finished) {
+    const unsure = state.review.items.filter((item, i) => state.completed[i] && item.decision === 'unresolved').length;
+    $('finish-count').textContent = `${count}問、おつかれさまでした。`;
+    $('finish-detail').textContent = unsure ? `「わからない」も${unsure}件、そのまま残しています。` : '選んだ範囲を記録しました。';
+    return;
+  }
+  const draft = state.drafts[state.index], spans = chosen(draft);
+  $('question').textContent = `「${input.target.coreQuote}」は、どんな${input.target.coreQuote}？`;
+  $('sentence').replaceChildren();
+  for (const unit of prefixUnits(input, mode)) {
+    if (!unit.quote.trim()) { $('sentence').append(document.createTextNode(unit.quote)); continue; }
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'word'; button.textContent = unit.quote;
+    button.dataset.start = String(unit.start); button.dataset.end = String(unit.end);
+    const selected = spans.some(s => s.start <= unit.start && s.end >= unit.end);
+    button.setAttribute('aria-pressed', String(selected));
+    button.onclick = () => { state.drafts[state.index] = tapUnit(input, draft, unit); tell(''); persist(); render(); };
+    $('sentence').append(button);
+  }
+  const chars = Array.from(input.source), target = document.createElement('mark');
+  target.textContent = chars.slice(input.target.start, input.target.end).join(''); $('sentence').append(target);
+  const tail = document.createElement('span'); tail.className = 'sentence-tail'; tail.textContent = chars.slice(input.target.end).join(''); $('sentence').append(tail);
+  $('tap-help').textContent = draft.anchor ? '終わりの言葉をタップ。同じ言葉だけなら、そのまま「次へ」。' : draft.range ? '選び直すときは、最初の言葉からもう一度タップ。' : '説明の最初と最後の言葉をタップ。黄色い言葉は含めません。';
+  $('selection').replaceChildren();
+  if (!spans.length) { const empty = document.createElement('p'); empty.className = 'empty-selection'; empty.textContent = 'まだ選んでいません'; $('selection').append(empty); }
+  spans.forEach((span, i) => {
+    const row = document.createElement('div'); row.className = 'selected-row';
+    const quote = document.createElement('span'); quote.textContent = span.quote; row.append(quote);
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'text-button'; remove.textContent = '外す';
+    remove.setAttribute('aria-label', `「${span.quote}」を外す`);
+    remove.onclick = () => { if (i < draft.alternatives.length) draft.alternatives.splice(i, 1); else { draft.range = null; draft.anchor = null; } persist(); render(); };
+    row.append(remove); $('selection').append(row);
+  });
+  $('next').disabled = spans.length === 0; $('add-reading').disabled = !draft.range;
+}
+function advance(special = null) {
+  try { commitAnswer(packet, state, special); tell(''); persist(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+  catch (error) { tell(error.message); }
+}
+$('next').onclick = () => advance();
+$('unsure').onclick = () => advance('unresolved');
+$('no-description').onclick = () => advance('not-relative-clause');
+$('back').onclick = () => { if (state.index > 0) { state.index--; tell(''); persist(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); } };
+$('add-reading').onclick = () => { try { state.drafts[state.index] = addAlternative(state.drafts[state.index]); persist(); render(); } catch (error) { tell(error.message); } };
+$('character-mode').onchange = () => { mode = $('character-mode').checked ? 'characters' : 'words'; render(); };
+$('reviewer').oninput = () => { if ($('reviewer').value.trim()) { state.review.annotator.id = $('reviewer').value.trim(); persist(); } };
+$('blind').onchange = () => { state.review.annotator.independenceDeclared = $('blind').checked; state.review.annotator.method = $('blind').checked ? 'blind-review' : 'assisted-review'; persist(); };
+async function exportAnswers() {
+  try {
+    validateReview(packet, state.review);
+    const file = new File([JSON.stringify(state.review, null, 2) + '\n'], 'annotation-review.json', { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'ことばの回答' }); tell('共有操作が完了しました。'); return; }
+      catch (error) { if (error.name === 'AbortError') { tell('共有を取り消しました。回答はこの画面に残っています。'); return; } }
+    }
+    const url = URL.createObjectURL(file), a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    tell('ファイル保存を開始しました。保存できない場合は「回答をコピー」を使ってください。');
+  } catch (error) { tell(error.name === 'AbortError' ? '共有を取り消しました。回答はこの画面に残っています。' : error.message); }
+}
+$('export').onclick = exportAnswers; $('export-top').onclick = exportAnswers;
+async function copyAnswers() {
+  const text = JSON.stringify(validateReview(packet, state.review), null, 2);
+  try { await navigator.clipboard.writeText(text); tell('回答をコピーしました。このまま依頼した人に貼り付けて渡せます。'); }
+  catch { $('copy-area').hidden = false; $('copy-data').value = text; $('copy-data').focus(); $('copy-data').select(); tell('下の回答データを長押ししてコピーできます。'); }
+}
+$('copy').onclick = copyAnswers; $('copy-top').onclick = copyAnswers;
+$('load').onchange = async event => {
+  try {
+    const file = event.target.files[0]; if (!file) return;
+    if (file.size > 5 * 1024 * 1024) throw Error('回答ファイルが大きすぎます。');
+    const imported = importReview(packet, JSON.parse(await file.text()));
+    if (state.completed.some(Boolean) && !window.confirm('現在の画面を、読み込む回答に切り替えますか？')) return;
+    state = imported; persist(); render(); tell('回答を読み込みました。');
+  } catch (error) { tell(error.message); }
+  finally { event.target.value = ''; }
+};
+$('review-again').onclick = () => { state.index = 0; persist(); render(); };
+$('new-review').onclick = () => {
+  if (!window.confirm('この端末で別の回答を始めます。必要な回答ファイルは保存しましたか？')) return;
+  state = createState(packet, newId()); persist(); render(); tell('新しい回答を始めました。');
+};
+$('credit').textContent = [packet.attribution, packet.license, packet.source].filter(Boolean).join(' / ');
+if (storageProblem) $('storage-status').textContent = '途中保存を復元できませんでした。保存した回答ファイルを読み込めます。';
+else $('storage-status').textContent = 'このブラウザに自動保存';
+render();
+</script></body></html>

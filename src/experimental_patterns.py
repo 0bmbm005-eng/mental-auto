@@ -1,7 +1,8 @@
 """Postprocess optional daily targetQuote extraction with Janome."""
 import json
-import re
 import sys
+import re
+from datetime import date, timedelta
 from itertools import combinations
 from importlib.metadata import version
 
@@ -37,19 +38,48 @@ def correct_tail(target, action, tokenizer):
                 and particle.part_of_speech.split(",")[:2] == ["助詞", "格助詞"]
                 and verb.part_of_speech.startswith("動詞,")
                 and verb.base_form == action
-                and all(token.part_of_speech.startswith("助動詞,") for token in rest)
+                and (all(token.part_of_speech.startswith("助動詞,") for token in rest)
+                     or (len(rest) == 1 and rest[0].surface in ("て", "で")
+                         and rest[0].part_of_speech.startswith("助詞,接続助詞,")))
             ):
                 candidates.append("".join(token.surface for token in tokens[:i]))
     return candidates[0] if len(candidates) == 1 else target
 
 
-def expand_left(target, content):
+def expand_left(target, content, tokenizer):
     positions = [i for i in range(len(content)) if content.startswith(target, i)]
-    if len(positions) == 1:
-        modifier = re.search(r"[一-龯々〆ヶァ-ヿー]+の$", content[:positions[0]])
-        if modifier:
-            return modifier[0] + target
-    return target
+    if not target or len(positions) != 1:
+        return target
+    end = positions[0]
+    tokens = []
+    cursor = 0
+    for token in tokenizer.tokenize(content[:end]):
+        start = content.find(token.surface, cursor, end)
+        if start < 0 or not token.surface:
+            return target
+        cursor = start + len(token.surface)
+        tokens.append((token, start, cursor))
+    if not tokens or tokens[-1][2] != end:
+        return target
+    particle, start, _ = tokens[-1]
+    if particle.surface != "の" or not particle.part_of_speech.startswith("助詞,連体化,"):
+        return target
+    cursor = start
+    nouns = 0
+    prefix_seen = False
+    for token, left, right in reversed(tokens[:-1]):
+        if right != cursor or any(char.isspace() for char in token.surface):
+            break
+        kind = token.part_of_speech.split(",")[0]
+        if kind == "名詞" and not prefix_seen:
+            nouns += 1
+        elif kind == "接頭詞" and nouns:
+            prefix_seen = True
+        else:
+            break
+        start = left
+        cursor = left
+    return content[start:end] + target if nouns else target
 
 
 def lacks_target_information(left, right):
@@ -58,11 +88,21 @@ def lacks_target_information(left, right):
     return bool(short) and len(short) < len(long) and long.endswith(short)
 
 
+def action_summary(target, action, tokenizer):
+    # A compound action already has an object/recipient; do not invent its case.
+    if any(token.part_of_speech.startswith("助詞,格助詞,")
+           for token in tokenizer.tokenize(action)):
+        return target + "：" + action
+    return target + "を" + action
+
+
 def repeated_patterns(days, tokenizer, include_candidates=False):
     groups = {}
     quotes = {}
-    for day in days:
+    resolved_days = {}
+    for day in sorted(days, key=lambda d: d["date"]):
         content = day["content"]
+        resolved_today = []
         for pair in day["actions"]:
             target, action = pair["targetQuote"], pair["action"]
             if not target.strip() or not action.strip() or target == action or target not in content:
@@ -71,10 +111,22 @@ def repeated_patterns(days, tokenizer, include_candidates=False):
             target = correct_tail(target, action, tokenizer)
             if not target.strip() or target == action:
                 continue
-            target = expand_left(target, content).strip()
+            target = expand_left(target, content, tokenizer).strip()
+            reference = re.fullmatch(r"昨日と同じ(.+)", target)
+            if reference:
+                previous = str(date.fromisoformat(day["date"]) - timedelta(days=1))
+                matches = {t for t, a in resolved_days.get(previous, [])
+                           if a == action and t.endswith(reference.group(1))}
+                if len(matches) != 1:
+                    continue  # An unresolved reference must not become a literal target match.
+                target = matches.pop()
+            elif "同じ" in target or target.startswith(("その", "あの")):
+                continue
+            resolved_today.append((target, action))
             key = (TARGET_EQUIVALENTS.get(target, target), action.strip())
             groups.setdefault(key, set()).add(day["date"])
             quotes.setdefault(key, target)
+        resolved_days[day["date"]] = resolved_today
 
     retained = {key: set(dates) for key, dates in groups.items() if len(dates) >= 2}
     for (target, action), dates in groups.items():
@@ -82,7 +134,7 @@ def repeated_patterns(days, tokenizer, include_candidates=False):
         if any(left != right for left in dates for right in other):
             retained.setdefault((target, action), set()).update(dates | other)
     patterns = [
-        {"summary": target + "を" + action, "evidenceDates": sorted(dates)}
+        {"summary": action_summary(target, action, tokenizer), "evidenceDates": sorted(dates)}
         for (target, action), dates in sorted(retained.items())
     ]
 
@@ -106,8 +158,8 @@ def repeated_patterns(days, tokenizer, include_candidates=False):
             continue
         candidates.append({
             "targets": [quotes[left], quotes[right]],
-            "summary": left[0] + "を" + action,
-            "otherSummary": right[0] + "を" + action,
+            "summary": action_summary(left[0], action, tokenizer),
+            "otherSummary": action_summary(right[0], action, tokenizer),
             "evidenceDates": sorted(dates),
         })
     return {"patterns": patterns, "candidates": candidates}

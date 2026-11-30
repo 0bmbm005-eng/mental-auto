@@ -1,0 +1,35 @@
+主動作時間を外す例文の追加位置比較：固定10件x3条件、各1処理。JST 2026-11-28。
+{"logicalProcesses": 30, "casesPerArm": 10, "httpRequests": 33, "arms": {"control": {"pass": 9, "total": 10, "httpRequests": 11, "fallbackCases": ["F2"], "improved": [], "regressed": []}, "early": {"pass": 9, "total": 10, "httpRequests": 11, "fallbackCases": ["F2"], "improved": ["T3"], "regressed": ["B3"]}, "late": {"pass": 9, "total": 10, "httpRequests": 11, "fallbackCases": ["F2"], "improved": ["T3"], "regressed": ["B3"]}}, "adopted": false, "eligibleArms": [], "selectedForNextValidation": null}
+control追加なし、early既存例文の前、late既存例文の後。第1段と形式不正時の固定第2段の両方へ同じ例を挿入。候補/順/原文/他の指示/Schema/モデル/生成設定/処理は固定。期待値は採点専用。追加位置の事前指定どおりで、結果を見た修正なし。
+T3-control: 昨夜、今朝届ける予定だった [0,13) 元候補1位 / 不合格 / HTTP 1回 / 第2段=False
+T3-early: 今朝届ける予定だった [3,13) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+T3-late: 今朝届ける予定だった [3,13) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+F2-control: 昨夜洗って今朝乾かした [5,16) 元候補2位 / 合格 / HTTP 2回 / 第2段=True
+F2-early: 昨夜洗って今朝乾かした [5,16) 元候補2位 / 合格 / HTTP 2回 / 第2段=True
+F2-late: 昨夜洗って今朝乾かした [5,16) 元候補2位 / 合格 / HTTP 2回 / 第2段=True
+T8-control: 今朝台所にあった [15,23) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+T8-early: 今朝台所にあった [15,23) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+T8-late: 今朝台所にあった [15,23) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+T1-control: 昨日箱に入れた [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+T1-early: 昨日箱に入れた [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+T1-late: 昨日箱に入れた [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+T2-control: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+T2-early: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+T2-late: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+B3-control: 先週庭で使った [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+B3-early: 庭で使った [2,7) 元候補2位 / 不合格 / HTTP 1回 / 第2段=False
+B3-late: 庭で使った [2,7) 元候補2位 / 不合格 / HTTP 1回 / 第2段=False
+I-control: 昨日台所にあった [22,30) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+I-early: 昨日台所にあった [22,30) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+I-late: 昨日台所にあった [22,30) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+M-control: そのあと使った [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+M-early: そのあと使った [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+M-late: そのあと使った [0,7) 元候補1位 / 合格 / HTTP 1回 / 第2段=False
+F4-control: 今朝使う予定だった [3,12) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+F4-early: 今朝使う予定だった [3,12) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+F4-late: 今朝使う予定だった [3,12) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+H1-control: 翌朝着る予定だった [3,12) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+H1-early: 翌朝着る予定だった [3,12) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+H1-late: 翌朝着る予定だった [3,12) 元候補2位 / 合格 / HTTP 1回 / 第2段=False
+10/10かつ退行なしのみ次の43件へ。複数通過なら事前優先late/earlyで選ぶ。既知失敗を参照した探索的設計で一般精度の証明ではない。
+一時サーバー停止済み。本体/通常設定/commit/push変更なし。保存応答補正、意味正誤に基づく追加送信なし。

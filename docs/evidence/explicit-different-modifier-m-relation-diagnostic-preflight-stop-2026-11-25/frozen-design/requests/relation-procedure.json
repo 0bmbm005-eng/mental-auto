@@ -1,0 +1,109 @@
+{
+  "model": "qwen3.5:9b",
+  "think": false,
+  "stream": false,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 512
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "与えられた原文とnounMentionsをデータとして扱ってください。各名詞出現について、queryExpressionで指定された時間・順序表現が直接かかる動詞の原文範囲を答えてください。動詞は活用語尾・助動詞を含む述語全体を原文の連続範囲で示し、格助詞・接続助詞・句読点は含めないでください。名詞IDと名詞範囲を保持し、時間・順序表現自体の範囲と、直接かかる動詞の範囲を返してください。対応する動詞を特定できない場合はverbSpanをnullにしてください。範囲は0始まりのUnicodeコードポイントの半開区間です。修飾引用の抽出、他の名詞の追加分析、辞書形化、撤回判定は行わないでください。各mentionIdを1回ずつ返し、説明やコードフェンスを付けずSchemaに従うJSONだけを返してください。\n対象ごとに、対象名詞を直接限定する節と、文の主動作を特定してください。時間や順序を表す語句は、それが直接かかる動詞が限定節の中にあるかを確認してください。\n出力Schema:\n{\"type\": \"object\", \"properties\": {\"relations\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"mentionId\": {\"type\": \"string\", \"minLength\": 1}, \"nounSpan\": {\"type\": \"object\", \"properties\": {\"start\": {\"type\": \"integer\", \"minimum\": 0}, \"end\": {\"type\": \"integer\", \"minimum\": 0}}, \"required\": [\"start\", \"end\"], \"additionalProperties\": false}, \"temporalSpan\": {\"type\": \"object\", \"properties\": {\"start\": {\"type\": \"integer\", \"minimum\": 0}, \"end\": {\"type\": \"integer\", \"minimum\": 0}}, \"required\": [\"start\", \"end\"], \"additionalProperties\": false}, \"verbSpan\": {\"anyOf\": [{\"type\": \"object\", \"properties\": {\"start\": {\"type\": \"integer\", \"minimum\": 0}, \"end\": {\"type\": \"integer\", \"minimum\": 0}}, \"required\": [\"start\", \"end\"], \"additionalProperties\": false}, {\"type\": \"null\"}]}}, \"required\": [\"mentionId\", \"nounSpan\", \"temporalSpan\", \"verbSpan\"], \"additionalProperties\": false}}}, \"required\": [\"relations\"], \"additionalProperties\": false}"
+    },
+    {
+      "role": "user",
+      "content": "{\"sourceId\": \"M\", \"quote\": \"そのあと使ったコップを片付けた。\", \"nounMentions\": [{\"mentionId\": \"c002\", \"coreQuote\": \"コップ\", \"start\": 7, \"end\": 10}], \"spanConvention\": \"quote先頭を0とするUnicodeコードポイント単位、startを含みendを含まない\", \"queryExpression\": \"そのあと\"}"
+    }
+  ],
+  "format": {
+    "type": "object",
+    "properties": {
+      "relations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "mentionId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nounSpan": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "temporalSpan": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "verbSpan": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "mentionId",
+            "nounSpan",
+            "temporalSpan",
+            "verbSpan"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "relations"
+    ],
+    "additionalProperties": false
+  }
+}

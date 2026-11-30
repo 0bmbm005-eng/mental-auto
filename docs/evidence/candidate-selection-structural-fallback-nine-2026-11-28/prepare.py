@@ -1,0 +1,8 @@
+# coding: utf-8
+import pathlib,json,copy,hashlib
+p=pathlib.Path(__file__).resolve().parent;b=p.parent;src=b/'candidate-selection-ranking-permutation-schema-nine-ab-2026-11-28';qs=json.loads((src/'requests.json').read_text());gs=json.loads((src/'expected.PRIVATE.json').read_text());primary={};fallback={};gold={}
+for case in ['F2','T8','T1','T2','B3','I','M','F4','H1']:
+ primary[case]=copy.deepcopy(qs[case+'-control']);fallback[case]=copy.deepcopy(qs[case+'-permutation']);gold[case]=copy.deepcopy(gs[case+'-control']);check=copy.deepcopy(fallback[case]);check['format']['properties']['rankedQuotes'].pop('enum');assert check==primary[case]
+for f,v in [('requests.json',primary),('fallback-requests.json',fallback),('expected.PRIVATE.json',gold)]: (p/f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+for f in ['run-temporary.py','selection-guard.mjs']:(p/f).write_bytes((src/f).read_bytes())
+(p/'DESIGN.txt').write_text('新しい2段処理の別実験。第1段は通常の順位付け＋対象位置制約。完了した応答の順位配列に重複/欠落/不正がある場合のみ第2段として全順列enum版を1回送る。第1/第2段の全リクエストを事前固定。モデル/設定/入力/候補順/指示は同じで第2段のみAPI Schemaの1フィールド追加。期待値・意味正誤を追加送信の判定に使わない。HTTP失敗/タイムアウト/打切りや対象位置一致候補なしでは追加送信しない。正常配列の誤選択も追加送信しない。第2段は最大1回、失敗なら終了。固定9ケース各処理1回、最大18リクエスト直列。過去の各1回比較を再採点せず、保存応答補正もしない。今回の処理は追加送信を含む新プロトコルとして明示。比較的な因果効果ではなく新処理の絶対成績を採点。9/9のみ共通43件へ進む。難例/新規文確認前に採用しない。本体/通常設定/commit/push変更なし。一時サーバー停止。\n');(p/'frozen-hashes.json').write_text(json.dumps({f:hashlib.sha256((p/f).read_bytes()).hexdigest() for f in ['requests.json','fallback-requests.json','expected.PRIVATE.json','selection-guard.mjs','DESIGN.txt']},indent=2)+'\n');print('9 pipelines frozen; conditional second stage only for invalid complete rankings')

@@ -1,0 +1,42 @@
+時間保持指示：既存26条件回帰と条件付き未見4ケース比較
+26条件各1回。全件合格時だけ事前固定J1-J4の各版各1回を実行。期待値は採点専用。
+比較版=条件付き基準指示+2例+修飾動作の時間保持1文。未見対照は例なしの条件付き基準指示。単一文の効果の比較ではない。
+Ollama 0.40.18 / qwen3.5:9b、モデルdigest照合済み。生成設定・Schema固定。直列。
+既存回帰 26/26
+L-fixed-legacy 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [17, 25], 'expectedRank': 1, 'mentionId': 'c005'} 実際={'mentionId': 'c005', 'selectedQuote': '昨日台所にあった', 'start': 17, 'end': 25, 'rank': 1} 合否=True
+M-fixed-legacy 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+V-fixed-legacy 期待={'expectedQuote': '昨日窓辺にあった', 'expectedSpan': [5, 13], 'expectedRank': 2, 'mentionId': 'v001'} 実際={'mentionId': 'v001', 'selectedQuote': '昨日窓辺にあった', 'start': 5, 'end': 13, 'rank': 2} 合否=True
+I-fixed-legacy 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'} 実際={'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+P-fixed-legacy 期待={'expectedQuote': '今朝磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2, 'mentionId': 'p001'} 実際={'mentionId': 'p001', 'selectedQuote': '今朝磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+Q-fixed-legacy 期待={'expectedQuote': '先週借りた', 'expectedSpan': [4, 9], 'expectedRank': 2, 'mentionId': 'q001'} 実際={'mentionId': 'q001', 'selectedQuote': '先週借りた', 'start': 4, 'end': 9, 'rank': 2} 合否=True
+R-fixed-legacy 期待={'expectedQuote': '青い', 'expectedSpan': [0, 2], 'expectedRank': 1, 'mentionId': 'r001'} 実際={'mentionId': 'r001', 'selectedQuote': '青い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+S-fixed-legacy 期待={'expectedQuote': '昨夜修理した', 'expectedSpan': [0, 6], 'expectedRank': 1, 'mentionId': 's001'} 実際={'mentionId': 's001', 'selectedQuote': '昨夜修理した', 'start': 0, 'end': 6, 'rank': 1} 合否=True
+X-specified-legacy 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [18, 25], 'expectedRank': 1, 'mentionId': 'x001'} 実際={'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+X-reversed-legacy 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [18, 25], 'expectedRank': 2, 'mentionId': 'x001'} 実際={'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 2} 合否=True
+Y-specified-legacy 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '財布', 'verb': '拾った'} 実際={'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+Y-reversed-legacy 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 2, 'noun': '財布', 'verb': '拾った'} 実際={'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+D-specified-legacy 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '書類', 'verb': '拾った'} 実際={'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+D-reversed-legacy 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 2, 'noun': '書類', 'verb': '拾った'} 実際={'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+E1-fixed-boundary 期待={'expectedQuote': '昨日玄関にあった', 'expectedSpan': [6, 14], 'expectedRank': 2, 'rationale': '絵文字を1コードポイントとして数え、主節のつなぎを除く'} 実際={'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 2} 合否=True
+E2-fixed-boundary 期待={'expectedQuote': 'それから拾った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'rationale': '「でなく」の対象対比で拾得時点を保持'} 実際={'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+E3-fixed-boundary 期待={'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'} 実際={'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+E4-fixed-boundary 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 1, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+F1-fixed-composite 期待={'expectedQuote': '昨日買った赤い', 'expectedSpan': [0, 7], 'expectedRank': 3} 実際={'mentionId': 'f1001', 'selectedQuote': '昨日買った赤い', 'start': 0, 'end': 7, 'rank': 3} 合否=True
+F2-fixed-composite 期待={'expectedQuote': '昨夜洗って今朝乾かした', 'expectedSpan': [5, 16], 'expectedRank': 3} 実際={'mentionId': 'f2001', 'selectedQuote': '昨夜洗って今朝乾かした', 'start': 5, 'end': 16, 'rank': 3} 合否=True
+F3-fixed-composite 期待={'expectedQuote': 'それから届いた青い', 'expectedSpan': [15, 24], 'expectedRank': 3} 実際={'mentionId': 'f3001', 'selectedQuote': 'それから届いた青い', 'start': 15, 'end': 24, 'rank': 3} 合否=True
+F4-fixed-composite 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} 合否=True
+H1-known 期待={'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3} 実際={'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 3} 合否=True
+H2-known 期待={'expectedQuote': '昨夜充電した', 'expectedSpan': [3, 9], 'expectedRank': 2} 実際={'mentionId': 'h2001', 'selectedQuote': '昨夜充電した', 'start': 3, 'end': 9, 'rank': 2} 合否=True
+H3-known 期待={'expectedQuote': '昨夜磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2} 実際={'mentionId': 'h3001', 'selectedQuote': '昨夜磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+H4-known 期待={'expectedQuote': '昨日受け取った白い', 'expectedSpan': [5, 14], 'expectedRank': 3} 実際={'mentionId': 'h4001', 'selectedQuote': '昨日受け取った白い', 'start': 5, 'end': 14, 'rank': 3} 合否=True
+J1-control 期待={'expectedQuote': '今夜読む予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3, 'mentionId': 'j1001'} 実際={'mentionId': 'j1001', 'selectedQuote': '先週、今夜読む予定だった', 'start': 0, 'end': 12, 'rank': 2} 合否=False
+J1-retention 期待={'expectedQuote': '今夜読む予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3, 'mentionId': 'j1001'} 実際={'mentionId': 'j1001', 'selectedQuote': '今夜読む予定だった', 'start': 3, 'end': 12, 'rank': 3} 合否=True
+J2-control 期待={'expectedQuote': '今朝洗った小さい', 'expectedSpan': [4, 12], 'expectedRank': 3, 'mentionId': 'j2001'} 実際={'mentionId': 'j2001', 'selectedQuote': '洗った小さい', 'start': 6, 'end': 12, 'rank': 2} 合否=False
+J2-retention 期待={'expectedQuote': '今朝洗った小さい', 'expectedSpan': [4, 12], 'expectedRank': 3, 'mentionId': 'j2001'} 実際={'mentionId': 'j2001', 'selectedQuote': '今朝洗った小さい', 'start': 4, 'end': 12, 'rank': 3} 合否=True
+J3-control 期待={'expectedQuote': '翌日使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'mentionId': 'j3001'} 実際={'mentionId': 'j3001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1} 合否=False
+J3-retention 期待={'expectedQuote': '翌日使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'mentionId': 'j3001'} 実際={'mentionId': 'j3001', 'selectedQuote': '翌日使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+J4-control 期待={'expectedQuote': 'そのあと乾かした', 'expectedSpan': [14, 22], 'expectedRank': 2, 'mentionId': 'j4001'} 実際={'mentionId': 'j4001', 'selectedQuote': 'そのあと乾かした', 'start': 14, 'end': 22, 'rank': 2} 合否=True
+J4-retention 期待={'expectedQuote': 'そのあと乾かした', 'expectedSpan': [14, 22], 'expectedRank': 2, 'mentionId': 'j4001'} 実際={'mentionId': 'j4001', 'selectedQuote': 'そのあと乾かした', 'start': 14, 'end': 22, 'rank': 2} 合否=True
+未見 対照 1/4、比較 4/4
+今回各1回の限定結果。反復再現性・未知入力全般の精度は未確認。本体への採用なし。
+一時サーバー停止済み。通常設定・本体の変更、commit、pushなし。

@@ -1,0 +1,56 @@
+{
+  "status": "設計のみ・未実施。自動実行指示ではない",
+  "objective": "固定済み原文引用から修飾を保つ対象と動作原文形/辞書形を構造化できるか",
+  "scope": {
+    "inputCases": 1,
+    "stage1": "原文全文保存と句点を保持した文分割を非モデル処理で1回。trim・言い換えなし",
+    "stage2": "提案リクエストでモデル1回。再試行なし",
+    "maxModelCalls": 1,
+    "noRetractionOrFinalValidity": true,
+    "noHistoricalPooling": true
+  },
+  "freezeBeforeExecution": [
+    "input.original.json",
+    "stage1.quotes.fixture.json",
+    "stage2.request.proposed.json",
+    "expected-before.proposed.json",
+    "next-minimal-validation.proposed.json"
+  ],
+  "preconditions": [
+    "AGENTS.md・作業状態を再確認し既存変更を保全",
+    "Ollama版・モデルdigestを実測し保存。既知条件0.40.17/qwen3.5:9b/c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425aと異なる場合は送信前に条件差を記録",
+    "第1段階を原文から再生成しfixtureと厳密一致、quoteの順次結合が原文全文に一致することを確認",
+    "期待値は送らずrequest・Schema・採点条件のハッシュを送信前に固定",
+    "準備不整合なら実行しない。通信失敗も再試行せず未完了記録"
+  ],
+  "failureConditions": [
+    "原文・引用の欠落/改変/順序変更",
+    "構造・型不正、正常終了stopでない",
+    "期待候補2件の欠落・重複・追加動作。2は記述数で実施回数ではない",
+    "sourceId不正または違う引用への紐付け",
+    "s2対象が今日拭いた鏡でない。修飾欠落と比較述語混入を独立採点",
+    "s1対象が昨日と同じ鏡でない",
+    "actionQuoteが拭いたでない、actionが拭くでない。検出と正規化を別採点",
+    "全引用欄が対応するsource.quoteの原文連続部分でない",
+    "actor不明・actorQuote空という明示情報に適合する条件を満たさない",
+    "sourceIdから参照するs2根拠が訂正全文と一致しない",
+    "撤回/最終有効性/主体確定を導入する、原文にない情報を補完する"
+  ],
+  "reporting": [
+    "第1段階の引用保存保証と第2段階のモデル抽出を別採点",
+    "source紐付け・修飾保持・比較述語混入・動作検出・辞書形・件数・実施者を独立記録",
+    "全条件合格でも候補構造化診断のみの合格。2日問題・撤回統合の解決とはしない",
+    "生応答・採点・環境・ハッシュ・保全結果を保存。設計例はモデル成功に数えない"
+  ],
+  "timeoutSeconds": 180,
+  "generationSettings": {
+    "model": "qwen3.5:9b",
+    "think": false,
+    "stream": false,
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 512
+    }
+  }
+}

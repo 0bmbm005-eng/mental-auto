@@ -1,0 +1,25 @@
+候補差分の係り先分類による選択の比較 JST2026-11-28
+{"casesPerArm": 10, "controlPass": 5, "scopePass": 8, "improved": ["A1", "RGN1", "DHT4", "RGT2"], "regressed": ["T3"], "httpRequests": 20, "adopted": false, "eligibleForFullRegression": false}
+全候補順位付けの対照と、候補差分を修飾動作/主動作/接続と分類する新方式を比較。原文/元候補文言と順序/モデル/設定固定。新方式では差分比較データと専用指示/Schemaを追加。期待値は最終引用の採点だけに使用。係り先の中間判定に独立した正解ラベルはなく、正確性は未検証。新方式は1回のみで不正時も再送しない。
+{"caseId": "A1", "arm": "control", "selection": {"mentionId": "a1001", "selectedQuote": "玄関にあった", "start": 15, "end": 21, "rank": 3}, "originalCandidateRank": 3, "pass": false, "requestsSent": 1}
+{"caseId": "A1", "arm": "scope", "selection": {"mentionId": "a1001", "selectedQuote": "今朝玄関にあった", "start": 13, "end": 21, "rank": 2}, "originalCandidateRank": 2, "pass": true, "requestsSent": 1}
+{"caseId": "RGN1", "arm": "control", "selection": {"mentionId": "rgn1", "selectedQuote": "棚にあった", "start": 15, "end": 20, "rank": 2}, "originalCandidateRank": 2, "pass": false, "requestsSent": 1}
+{"caseId": "RGN1", "arm": "scope", "selection": {"mentionId": "rgn1", "selectedQuote": "今朝棚にあった", "start": 13, "end": 20, "rank": 3}, "originalCandidateRank": 3, "pass": true, "requestsSent": 1}
+{"caseId": "DHT4", "arm": "control", "selection": {"mentionId": "dht4", "selectedQuote": "寝室にあった", "start": 15, "end": 21, "rank": 1}, "originalCandidateRank": 1, "pass": false, "requestsSent": 1}
+{"caseId": "DHT4", "arm": "scope", "selection": {"mentionId": "dht4", "selectedQuote": "今朝寝室にあった", "start": 13, "end": 21, "rank": 3}, "originalCandidateRank": 3, "pass": true, "requestsSent": 1}
+{"caseId": "RGT1", "arm": "control", "selection": {"mentionId": "rgt1", "selectedQuote": "台所にあった", "start": 3, "end": 9, "rank": 1}, "originalCandidateRank": 1, "pass": false, "requestsSent": 1}
+{"caseId": "RGT1", "arm": "scope", "selection": {"mentionId": "rgt1", "selectedQuote": "台所にあった", "start": 3, "end": 9, "rank": 1}, "originalCandidateRank": 1, "pass": false, "requestsSent": 1}
+{"caseId": "RGT2", "arm": "control", "selection": {"mentionId": "rgt2", "selectedQuote": "倉庫で使った", "start": 3, "end": 9, "rank": 1}, "originalCandidateRank": 1, "pass": false, "requestsSent": 1}
+{"caseId": "RGT2", "arm": "scope", "selection": {"mentionId": "rgt2", "selectedQuote": "先週、倉庫で使った", "start": 0, "end": 9, "rank": 3}, "originalCandidateRank": 3, "pass": true, "requestsSent": 1}
+{"caseId": "T8", "arm": "control", "selection": {"mentionId": "t8001", "selectedQuote": "今朝台所にあった", "start": 15, "end": 23, "rank": 2}, "originalCandidateRank": 2, "pass": true, "requestsSent": 1}
+{"caseId": "T8", "arm": "scope", "selection": {"mentionId": "t8001", "selectedQuote": "今朝台所にあった", "start": 15, "end": 23, "rank": 2}, "originalCandidateRank": 2, "pass": true, "requestsSent": 1}
+{"caseId": "B3", "arm": "control", "selection": {"mentionId": "b3001", "selectedQuote": "先週庭で使った", "start": 0, "end": 7, "rank": 1}, "originalCandidateRank": 1, "pass": true, "requestsSent": 1}
+{"caseId": "B3", "arm": "scope", "selection": {"mentionId": "b3001", "selectedQuote": "先週庭で使った", "start": 0, "end": 7, "rank": 1}, "originalCandidateRank": 1, "pass": true, "requestsSent": 1}
+{"caseId": "M", "arm": "control", "selection": {"mentionId": "c002", "selectedQuote": "そのあと使った", "start": 0, "end": 7, "rank": 1}, "originalCandidateRank": 1, "pass": true, "requestsSent": 1}
+{"caseId": "M", "arm": "scope", "selection": {"mentionId": "c002", "selectedQuote": "そのあと使った", "start": 0, "end": 7, "rank": 1}, "originalCandidateRank": 1, "pass": true, "requestsSent": 1}
+{"caseId": "T3", "arm": "control", "selection": {"mentionId": "t3001", "selectedQuote": "今朝届ける予定だった", "start": 3, "end": 13, "rank": 2}, "originalCandidateRank": 2, "pass": true, "requestsSent": 1}
+{"caseId": "T3", "arm": "scope", "selection": {"mentionId": "t3001", "selectedQuote": "昨夜、今朝届ける予定だった", "start": 0, "end": 13, "rank": 1}, "originalCandidateRank": 1, "pass": false, "requestsSent": 1}
+{"caseId": "I", "arm": "control", "selection": {"mentionId": "c006", "selectedQuote": "昨日台所にあった", "start": 22, "end": 30, "rank": 2}, "originalCandidateRank": 2, "pass": true, "requestsSent": 1}
+{"caseId": "I", "arm": "scope", "selection": {"mentionId": "c006", "selectedQuote": "昨日台所にあった", "start": 22, "end": 30, "rank": 2}, "originalCandidateRank": 2, "pass": true, "requestsSent": 1}
+改善あり・退行なしの場合だけ全回帰へ。未見20件と速度比較の前に採用しない。既知失敗に基づく探索であり一般精度の証明ではない。
+一時サーバー停止、通常設定維持。本作業で本体変更/commit/pushなし。

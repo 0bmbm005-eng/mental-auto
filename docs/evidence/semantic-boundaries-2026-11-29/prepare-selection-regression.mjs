@@ -1,0 +1,11 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {candidatePipeline} from '../../../dist/candidate-pipeline.js';
+const root=new URL('./',import.meta.url);await mkdir(new URL('selection-regression/',root));
+const fixtures=JSON.parse(await readFile(new URL('../../../test/fixtures/candidate-selection/positioned.json',root),'utf8'));
+const inputs=fixtures.map(({request})=>({caseId:request.caseId,source:request.source,target:request.target}));
+const previews=await candidatePipeline(inputs,true);if(previews.some(r=>r.status!=='preview'))throw new Error('Unexpected preview status');
+const save=async(n,v)=>writeFile(new URL('selection-regression/'+n,root),JSON.stringify(v,null,2)+'\n',{flag:'wx'});
+await save('inputs.json',inputs);await save('previews.json',previews);await save('expected.json',fixtures.map(f=>f.expected));
+const hashes={};for(const n of ['selection-regression/inputs.json','selection-regression/previews.json','selection-regression/expected.json','prepare-selection-regression.mjs','run-selection-regression.mjs'])hashes[n]=createHash('sha256').update(await readFile(new URL(n,root))).digest('hex');
+await save('freeze.json',{frozenUTC:new Date().toISOString(),hashes,gate:'Require all 12 previously passing synthetic selections to preserve original quote and position. Known development inputs; not independent annotation.'});

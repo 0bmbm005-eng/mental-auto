@@ -1,0 +1,14 @@
+自律継続検証：対象位置とSchema。JST 2026-11-28。
+3比較、各固定8件×2条件、計48リクエスト。全条件は送信前固定。期待値は採点専用。候補外/不完了/誤選択を不合格とし、再試行・補正なし。
+1 対象ID/名詞/コードポイント位置を冒頭1文で再掲：6/8→6/8。全選択同一。
+2 候補末尾と対象名詞の開始位置の一致を冒頭1文で要求：6/8→6/8。全選択同一。候補の機械的除外なし。
+3 API SchemaのselectedQuote.enumのみ削除：6/8→6/8。全選択同一、候補外0。入力・指示・既存Schemaの他要素・モデル・生成設定を固定。
+全比較でT8は昨日棚にあった[3,10)、F4は昨日、今朝使う予定だった[0,12)を選択し不合格。I/Mを含む残る6件は合格。
+今回の3変更では精度改善なし。8/8基準を満たさず43件の実生成へ拡大せず。採用なし。
+enumなしの所要時間の観測値：{"control": {"totalSeconds": 43.31705924900001, "perRequestMedianSeconds": 5.2424372915}, "plain": {"totalSeconds": 13.268262664999998, "perRequestMedianSeconds": 1.6445772494999984}}
+各ケース各条件1回、対照先行、独立ウォームアップなし。キャッシュやケースの影響を分離していないため速度改善と断定しない。
+一時サーバー3回とも停止確認。通常設定・本体変更、commit、pushなし。外部KG開発ノートの拒否済み追記は再試行せず。
+今後は指示の追加だけで対象取り違えが直るとは見込まず、既存の候補所属制約と時間保持を合わせた方式を、読点を含む正しい修飾の反例も含めて評価する。
+/Users/kei/projects/mental-auto/docs/evidence/candidate-selection-target-sentence-eight-ab-2026-11-28/REPORT.txt
+/Users/kei/projects/mental-auto/docs/evidence/candidate-selection-adjacency-instruction-eight-ab-2026-11-28/REPORT.txt
+/Users/kei/projects/mental-auto/docs/evidence/candidate-selection-api-enum-removal-eight-ab-2026-11-28/REPORT.txt

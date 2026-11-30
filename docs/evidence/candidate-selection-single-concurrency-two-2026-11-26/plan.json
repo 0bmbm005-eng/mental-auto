@@ -1,0 +1,35 @@
+{
+  "warmup": [
+    "A",
+    "B"
+  ],
+  "measuredOrder": [
+    [
+      "A",
+      "B"
+    ],
+    [
+      "B",
+      "A"
+    ],
+    [
+      "A",
+      "B"
+    ]
+  ],
+  "A": "L→M→V→I sequential",
+  "B": "L/M distinct HTTP requests concurrent, wait both, then V/I concurrent",
+  "settings": {
+    "model": "qwen3.5:9b",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "think": false,
+    "stream": false
+  },
+  "serverConfigurationChanged": false,
+  "timing": "perf_counter from first curl spawn to final process completion; includes client subprocess overhead, call gaps; UTC timestamps and curl trace also saved",
+  "criterion": "both12/12 and medianSavingSeconds > max(method time ranges)"
+}

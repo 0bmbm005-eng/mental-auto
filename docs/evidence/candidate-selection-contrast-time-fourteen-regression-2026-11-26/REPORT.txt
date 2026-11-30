@@ -1,0 +1,24 @@
+対比での時間限定を残す1文：14条件の回帰確認
+同一の追加文を既存L/M/V/I/P/Q/R/Sと、改善X/Y/Dの指定順・逆順へ適用。
+各条件1回、計14回直列。対照再実行・ウォームアップ・追加試行なし。期待値は採点専用。
+モデルqwen3.5:9b/Ollama0.40.18、digest一致。temperature0/seed42/num_predict512/think=false/stream=false、Schema固定。
+一時ポート11435、並列設定2/context32768。速度・内部並列の比較ではない。
+L-fixed: {'mentionId': 'c005', 'selectedQuote': '昨日台所にあった', 'start': 17, 'end': 25, 'rank': 1} 合否=True
+M-fixed: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+V-fixed: {'mentionId': 'v001', 'selectedQuote': '昨日窓辺にあった', 'start': 5, 'end': 13, 'rank': 2} 合否=True
+I-fixed: {'mentionId': 'c006', 'selectedQuote': 'そのあと、昨日台所にあった', 'start': 17, 'end': 30, 'rank': 1} 合否=False
+P-fixed: {'mentionId': 'p001', 'selectedQuote': '今朝磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+Q-fixed: {'mentionId': 'q001', 'selectedQuote': '先週借りた', 'start': 4, 'end': 9, 'rank': 2} 合否=True
+R-fixed: {'mentionId': 'r001', 'selectedQuote': '青い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+S-fixed: {'mentionId': 's001', 'selectedQuote': '昨夜修理した', 'start': 0, 'end': 6, 'rank': 1} 合否=True
+X-specified: {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+X-reversed: {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 2} 合否=True
+Y-specified: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+Y-reversed: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+D-specified: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+D-reversed: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+
+合格 13/14、不合格 ['I-fixed']
+成功は今回の各1回の固定候補回帰に限る。反復・並行方式・未知入力全般の品質は未確認。
+前段比較もこの回帰も、通常CLIや開発用固定リクエストの指示へ取り込みは行っていない。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

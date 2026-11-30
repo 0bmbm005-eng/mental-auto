@@ -1,0 +1,19 @@
+条件付き指示：無関係な「ではなく」を含む後続文の影響
+I・Vの原文末尾に「これは推測ではなく記録だ。」を追加。対象や修飾内容を変えるための文ではない。
+候補文言・順序・名詞位置・期待範囲・system・Schema・モデル・生成設定固定。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false。
+一時ポート11435、並列設定2/context32768、各版1回計4回直列。ウォームアップ・追加試行なし。
+
+I 期待 {'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'}
+I-baseline: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+I-unrelated: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+今回の1組では無関係な対比文の追加後も期待範囲を維持。
+
+V 期待 {'expectedQuote': '昨日窓辺にあった', 'expectedSpan': [5, 13], 'expectedRank': 2, 'mentionId': 'v001'}
+V-baseline: {'mentionId': 'v001', 'selectedQuote': '昨日窓辺にあった', 'start': 5, 'end': 13, 'rank': 2} 合否=True
+V-unrelated: {'mentionId': 'v001', 'selectedQuote': '昨日窓辺にあった', 'start': 5, 'end': 13, 'rank': 2} 合否=True
+今回の1組では無関係な対比文の追加後も期待範囲を維持。
+
+これは原文追加の比較であり、条件付き指示が誤適用されたという内部原因を直接確認するものではない。
+各1組の限定評価。一般化・反復再現性は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

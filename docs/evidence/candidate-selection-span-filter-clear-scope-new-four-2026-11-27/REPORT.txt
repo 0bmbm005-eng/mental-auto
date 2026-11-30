@@ -1,0 +1,51 @@
+係り先明確化の確認
+C1/C2各6候補順×元候補/位置除外、計24件。各1回、指示固定。
+元K3: それから使った箱を昨日捨てた。
+読みA: それからが使った動作の順序を限定する。引用「それから使った」[0,7)。
+読みB: それからが文全体の出来事をつなぐ。引用「使った」[4,7)。昨日は捨てた時点。読点がなく名詞前の動詞に隣接するためAを事前期待値にしたが、Bの読みも排除できない。元K3の採点は変更しない。
+C1: 私は、先に買った箱ではなく、それから使った箱を昨日捨てた。対比する対象を区別する修飾節の順序を明示。私は/先に買った箱ではなく/を追加、箱・それから・使った・昨日・捨てたを維持。
+C2: それから、昨日使った箱を捨てた。読点でつなぎを分け、昨日を使ったの直前へ移して修飾節時点を明確化。箱・それから・昨日・使った・捨てたを維持。
+いずれの結果も元の誤選択の原因が曖昧さだったかは判定保留。
+
+新規4ケースの比較
+N1-N4各版1回、計8件。入力・候補順・期待値は送信前固定。正解は採点専用。
+Ollama0.40.18/qwen3.5:9b、同一digest・生成設定・Schema。全32件直列。候補集合を変える別方式の比較。本体取り込みなし。
+C1-order1-control 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+C1-order1-filtered 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+C1-order2-control 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 3} 合否=True
+C1-order2-filtered 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+C1-order3-control 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+C1-order3-filtered 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+C1-order4-control 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+C1-order4-filtered 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+C1-order5-control 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 3} 合否=True
+C1-order5-filtered 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+C1-order6-control 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+C1-order6-filtered 原文=私は、先に買った箱ではなく、それから使った箱を昨日捨てた。 期待={'expectedQuote': 'それから使った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'originalRank': 2} 実際={'mentionId': 'c1001', 'selectedQuote': 'それから使った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+C2-order1-control 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 2} 合否=True
+C2-order1-filtered 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 2} 合否=True
+C2-order2-control 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 3} 合否=True
+C2-order2-filtered 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 2} 合否=True
+C2-order3-control 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 1} 合否=True
+C2-order3-filtered 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 1} 合否=True
+C2-order4-control 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 1} 合否=True
+C2-order4-filtered 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 1} 合否=True
+C2-order5-control 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 3} 合否=True
+C2-order5-filtered 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 2} 合否=True
+C2-order6-control 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 2} 合否=True
+C2-order6-filtered 原文=それから、昨日使った箱を捨てた。 期待={'expectedQuote': '昨日使った', 'expectedSpan': [5, 10], 'expectedRank': 1, 'originalRank': 2} 実際={'mentionId': 'c2001', 'selectedQuote': '昨日使った', 'start': 5, 'end': 10, 'rank': 1} 合否=True
+N1-order1-control 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 3, 'originalRank': 3} 実際=None 合否=False
+生応答 {
+  "mentionId": "n1001",
+  "selectedQuote": "一昨日洗った"
+}
+N1-order1-filtered 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'n1001', 'selectedQuote': '一昨日洗った厚い', 'start': 0, 'end': 8, 'rank': 3} 合否=True
+N2-order1-control 原文=今朝、昨晩焼いたパンを冷凍した。 期待={'expectedQuote': '昨晩焼いた', 'expectedSpan': [3, 8], 'expectedRank': 4, 'originalRank': 4} 実際={'mentionId': 'n2001', 'selectedQuote': '昨晩焼いた', 'start': 3, 'end': 8, 'rank': 4} 合否=True
+N2-order1-filtered 原文=今朝、昨晩焼いたパンを冷凍した。 期待={'expectedQuote': '昨晩焼いた', 'expectedSpan': [3, 8], 'expectedRank': 3, 'originalRank': 4} 実際={'mentionId': 'n2001', 'selectedQuote': '昨晩焼いた', 'start': 3, 'end': 8, 'rank': 3} 合否=True
+N3-order1-control 原文=明日返す予定だった雑誌を今日机に置いた。 期待={'expectedQuote': '明日返す予定だった', 'expectedSpan': [0, 9], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'n3001', 'selectedQuote': '明日返す予定だった', 'start': 0, 'end': 9, 'rank': 3} 合否=True
+N3-order1-filtered 原文=明日返す予定だった雑誌を今日机に置いた。 期待={'expectedQuote': '明日返す予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'n3001', 'selectedQuote': '明日返す予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+N4-order1-control 原文=😀それから、先月修理した時計を棚に置いた。 期待={'expectedQuote': '先月修理した', 'expectedSpan': [6, 12], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'n4001', 'selectedQuote': '先月修理した', 'start': 6, 'end': 12, 'rank': 3} 合否=True
+N4-order1-filtered 原文=😀それから、先月修理した時計を棚に置いた。 期待={'expectedQuote': '先月修理した', 'expectedSpan': [6, 12], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'n4001', 'selectedQuote': '先月修理した', 'start': 6, 'end': 12, 'rank': 2} 合否=True
+集計 {"requests": 32, "groups": {"clear-scope-control": {"pass": 12, "total": 12}, "clear-scope-filtered": {"pass": 12, "total": 12}, "new-four-control": {"pass": 3, "total": 4}, "new-four-filtered": {"pass": 4, "total": 4}}, "cases": {"C1-control": {"pass": 6, "total": 6}, "C1-filtered": {"pass": 6, "total": 6}, "C2-control": {"pass": 6, "total": 6}, "C2-filtered": {"pass": 6, "total": 6}, "N1-control": {"pass": 0, "total": 1}, "N1-filtered": {"pass": 1, "total": 1}, "N2-control": {"pass": 1, "total": 1}, "N2-filtered": {"pass": 1, "total": 1}, "N3-control": {"pass": 1, "total": 1}, "N3-filtered": {"pass": 1, "total": 1}, "N4-control": {"pass": 1, "total": 1}, "N4-filtered": {"pass": 1, "total": 1}}, "failed": ["N1-order1-control"], "eligibleForFurtherValidation": true}
+全件合格でも各1回の限定結果。元K3の原因は判定保留。元K3の不合格や期待値は変更しない。未知入力全般・反復・並行処理の精度は未保証。
+一時サーバー停止済み。通常設定・本体変更、commit、pushなし。

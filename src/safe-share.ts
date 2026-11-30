@@ -30,10 +30,25 @@ export function sanitizeForSafeShare(input: string): string {
   return masked.trim();
 }
 
-export function maskSensitiveText(input: string): string {
-  return [maskEmails, maskApiKeys, maskLocalPaths].reduce(
+export function maskSensitiveText(input: string, terms: readonly string[] = []): string {
+  const masked = [maskEmails, maskApiKeys, maskLocalPaths, maskLabelledPhones].reduce(
     (value, transform) => transform(value), input,
   );
+  if (!terms.length) return masked;
+  const escaped = [...new Set(terms)].sort((a, b) => b.length - a.length)
+    .map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return masked.replace(new RegExp(escaped.join('|'), 'gu'), '[masked-term]');
+}
+
+export function validateMaskTerms(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 1000 ||
+      !value.every(term => typeof term === 'string' && term.trim().length > 0 && term.length <= 500 && !/[\r\n]/.test(term)))
+    throw new Error('Mask terms must be a JSON array of 1–500 character nonempty single-line strings (maximum 1000)');
+  return [...new Set(value)] as string[];
+}
+
+function maskLabelledPhones(input: string): string {
+  return input.replace(/((?:電話|携帯|TEL|phone)\s*[:：=]\s*)(?:\+81[- ]?|0)\d{1,4}[- ]\d{1,4}[- ]\d{3,4}(?!\d)/gi, '$1[masked-phone]');
 }
 
 function maskEmails(input: string): string {
@@ -55,11 +70,11 @@ function maskApiKeys(input: string): string {
 
 function maskLocalPaths(input: string): string {
   return input
-    .replace(/\/Users\/[^\s"'`]+/g, MASKED_PATH)
-    .replace(/\/home\/[^\s"'`]+/g, MASKED_PATH)
-    .replace(/\/private\/[^\s"'`]+/g, MASKED_PATH)
-    .replace(/\/tmp\/[^\s"'`]+/g, MASKED_PATH)
-    .replace(/[A-Za-z]:\\[^\s"'`]+/g, MASKED_PATH);
+    .replace(/\/Users\/[^\s"'`、。，）)】\]]+/g, MASKED_PATH)
+    .replace(/\/home\/[^\s"'`、。，）)】\]]+/g, MASKED_PATH)
+    .replace(/\/private\/[^\s"'`、。，）)】\]]+/g, MASKED_PATH)
+    .replace(/\/tmp\/[^\s"'`、。，）)】\]]+/g, MASKED_PATH)
+    .replace(/[A-Za-z]:\\[^\s"'`、。，）)】\]]+/g, MASKED_PATH);
 }
 
 function normalizeWhitespace(input: string): string {

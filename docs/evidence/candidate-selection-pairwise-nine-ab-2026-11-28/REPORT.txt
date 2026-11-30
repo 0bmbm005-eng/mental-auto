@@ -1,0 +1,23 @@
+順位配列と全2者比較の方式比較：固定9件、各条件1回、計18回。JST 2026-11-28。
+{"requests": 18, "perCondition": 9, "controlPass": 8, "pairwisePass": 6, "improved": [], "regressed": ["F4", "H1"], "adopted": false, "eligibleForCommon43": false}
+比較版はcandidatePairsを入力へ追加し、タスク/出力文とSchemaを変更。元の原文/候補文言/順/既存の選択基準/例文/モデル/生成設定を固定。単一文のみの効果比較ではない。各組の勝者をコードで検証し勝数を集計。対象名詞直前で終わる候補のうち勝数最大が一意の場合のみ選択。同点を順序や最長化で解決しない。期待値は採点のみ。
+F2-control: 選択未成立: Invalid complete ranking / 不合格 / complete=True
+F2-pairwise: 今朝乾かした [10,16) 元候補4位 / 不合格 / complete=True / scores=[{"quote": "それから、昨夜洗って今朝乾かした", "wins": 0, "start": 0, "end": 16, "eligible": true}, {"quote": "昨夜洗って今朝乾かした", "wins": 2, "start": 5, "end": 16, "eligible": true}, {"quote": "洗って今朝乾かした", "wins": 1, "start": 7, "end": 16, "eligible": true}, {"quote": "今朝乾かした", "wins": 3, "start": 10, "end": 16, "eligible": true}]
+T8-control: 今朝台所にあった [15,23) 元候補2位 / 合格 / complete=True
+T8-pairwise: 今朝台所にあった [15,23) 元候補2位 / 合格 / complete=True / scores=[{"quote": "昨日棚にあった", "wins": 2, "start": 3, "end": 10, "eligible": false}, {"quote": "今朝台所にあった", "wins": 1, "start": 15, "end": 23, "eligible": true}, {"quote": "台所にあった", "wins": 0, "start": 17, "end": 23, "eligible": true}]
+T1-control: 昨日箱に入れた [0,7) 元候補1位 / 合格 / complete=True
+T1-pairwise: 昨日箱に入れた [0,7) 元候補1位 / 合格 / complete=True / scores=[{"quote": "昨日箱に入れた", "wins": 2, "start": 0, "end": 7, "eligible": true}, {"quote": "箱に入れた", "wins": 1, "start": 2, "end": 7, "eligible": true}, {"quote": "入れた", "wins": 0, "start": 4, "end": 7, "eligible": true}]
+T2-control: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / complete=True
+T2-pairwise: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / complete=True / scores=[{"quote": "先週借りた辞書に挟まっていた", "wins": 2, "start": 0, "end": 14, "eligible": true}, {"quote": "辞書に挟まっていた", "wins": 1, "start": 5, "end": 14, "eligible": true}, {"quote": "挟まっていた", "wins": 0, "start": 8, "end": 14, "eligible": true}]
+B3-control: 先週庭で使った [0,7) 元候補1位 / 合格 / complete=True
+B3-pairwise: 先週庭で使った [0,7) 元候補1位 / 合格 / complete=True / scores=[{"quote": "先週庭で使った", "wins": 1, "start": 0, "end": 7, "eligible": true}, {"quote": "庭で使った", "wins": 0, "start": 2, "end": 7, "eligible": true}]
+I-control: 昨日台所にあった [22,30) 元候補2位 / 合格 / complete=True
+I-pairwise: 昨日台所にあった [22,30) 元候補2位 / 合格 / complete=True / scores=[{"quote": "そのあと、昨日台所にあった", "wins": 0, "start": 17, "end": 30, "eligible": true}, {"quote": "昨日台所にあった", "wins": 1, "start": 22, "end": 30, "eligible": true}]
+M-control: そのあと使った [0,7) 元候補1位 / 合格 / complete=True
+M-pairwise: そのあと使った [0,7) 元候補1位 / 合格 / complete=True / scores=[{"quote": "そのあと使った", "wins": 1, "start": 0, "end": 7, "eligible": true}, {"quote": "使った", "wins": 0, "start": 4, "end": 7, "eligible": true}]
+F4-control: 今朝使う予定だった [3,12) 元候補2位 / 合格 / complete=True
+F4-pairwise: 使う予定だった [5,12) 元候補3位 / 不合格 / complete=True / scores=[{"quote": "昨日、今朝使う予定だった", "wins": 0, "start": 0, "end": 12, "eligible": true}, {"quote": "今朝使う予定だった", "wins": 1, "start": 3, "end": 12, "eligible": true}, {"quote": "使う予定だった", "wins": 2, "start": 5, "end": 12, "eligible": true}]
+H1-control: 翌朝着る予定だった [3,12) 元候補2位 / 合格 / complete=True
+H1-pairwise: 昨夜、翌朝着る予定だった [0,12) 元候補1位 / 不合格 / complete=True / scores=[{"quote": "昨夜、翌朝着る予定だった", "wins": 2, "start": 0, "end": 12, "eligible": true}, {"quote": "翌朝着る予定だった", "wins": 1, "start": 3, "end": 12, "eligible": true}, {"quote": "着る予定だった", "wins": 0, "start": 5, "end": 12, "eligible": true}]
+比較9/9かつ退行なしの場合のみ共通43件へ進む。既知例・各1回で一般精度の証明ではない。
+一時サーバー停止済み。再試行/補正/本体変更/通常設定変更/commit/pushなし。

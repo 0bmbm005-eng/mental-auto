@@ -23,6 +23,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build
+        run: npm run build
+
       - name: Run tests
         run: npm test
 
@@ -32,8 +35,64 @@ jobs:
       - name: Test generated-file guard
         run: npm run test:generated
 
-      - name: Build
-        run: npm run build
+      - name: Check help and README option coverage
+        run: npm run check:help
+
+      - name: Check current documentation local file links
+        run: npm run check:docs
+
+      - name: Verify saved quality evidence integrity without model calls
+        run: npm run test:quality-evidence
+
+      - name: Replay semantic comparison and rejected alternatives without model calls
+        run: npm run test:semantic-evidence
+
+      - name: Replay scope and advice audit evidence without model calls
+        run: npm run test:scope-grounding-evidence
+
+      - name: Replay blocked evaluation and incomplete-run scoring checks
+        run: node docs/evidence/evaluation-recovery-2026-11-30/verify.mjs
+
+      - name: Replay saved human agreement and cloud forwarding without model calls
+        run: npm run test:human-selection-live
+
+      - name: Replay latest adoption and semantic failures without model calls
+        run: npm run test:all-remaining-evidence
+
+      - name: Replay additional omission and scope experiments without model calls
+        run: npm run test:semantic-followup
+
+      - name: Replay partial review, fast scope and coverage checks without model calls
+        run: npm run test:review-completion
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install candidate tokenizer
+        run: python -m pip install Janome==0.5.0
+
+      - name: Check real candidate generation without Ollama
+        run: npm run test:candidates
+
+      - name: Check verbatim candidates across a single target-line gap
+        run: npm run test:candidate-whitespace
+
+      - name: Replay saved human-span candidate coverage without Ollama
+        run: npm run test:remaining-followup
+
+      - name: Check long and repeated candidate positions
+        run: npm run test:candidate-positions
+
+      - name: Check scope alternatives and review without model calls
+        run: npm run test:candidate-scope
+
+      - name: Check review boundary policy without model calls
+        run: npm run test:candidate-review
+
+      - name: Execute README examples in an isolated workspace with setup and model fixtures
+        run: npm run test:readme
 
       - name: Smoke test Quick Start
         run: npm run test:smoke

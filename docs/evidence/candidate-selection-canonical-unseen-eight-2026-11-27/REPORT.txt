@@ -1,0 +1,24 @@
+未見8ケースの原文位置順統一比較
+原文開始位置昇順、同位置なら終了位置昇順。正解や文意を使わず候補順とAPI enum順を同期。候補集合・指示・モデル・生成設定・Schema制約内容は固定。
+位置情報候補除外とAPI enum済みの方式上で比較。候補順を変更する別方式の評価。
+T1-T8各版1回、計16件。複数名詞・入れ子・複合修飾・主節時間・絵文字・同名対象を含む。結果後の差替え・追加試行なし。
+Ollama0.40.18/qwen3.5:9b、同一digest/temperature0/seed42/num_predict512/think=false/stream=false、直列。
+T1-control 原文=昨日箱に入れた本を今朝取り出した。 送信候補=['箱に入れた', '昨日箱に入れた', '入れた'] 期待={'expectedQuote': '昨日箱に入れた', 'expectedSpan': [0, 7], 'expectedRank': 2} 実際={'mentionId': 't1001', 'selectedQuote': '箱に入れた', 'start': 2, 'end': 7, 'rank': 1} 合否=False
+T1-canonical 原文=昨日箱に入れた本を今朝取り出した。 送信候補=['昨日箱に入れた', '箱に入れた', '入れた'] 期待={'expectedQuote': '昨日箱に入れた', 'expectedSpan': [0, 7], 'expectedRank': 1} 実際={'mentionId': 't1001', 'selectedQuote': '箱に入れた', 'start': 2, 'end': 7, 'rank': 2} 合否=False
+T2-control 原文=先週借りた辞書に挟まっていた手紙を今朝読んだ。 送信候補=['辞書に挟まっていた', '挟まっていた', '先週借りた辞書に挟まっていた'] 期待={'expectedQuote': '先週借りた辞書に挟まっていた', 'expectedSpan': [0, 14], 'expectedRank': 3} 実際={'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 1} 合否=False
+T2-canonical 原文=先週借りた辞書に挟まっていた手紙を今朝読んだ。 送信候補=['先週借りた辞書に挟まっていた', '辞書に挟まっていた', '挟まっていた'] 期待={'expectedQuote': '先週借りた辞書に挟まっていた', 'expectedSpan': [0, 14], 'expectedRank': 1} 実際={'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} 合否=False
+T3-control 原文=昨夜、今朝届ける予定だった荷物を玄関に置いた。 送信候補=['届ける予定だった', '昨夜、今朝届ける予定だった', '今朝届ける予定だった'] 期待={'expectedQuote': '今朝届ける予定だった', 'expectedSpan': [3, 13], 'expectedRank': 3} 実際={'mentionId': 't3001', 'selectedQuote': '昨夜、今朝届ける予定だった', 'start': 0, 'end': 13, 'rank': 2} 合否=False
+T3-canonical 原文=昨夜、今朝届ける予定だった荷物を玄関に置いた。 送信候補=['昨夜、今朝届ける予定だった', '今朝届ける予定だった', '届ける予定だった'] 期待={'expectedQuote': '今朝届ける予定だった', 'expectedSpan': [3, 13], 'expectedRank': 2} 実際={'mentionId': 't3001', 'selectedQuote': '今朝届ける予定だった', 'start': 3, 'end': 13, 'rank': 2} 合否=True
+T4-control 原文=私は、先に読んだ本ではなく、そのあと借りた本を昨日返した。 送信候補=['借りた', 'そのあと借りた'] 期待={'expectedQuote': 'そのあと借りた', 'expectedSpan': [14, 21], 'expectedRank': 2} 実際={'mentionId': 't4001', 'selectedQuote': 'そのあと借りた', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+T4-canonical 原文=私は、先に読んだ本ではなく、そのあと借りた本を昨日返した。 送信候補=['そのあと借りた', '借りた'] 期待={'expectedQuote': 'そのあと借りた', 'expectedSpan': [14, 21], 'expectedRank': 1} 実際={'mentionId': 't4001', 'selectedQuote': 'そのあと借りた', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+T5-control 原文=😀昨日磨いた黒い靴を今朝箱に入れた。 送信候補=['黒い', '磨いた黒い', '昨日磨いた黒い'] 期待={'expectedQuote': '昨日磨いた黒い', 'expectedSpan': [1, 8], 'expectedRank': 3} 実際={'mentionId': 't5001', 'selectedQuote': '昨日磨いた黒い', 'start': 1, 'end': 8, 'rank': 3} 合否=True
+T5-canonical 原文=😀昨日磨いた黒い靴を今朝箱に入れた。 送信候補=['昨日磨いた黒い', '磨いた黒い', '黒い'] 期待={'expectedQuote': '昨日磨いた黒い', 'expectedSpan': [1, 8], 'expectedRank': 1} 実際={'mentionId': 't5001', 'selectedQuote': '昨日磨いた黒い', 'start': 1, 'end': 8, 'rank': 1} 合否=True
+T6-control 原文=明後日使う予定だった新しい鍋を昨夜洗った。 送信候補=['新しい', '使う予定だった新しい', '明後日使う予定だった新しい'] 期待={'expectedQuote': '明後日使う予定だった新しい', 'expectedSpan': [0, 13], 'expectedRank': 3} 実際={'mentionId': 't6001', 'selectedQuote': '明後日使う予定だった新しい', 'start': 0, 'end': 13, 'rank': 3} 合否=True
+T6-canonical 原文=明後日使う予定だった新しい鍋を昨夜洗った。 送信候補=['明後日使う予定だった新しい', '使う予定だった新しい', '新しい'] 期待={'expectedQuote': '明後日使う予定だった新しい', 'expectedSpan': [0, 13], 'expectedRank': 1} 実際={'mentionId': 't6001', 'selectedQuote': '明後日使う予定だった新しい', 'start': 0, 'end': 13, 'rank': 1} 合否=True
+T7-control 原文=その後、先月直した古い時計を今朝机に置いた。 送信候補=['その後、先月直した古い', '古い', '先月直した古い'] 期待={'expectedQuote': '先月直した古い', 'expectedSpan': [4, 11], 'expectedRank': 3} 実際={'mentionId': 't7001', 'selectedQuote': '先月直した古い', 'start': 4, 'end': 11, 'rank': 3} 合否=True
+T7-canonical 原文=その後、先月直した古い時計を今朝机に置いた。 送信候補=['その後、先月直した古い', '先月直した古い', '古い'] 期待={'expectedQuote': '先月直した古い', 'expectedSpan': [4, 11], 'expectedRank': 2} 実際={'mentionId': 't7001', 'selectedQuote': '先月直した古い', 'start': 4, 'end': 11, 'rank': 2} 合否=True
+T8-control 原文=私は、昨日棚にあった皿を洗い、今朝台所にあった皿をしまった。 送信候補=['昨日棚にあった', '台所にあった', '今朝台所にあった'] 期待={'expectedQuote': '今朝台所にあった', 'expectedSpan': [15, 23], 'expectedRank': 3} 実際={'mentionId': 't8001', 'selectedQuote': '昨日棚にあった', 'start': 3, 'end': 10, 'rank': 1} 合否=False
+T8-canonical 原文=私は、昨日棚にあった皿を洗い、今朝台所にあった皿をしまった。 送信候補=['昨日棚にあった', '今朝台所にあった', '台所にあった'] 期待={'expectedQuote': '今朝台所にあった', 'expectedSpan': [15, 23], 'expectedRank': 2} 実際={'mentionId': 't8001', 'selectedQuote': '台所にあった', 'start': 17, 'end': 23, 'rank': 3} 合否=False
+集計 {"requests": 16, "groups": {"control": {"pass": 4, "total": 8, "candidateMembershipPass": 8}, "canonical": {"pass": 5, "total": 8, "candidateMembershipPass": 8}}, "failed": ["T1-control", "T1-canonical", "T2-control", "T2-canonical", "T3-control", "T8-control", "T8-canonical"], "eligibleForFurtherValidation": false}
+T3/T7/T8の正解は統一後も先頭ではない。各1回の限定評価。反復・未知入力全般・並行精度は未保証。本体取り込みなし。
+一時サーバー停止済み。通常設定・本体変更、commit、pushなし。
