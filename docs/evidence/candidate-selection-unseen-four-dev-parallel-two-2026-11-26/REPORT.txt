@@ -1,0 +1,29 @@
+開発用・未見固定4ケース確認（各方式3セット、ウォームアップ除外）
+順序: T, U, W, X。単件リクエスト。A直列、B2件ずつ並行。
+測定順 A→B、B→A、A→B。両方式本文一致・コードポイント期待範囲を送信前確認。
+Ollama 0.40.18 / qwen3.5:9b、モデルdigest一致。並列数2、context32768、一時ポート11435。
+新しいdist/candidate-selection.jsのselectCandidatesを呼び出した。期待値は採点専用。
+時間は最初のfetch呼出直前から最後の応答本文受信まで。内部並列ログは生成ライフサイクルの重なり。
+
+A: 6/12、各セット秒 [14.938891374999995, 15.085899709000005, 15.059141875000002]、中央値 15.059142
+B: 6/12、各セット秒 [13.135612291999998, 13.424648667000008, 13.335209583000003]、中央値 13.335210
+中央値短縮 1.723932秒 (11.45%)、方式内最大レンジ 0.289036秒
+内部並列確認: True、採用候補条件: False
+通常CLI未接続、候補生成・自由抽出・今回以外の未知入力への一般化は未検証。
+一時サーバー停止済み。通常設定変更・commit・pushなし。
+
+T: 期待 三日前に届いた [3, 10]
+  A 3/3: [{'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2}, {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2}, {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2}]
+  B 3/3: [{'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2}, {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2}, {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2}]
+
+U: 期待 翌朝使う予定だった [0, 9]
+  A 0/3: [{'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1}, {'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1}, {'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1}]
+  B 0/3: [{'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1}, {'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1}, {'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1}]
+
+W: 期待 丸い [0, 2]
+  A 3/3: [{'mentionId': 'w001', 'selectedQuote': '丸い', 'start': 0, 'end': 2, 'rank': 2}, {'mentionId': 'w001', 'selectedQuote': '丸い', 'start': 0, 'end': 2, 'rank': 2}, {'mentionId': 'w001', 'selectedQuote': '丸い', 'start': 0, 'end': 2, 'rank': 2}]
+  B 3/3: [{'mentionId': 'w001', 'selectedQuote': '丸い', 'start': 0, 'end': 2, 'rank': 2}, {'mentionId': 'w001', 'selectedQuote': '丸い', 'start': 0, 'end': 2, 'rank': 2}, {'mentionId': 'w001', 'selectedQuote': '丸い', 'start': 0, 'end': 2, 'rank': 2}]
+
+X: 期待 それから拾った [0, 7]
+  A 0/3: [{'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2}, {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2}, {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2}]
+  B 0/3: [{'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2}, {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2}, {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2}]

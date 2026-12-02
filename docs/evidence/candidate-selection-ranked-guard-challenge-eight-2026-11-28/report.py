@@ -1,0 +1,10 @@
+# coding: utf-8
+import pathlib,json,hashlib
+p=pathlib.Path(__file__).resolve().parent;load=lambda f:json.loads((p/f).read_text());r=load('results.json');qs=load('requests.json');gold=load('expected.PRIVATE.json');c=load('cleanup.json');assert len(r)==8 and c['temporaryPortClosed'] and c['usualVersionUnchanged']
+for f,h in load('frozen-hashes.json').items():assert hashlib.sha256((p/f).read_bytes()).hexdigest()==h
+s={'executed':8,'pass':sum(x['pass'] for x in r),'storedChallengePass':sum(x['pass'] for x in r if not x['variant'].startswith('RGN')),'newlyDesignedPass':sum(x['pass'] for x in r if x['variant'].startswith('RGN')),'adopted':False};s['failedCases']=[x['variant'] for x in r if not x['pass']]
+lines=['順位付け＋対象位置制約：難例と新規文8件、各1回。JST 2026-11-28。',json.dumps(s,ensure_ascii=False),'共通43件全件合格と一時サーバー停止のゲートを満たしてから実行。A1/A3、読点を含む並列修飾J1/J2、新規文RGN1-4を事前固定。結果で差替えなし。新規文も既知の構造を使うため一般精度の証明ではない。','モデルの全候補順位配列から、対象名詞開始と末尾が一致する最上位を機械的に選択。正解・最長化・読点除外を選択に使わない。期待値は採点のみ。']
+for x in r:
+ key=x['variant'];z=x.get('selection');e=gold[key];c=load(key+'/completion.json');score=bool(c['complete'] and x['ok'] and z and z['selectedQuote']==e['expectedQuote'] and [z['start'],z['end']]==e['expectedSpan']);assert x['pass']==score;d=json.loads(qs[key]['messages'][1]['content']);trace=load(key+'/selection-trace.json') if (p/key/'selection-trace.json').exists() else None
+ selection=f"{z['selectedQuote']} [{z['start']},{z['end']}) 元候補{z['rank']}位 / 出力順位{trace['outputRank']}位" if z and trace else '選択未成立: '+x.get('error','unknown');lines.extend([key+' 原文='+d['quote'],f"期待 {e['expectedQuote']} {e['expectedSpan']} / 実際 {selection} / {'合格' if score else '不合格'} / complete={c['complete']}"])
+lines+=['1件でも不合格なら採用しない。全件合格でも各1回の限定結果で、反復・一般精度・並行性能は未確認。','一時サーバー停止済み。通常設定・本体変更、再試行、結果補正、commit、pushなし。'];(p/'summary.json').write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n');(p/'REPORT.txt').write_text('\n'.join(lines)+'\n');(p/'artifact-hashes.json').write_text(json.dumps({str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in p.rglob('*') if f.is_file() and f.name!='artifact-hashes.json'},indent=2)+'\n');print('\n'.join(lines))

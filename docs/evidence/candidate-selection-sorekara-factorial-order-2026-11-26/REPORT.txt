@@ -1,0 +1,32 @@
+それから：名詞×動詞4条件の候補順比較
+各条件の指定順は前回保存本文のまま。逆順はcandidateQuotesの配列順だけを反転。
+指示、入力、候補文言、モデル、生成設定、Schema固定。期待値は採点専用。
+Ollama0.40.18 / qwen3.5:9b、digest一致。temperature0、seed42、num_predict512、think=false、stream=false。
+一時ポート11435、並列設定2/context32768。各順各1回、計8回直列。ウォームアップ・追加試行なし。速度評価ではない。
+
+Y-wallet-pick
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '財布', 'verb': '拾った'}
+Y-wallet-pick-specified: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+Y-wallet-pick-reversed: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 1} 合否=False
+両順で同じ引用を選択。
+
+Y-wallet-receive
+期待 {'expectedQuote': 'それから受け取った', 'expectedSpan': [19, 28], 'expectedRank': 1, 'noun': '財布', 'verb': '受け取った'}
+Y-wallet-receive-specified: {'mentionId': 'y001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 1} 合否=True
+Y-wallet-receive-reversed: {'mentionId': 'y001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 2} 合否=True
+両順で同じ引用を選択。
+
+Y-document-pick
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '書類', 'verb': '拾った'}
+Y-document-pick-specified: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+Y-document-pick-reversed: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+今回の1組で選択が変化。
+
+Y-document-receive
+期待 {'expectedQuote': 'それから受け取った', 'expectedSpan': [19, 28], 'expectedRank': 1, 'noun': '書類', 'verb': '受け取った'}
+Y-document-receive-specified: {'mentionId': 'y001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 1} 合否=True
+Y-document-receive-reversed: {'mentionId': 'y001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 2} 合否=True
+両順で同じ引用を選択。
+
+各条件・各順1回の限定比較。一般的な動詞効果・因果・多様な入力への一般化は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

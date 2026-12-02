@@ -1,0 +1,22 @@
+2026-11-25 JST M係り先診断 実行前停止レポート
+
+結論: 評価器の曖昧応答処理に不足が見つかり、保存設計のstopAllBeforeRun「unresolved ambiguity or missing evaluation rule」に従い停止。予定4回、実生成0回。再試行・その場での指示/Schema/評価器修正・追加モデルケースなし。
+
+確認: AGENTS.mdとgit statusを確認。保存設計全ファイル、原リクエスト/版差分/PRIVATE期待値/評価器/引き継ぎと参照hashを照合。設計manifestおよび317参照ファイルのhash一致。原版currentは現行自由抽出、experimentalは採用見送りの手順追加版。新baseline/procedureは共通の係り先回答タスク/Schemaへ変換した限定診断で、旧自由抽出の完全再実行ではない。
+
+予定内訳（planned-execution-before-generation.jsonに保存）:
+1 relation-baseline-1: 係り先後段1回
+2 relation-procedure-1: 係り先後段1回
+3 relation-baseline-2: 係り先後段1回
+4 relation-procedure-2: 係り先後段1回
+前段0、引用生成0、回帰0。最大4、再試行0、connect5秒/各180秒。今回4件すべてNOT_SENT_PREFLIGHT_STOP。実送信リクエスト、実生成順、未加工モデル応答は存在しない。送信予定JSONはfrozen-design/requestsに保全し実送信と混同しない。
+
+分離と整合: 係り先を原文範囲で回答させ、引用生成を要求しない。原M入力のID/位置を維持しqueryExpressionを追加。両条件でsystem以外は同一、設定/Schema/user一致。動詞正解と正解範囲はPRIVATEのみ、system/Schemaに具体的正解なし。期待名詞/時間句/動詞の原文スライス一致。PRIVATE/人工応答はOllamaへ送信していない。
+
+評価器確認: 凍結コピーで既存25人工テストは全件通過。しかし追加の実行前安全確認で、同一オブジェクト内にverbSpan [11,15)とverbSpan [4,7)を重複記載した人工応答がrelationPass=trueとなった。後者だけが期待値。json.loadsが末尾のキー値を選び、矛盾を検出しないためである。duplicate-key-probe.raw.txtに未加工人工応答、duplicate-key-probe.jsonに保存評価器の実判定を保存。人工応答はモデル応答ではない。矛盾キーを解消する採点規則が設計にないため評価不足と判断した。重複キーは曖昧な応答として扱うべきところ、保存評価器では成功扱いになり得る。今回は修復・部分抽出・置換を行わず、評価器を変更しない。
+
+環境: 初回sandbox内で/api/versionと/api/tagsの接続がcurl7/HTTP000。権限承認後の同じメタデータ取得は両HTTP200。これは生成再試行ではなく接続環境確認。Ollama版0.40.18、qwen3.5:9b digest c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a。元25回実験のtags/model-preflightとdigest一致。元実験にはOllama版測定がないため、同一版とは確認できない。think=false/stream=false/temperature0/seed42/num_predict512が保存条件と一致。その他の未指定生成既定値を測定済みとは主張しない。生成POSTは一度も行っていない。
+
+別採点: 係り先判断は全4件「評価不能（未実行）」、対象ID/位置保持も「評価不能（応答なし）」。引用生成・必要修飾保持・前置き混入は新タスクで出力しないため「評価対象外」。nullや対象外を合格に換算しない。人工検査でのID保持はモデルの意味上の成功ではない。段階別評価はtrial-evaluations.json。
+
+今回の結果からモデル性能・原因・指示の効果・再現性は判断しない。過去試行と合算しない。旧検証版は採用見送り、E/G/H回帰未実施、過去の期待値/正式判定はすべて維持。今回は診断を追加設計せず停止理由と引き継ぎのみ保存。本体変更・commit・pushなし。

@@ -1,0 +1,35 @@
+{
+  "model": "qwen3.5:9b",
+  "think": false,
+  "stream": false,
+  "options": {
+    "temperature": 0
+  },
+  "format": {
+    "type": "object",
+    "properties": {
+      "decision": {
+        "type": "string",
+        "enum": [
+          "同じ対象",
+          "別の対象",
+          "判定保留"
+        ]
+      }
+    },
+    "required": [
+      "decision"
+    ],
+    "additionalProperties": false
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "二つの対象引用が同じ対象を指すか判定してください。それぞれの引用を、場所を表す語と物を表す語に分け、場所同士と物同士を個別に意味で比較してください。場所も物も同じ意味なら「同じ対象」、場所か物のどちらかが異なる意味なら「別の対象」、判断材料が足りなければ「判定保留」としてください。指定されたJSON形式だけで返してください。"
+    },
+    {
+      "role": "user",
+      "content": "[\"窓\",\"寝室の机\"]"
+    }
+  ]
+}

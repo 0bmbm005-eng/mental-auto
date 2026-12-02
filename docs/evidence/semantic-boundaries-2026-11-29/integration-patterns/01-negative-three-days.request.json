@@ -1,0 +1,102 @@
+{
+  "model": "qwen3.5:9b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "指定されたJSON Schemaに対応するJSONだけを返してください。\nログに明記された内容とモデルの推測を分け、推測を記録された事実として扱わないでください。\nrecordedStatementsにはログに明記された内容だけを入れてください。\nselfEvaluationsには、本人が明記した自己評価だけを入れてください。\n自己評価は、本人による自分の能力・性質・行動などへの評価と定義します。\n他者の気持ちの推測はselfEvaluationsから除外し、推測表現を保ってrecordedStatementsに残してください。\n例えば『嫌われた気がする』は他者の気持ちの推測、『自分は会話が下手だと思った』は自己評価です。\nrecordedStatementsとselfEvaluationsの両配列への同じ記述の重複自体は禁止しません。\nrepeatedPatternsは、複数の日付で確認できる内容だけにしてください。\n記載された行動・希望・目的を区別し、要約は列挙した各evidenceDatesの本文で裏付けられる共通内容に限定してください。\n単日の希望・目的を、他日の実施済み行動や複数日の傾向へ広げないでください。\n根拠のある繰り返しは拾い、共通内容を確保できない場合はrepeatedPatternsを空配列にしてください。\nrepeatedPatternsの要約候補を、対象・行動・希望／目的・程度／頻度／継続の要素に分け、各根拠日の本文と照合してください。\n裏付けのない要素は削るか、成立する根拠日の部分集合へ絞ってください。\n回数・時間から深さや目的を補わず、希望を実施済みの行動に変えないでください。\n修正後の要約全体が、残したすべての根拠日で成立し、重複のない2日以上になる場合のみ出力してください。\n成立しない候補は除外し、別の根拠ある繰り返しは保持してください。\n各パターンのevidenceDatesには、実際に根拠がある日付だけを入れてください。\n根拠がない場合、recordedStatements、selfEvaluations、repeatedPatternsは空配列にしてください。\nruminationNoticeでは反芻を診断・断定しないでください。\n追加の反省・分析・作業継続を促さないでください。\nnextActionは、休息や注意の切り替えを含む小さな行動の中から1つだけ返してください。"
+    },
+    {
+      "role": "user",
+      "content": "{\"schemaVersion\":1,\"logCount\":3,\"logs\":[{\"date\":\"2026-11-24\",\"content\":\"台所の棚を拭いた。寝室の棚を拭いた。\"},{\"date\":\"2026-11-25\",\"content\":\"台所の棚は拭いていない。寝室の棚を拭いた。\"},{\"date\":\"2026-11-26\",\"content\":\"寝室の棚を拭いた。\"}],\"questions\":[\"この3件のログの間で、何が変化しましたか？\",\"繰り返し現れている感情やパターンはありますか？\",\"次にできる小さな行動は何ですか？\"],\"sanitized\":false}"
+    }
+  ],
+  "stream": false,
+  "think": false,
+  "options": {
+    "temperature": 0
+  },
+  "format": {
+    "type": "object",
+    "properties": {
+      "schemaVersion": {
+        "type": "integer",
+        "const": 1
+      },
+      "recordedStatements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "statement"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "selfEvaluations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "statement"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "repeatedPatterns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string"
+            },
+            "evidenceDates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "summary",
+            "evidenceDates"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ruminationNotice": {
+        "type": "string"
+      },
+      "nextAction": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "recordedStatements",
+      "selfEvaluations",
+      "repeatedPatterns",
+      "ruminationNotice",
+      "nextAction"
+    ],
+    "additionalProperties": false
+  }
+}

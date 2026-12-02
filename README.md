@@ -11,14 +11,14 @@ mental-auto は、日々の短いメモを JST（日本標準時）基準の日�
 
 > **現在の開発状況**
 >
-> 現在は、日次ログを安全かつ継続的に蓄積する基盤の構築を中心に開発しています。`--advice --advice-provider ollama` で、OllamaによるローカルAIの振り返り生成を利用できます。`--mirror-stats`、`--mirror-advice`、`mirror-logs` 生成は未実装です。
+> 現在は、日次ログを安全かつ継続的に蓄積する基盤の構築を中心に開発しています。`--advice --advice-provider ollama` で、OllamaによるローカルAIの振り返り生成を利用できます。`--sync-mirrors` で派生JSONを生成し、`--mirror-stats` / `--mirror-advice` で読み取れます。Markdownが正本です。
 
 ## 目次
 
 - こんな人向け
 - できること
 - Quick Start
-- 未実装の機能
+- 機能の境界
 - 最短運用
 - CLI コマンド一覧
 - CLI オプション仕様
@@ -84,13 +84,10 @@ npm run test:smoke
 
 CI でもビルド後に実行します。`--date` を指定せず JST 当日の日付・見出し・本文と同日追記を検証し、一時ディレクトリは成功・失敗時とも削除します。外部通信や Ollama は不要です。
 
-## 未実装の機能
+## 機能の境界
 
-現時点では以下は未実装です。指定すると失敗します。
-
-- `--mirror-stats`
-- `--mirror-advice`
-- `mirror-logs` 生成
+mirrorは明示的な同期で更新する派生データです。外部サービスへの同期ではありません。
+AIの意味分類・網羅性・未知入力全般の精度は保証しません。原文引用を検証する経路は `--grounded-advice` を使います。
 
 ## 最短運用
 
@@ -234,6 +231,10 @@ npx tsx src/index.ts "今日は少し疲れた"
 ### `--import-mobile FILE_OR_DIR`
 
 - ファイルまたはディレクトリを指定して mobile-inbox の Markdown を取り込みます
+- サブディレクトリも再帰的に読みます。`archive/`、隠しディレクトリ、シンボリックリンクは辿りません
+- archive先は各元ファイルの親の `archive/` です
+- 空白だけのMarkdownが一つでもあれば、取り込み開始前に全体をエラーにします
+- メモ間は空行で区切ります。追加の見出しや区切り線は挿入しません
 - `logs/YYYY-MM-DD.md` の `## Mobile notes` へ追記します
 - `--dry-run` と組み合わせると予定のみ表示します
 
@@ -261,8 +262,9 @@ node dist/index.js --import-mobile mobile-inbox --dry-run
 archive 保存は上書き禁止のコピー後に元ファイルを削除します。
 処理順は「ログ保存→履歴保存→archive移動」です（重複時はログ・履歴保存を省略）。
 archive移動失敗後の再実行では履歴により追記をスキップします。
-ただし、ログ保存後・履歴保存前の失敗では再実行時に重複が残り得ます。
-ログと履歴の更新はトランザクションではなく、同じ出力先への並行取り込みは想定していません。
+ログ・履歴の保存予定は `logs/.mobile-import-pending.json` に先に保存します。中断後は次の取り込みで保存予定を完了し、二重追記を防ぎます。中断後にログや履歴が手編集されていれば上書きせずエラーにします。プロセス中断からの回復であり、停電時の永続性は保証しません。
+
+通常メモとモバイル取り込みは、同じ出力先の `logs/.log-write.lock` を共有します。他の書き手は最大5秒待ち、保持者が同じホストで停止したと確認できる場合は自動回復します。旧 `.mobile-import.lock` の停止済みPIDも移行時に回復します。所有者不明・他ホスト・回復処理自体の中断は、安全のため自動削除せずエラーにします。pendingファイルは削除しないでください。保存は既存権限を保つ原子的置換とファイル・親ディレクトリの同期を使いますが、ファイルシステムや機器の停電耐性全般を保証するものではありません。
 
 `--dry-run` は本文と履歴を読み、追記または重複スキップとarchive先の予定を表示します。
 ログ・履歴・archive・元ファイルは変更しません。
@@ -391,11 +393,19 @@ _No memo provided_
 
 ### `mirror-logs/`
 
-- 未実装
-- 現行コードでは生成しません
-- ディレクトリ名、JSON 形式、更新契機、保存粒度はいずれも未定義です
+Markdownの派生JSONです。正本は `logs/` に置き、保存時の自動同期は行いません。
+`--sync-mirrors` は `mirror-logs/YYYY-MM-DD.json` を更新します。各ファイルは `schemaVersion: 1`、`date`、Markdown全文の `content`、UTF-8本文のSHA-256である `sourceSha256` を持ちます。
+同期時に正本から消えた日付の派生JSONも除きます。手編集したmirrorは正本へ逆反映しません。
+読み取り時は正本との一致と日付集合を確認し、不正・古い・不足したmirrorはエラーにします。
 
-誤読防止のため、現時点では「存在しない仕様」として扱ってください。
+```bash
+node dist/index.js --sync-mirrors
+node dist/index.js --mirror-stats
+node dist/index.js --mirror-advice
+node dist/index.js --mirror-advice --advice-provider ollama --grounded-advice
+```
+
+全コマンドで `--output-dir ./tmp` を使えます。同期は元Markdownを書き換えません。
 
 ## same-day append 仕様
 
@@ -462,9 +472,9 @@ AI入力の `sanitized: true` は、この限定的なマスク処理の適用�
 
 `--sanitize-advice` と後述の `--preview-advice` は、どちらも `--advice --advice-provider ollama` が必須です。`--output-dir` と併用できますが、`--safe-share`、`--stats`、`--monthly-summary`、`--weekly-summary`、`--import-mobile`、`--dry-run`、本文引数、`--memo`、`--date` との併用はエラーになります。`--help` / `-h` は表示できます。既存の `--safe-share` は別経路で、従来どおり整形と長文省略も行います。
 
-日付別のOllama抽出リクエスト・応答処理と、根拠の引用・構造を検証する内部処理は実装済みですが、CLIには未接続です。現在のCLIのOllama応答にこの引用検証は適用されません。[日次抽出の実生成検証](docs/daily-extraction-results-2026-11-02.md)では36件が構造・引用検証に合格しましたが、分類混在・情報の脱落・希望の行動化が見つかりました。[修正後の再評価](docs/daily-extraction-recheck-2026-11-02.md)では固定入力のA・Bに改善が見られましたが、Dの希望の行動化が残り、新たな誤分割も発生しました。その後の[分類・引用単位整理後の63試行](docs/daily-extraction-scope-eval-2026-11-02.md)でもDの問題が残り、追加9入力にも範囲・分類の問題が見つかりました。追加入力は設計時に参照済みで、未知入力への有効性は未確認です。[14Bとの比較](docs/daily-extraction-qwen3-14b-comparison-2026-11-02.md)では引用範囲の改善と新たな誤分類があり、14Bは採用未確定の比較候補です。日次抽出は引き続きCLI未接続で、未知入力と複数日の一般化は未検証です。詳細は [設計文書](docs/design.md#日付別根拠データの内部検証cli未接続)を参照してください。
+日付別のOllama抽出リクエスト・応答処理と、根拠の引用・構造を検証する内部処理は実装済みで、`--grounded-advice` から利用できます。通常のJSON v1の応答には引用検証を適用しません。以下は導入時の評価経緯です。[日次抽出の実生成検証](docs/daily-extraction-results-2026-11-02.md)では36件が構造・引用検証に合格しましたが、分類混在・情報の脱落・希望の行動化が見つかりました。[修正後の再評価](docs/daily-extraction-recheck-2026-11-02.md)では固定入力のA・Bに改善が見られましたが、Dの希望の行動化が残り、新たな誤分割も発生しました。その後の[分類・引用単位整理後の63試行](docs/daily-extraction-scope-eval-2026-11-02.md)でもDの問題が残り、追加9入力にも範囲・分類の問題が見つかりました。追加入力は設計時に参照済みで、未知入力への有効性は未確認です。[14Bとの比較](docs/daily-extraction-qwen3-14b-comparison-2026-11-02.md)では引用範囲の改善と新たな誤分類があり、14Bは採用未確定の比較候補です。当時はCLI未接続でした。現在の接続と追加評価は [解決記録](docs/resolution-2026-11-29.md) を参照してください。詳細は [設計文書](docs/design.md#cli接続運用整備2026-11-29)を参照してください。
 
-内部の日次抽出の判断順変更だけでは、[今回の14B評価](docs/daily-extraction-decision-order-14b-results-2026-11-03.md)で改善なしでした。[3例追加後の評価](docs/daily-extraction-few-shot-results-2026-11-03.md)では既存31入力が全件・全3回合格し、新12入力は9入力が全3回合格、3入力に問題が残りました。内容は暫定評価で、未知入力全般への有効性は未確認です。14B＋3例は日次抽出の開発用の暫定候補で、採用未確定です。CLI未接続で、既存助言モデル・既定モデル（qwen3.5:9b）は変更していません。
+内部の日次抽出の判断順変更だけでは、[今回の14B評価](docs/daily-extraction-decision-order-14b-results-2026-11-03.md)で改善なしでした。[3例追加後の評価](docs/daily-extraction-few-shot-results-2026-11-03.md)では既存31入力が全件・全3回合格し、新12入力は9入力が全3回合格、3入力に問題が残りました。内容は暫定評価で、未知入力全般への有効性は未確認です。14B＋3例は日次抽出の開発用の暫定候補で、採用未確定です。当時のCLI未接続という記述は履歴です。現在は日次抽出をJSON v2へ接続済みで、既存助言モデル・既定モデル（qwen3.5:9b）は変更していません。
 
 生成結果はJSON形式で標準出力（stdout）に表示します。主な出力項目は次のとおりです。
 
@@ -530,14 +540,15 @@ node dist/index.js --stats
 
 ## `--mirror-stats` / `--mirror-advice`
 
-現時点では未実装です。
-
-指定すると未知のオプションとして失敗します。
+実装済みです。まずMarkdown正本から派生JSONを同期し、検証済みmirrorを読み取ります。正本を変更した後は再同期してください。古い・不足したmirrorはエラーになります。
 
 ```bash
+node dist/index.js --sync-mirrors
 node dist/index.js --mirror-stats
 node dist/index.js --mirror-advice
 ```
+
+以下は日次抽出の過去評価です。
 提出済み行動の誤分類については、内部抽出指示を最小修正して[対象1入力と関連3入力に絞った比較](docs/daily-extraction-completed-action-results-2026-11-05.md)を行っています。これは現在のCLI助言の変更や、他の混在文の改善確認ではありません。
 
 日別抽出の内部プロンプトには、観察と推測を分け、推測の時点を残す例も追加しています。[固定11入力・66試行の比較](docs/daily-extraction-greenhouse-results-2026-11-09.md)を参照してください。
@@ -576,6 +587,9 @@ node dist/index.js --output-dir
 - [docs/mental-auto-user-guide.md](docs/mental-auto-user-guide.md): 利用者向け補足
 - [docs/design.md](docs/design.md): 設計意図と未実装境界
 - [docs/tasks.md](docs/tasks.md): 今後の TODO
+- [今回の対応と残る品質課題](docs/resolution-2026-11-29.md): 11項目の実装・評価・未解決範囲
+- [追加修正と実モデル再検証](docs/evidence/remaining-quality-2026-11-29/REPORT.md): 現在の候補生成・統合修正、採用しなかった分類指示、残る不一致
+- [意味品質への追加対応](docs/evidence/semantic-boundaries-2026-11-29/REPORT.md): 採用した分類対照例、既定に採用しなかった切り出し方式、直接注釈の準備
 - [AGENTS.md](AGENTS.md): 将来の作業者向けガイド
 
 ## 開発時の生成ファイル確認
@@ -625,11 +639,20 @@ PythonもJanomeも不要です。`--sanitize-advice` は追加送信にも適用
 対象の組ごとにリクエストが増えるため、所要時間も増えます。
 追加照合の通信失敗・不正応答・判定保留の場合はその組を追加せず、他の結果を返します。
 
+対象引用に動詞が混ざった場合、抽出された動作と一致する「を＋動詞＋て／で」の末尾も補正します。複数動詞や別の接続表現への一般的な対応ではありません。
+
+日別抽出では対象の名詞句と動作の組を保持するよう指示します。生成された対象引用が空・原文に不一致、または動作が空の場合はエラーで停止し、不完全な抽出を空配列として返しません。これは対象範囲や意味の正しさを保証する検証ではありません。
+
+「水をやる」のように格助詞を含む複合動作の要約は、助詞を推測して連結せず「鉢：水をやる」の形式で表示します。
+
+日別抽出では本文全体の述語を順に確認し、一つの述語に複数対象が列挙されていれば対象ごとの組を返すよう指示します。同名の対象の場所・種類も保持し、題名や固有名の「と」は機械的に分割しません。これらは抽出指示であり、未知の文章の取りこぼしゼロを保証する検証ではありません。
+
 試験モードでは、抽出された動詞の辞書形と単純な過去形をJanomeでそろえて照合します。
 否定や複数動詞など、この補正で扱わない表現は抽出時の表記を保持します。
 
 日別抽出のsystem指示では、否定・未実施の行動を除外し、実行済み行動だけを返すよう求めます。
 モデルによる除外の正しさをコードで保証するものではありません。
+連続した複数の行動に文末の希望・意図・予定がかかる場合は、文全体で未実施の範囲を確認するよう指示します。別文で完了が明記された行動は保持し、「予定表」のような対象名だけでは除外しません。限定評価と生の応答は[2026-11-30の追加検証](docs/evidence/repeated-scope-followup-2026-11-30/REPORT.md)を参照してください。
 限定したP・N・Mの比較結果は[評価記録](docs/experimental-negation-results-2026-11-19.md)を参照してください。
 
 対象の追加照合前に、既存の完全一致・登録済み同義表現・「の上」の照合を優先します。
@@ -638,3 +661,200 @@ PythonもJanomeも不要です。`--sanitize-advice` は追加送信にも適用
 原文から対象を補正した後に判定するため、場所が復元されて完全一致した組は保留しません。
 「物置の収納ケース／ケース」などを保留しますが、実際には同じ対象でも場所・種類を省略した
 表現の繰り返しを見逃す可能性があります。保留にならない組も、同じ対象と確定するわけではありません。
+
+対象の左側補完では、同じTokenizer（Janome 0.5.0）で直前の「の」と連続する名詞・接頭詞を調べます。
+対象引用が1回だけ現れる場合に原文の連続範囲を使い、「お手洗いの床」などのひらがなを含む修飾語も保持します。
+助詞・記号・空白・改行は越えず、対象引用が複数回現れる場合は補完しません。
+[補完処理の限定確認](docs/experimental-modifier-results-2026-11-19.md)は形態素解析と文字列処理の評価で、AI生成品質の評価ではありません。
+
+対象の追加照合は、正順が「同じ対象」の場合だけ逆順も送信し、両方が「同じ対象」の組だけを統合します。
+いずれかが別対象・判定保留・通信失敗・不正応答なら統合を見送ります。
+正順で一致した対象ペアごとに通信が1回増え、順序による判定の食い違いによって同じ対象の繰り返しを見逃す可能性があります。
+食い違いによる見送りは、別の対象と正しく判定できたことを意味しません。
+
+### 開発用の固定候補引用選択
+
+保存済みの8ケース（L・M・花瓶V・I・P・Q・R・S）を個別リクエストとして送る開発用処理です。
+通常CLIには未接続です。候補生成や自由抽出は行いません。
+
+```bash
+# 通信せず、期待値を含まない送信本文を表示
+npx tsx scripts/candidate-selection.ts preview
+# 起動済みのローカルOllamaへ直列送信
+npx tsx scripts/candidate-selection.ts run 1 http://127.0.0.1:11435/api/chat
+# 個別リクエストを2件ずつ送信（各組の完了を待つ）
+npx tsx scripts/candidate-selection.ts run 2 http://127.0.0.1:11435/api/chat
+```
+
+実行には保存記録と同じ `qwen3.5:9b` が必要です。生成設定はtemperature 0・seed 42・num_predict 512です。
+2件並行の内部並列にはサーバー側の並列数2も必要です。このスクリプトはサーバーを起動・設定変更しません。
+結果の引用・コードポイント範囲・候補順位・採点と全8件の所要時間をstdoutへ出します。
+不合格または通信・応答エラーがあれば終了コード1です。各通信のタイムアウトは120秒、再試行はありません。
+このコマンドは1回の動作確認用で、ウォームアップ・3セット比較・内部並列のログ確認は行いません。
+
+### 開発用の位置付き候補選択
+
+位置付き候補IDの対応検証は `src/positional-selection.ts` に実装済みです。`--select-modifiers` のCLI経路で使用します。保存済み応答の再確認は次で実行できます。
+
+```bash
+python3 docs/evidence/candidate-pipeline-unseen-2026-11-29/score.py
+npm test
+```
+
+[新規合成12件の評価と制限](docs/evidence/candidate-pipeline-unseen-2026-11-29/REPORT.md)を参照してください。
+
+## 原文引用を検証する助言
+
+```bash
+node dist/index.js --advice --advice-provider ollama --grounded-advice
+node dist/index.js --advice --advice-provider ollama --grounded-advice --sanitize-advice
+```
+
+直近3日の日次抽出を実行し、引用が送信本文に存在すること・日付・IDを検証してJSON v2を表示します。
+`evidence` は `id/date/quote/kind`、記述と自己評価は `evidenceId`、繰り返しは `evidenceIds` で引用へ対応します。
+希望・推測などは原文表現のまま残します。繰り返しは複数日に完全一致するaction引用に限定します。希望・予定の表現には後続語の条件を設け、「たい焼きを買った」「予定表を片付けた」「旅行の予定を立てた」を単語の部分一致で除外しません。否定・推測・参照・訂正の文字列による保守的な除外も行います。意味分類や言い換え・同義行動・時間表現の差への対応、網羅性は保証しません。
+同じ文でactionとwishに分割された隣接引用は、文末の希望が前半にもかかるか追加確認します。改行や間の語句も原文のまま確認し、共有された希望なら範囲を復元、完了済みが独立して明示される場合は分割を保ちます。引用符を含む範囲・非隣接の曖昧な作用範囲・位置重複・不明判定は保留します。保留した提案は `reviewIssues` に分け、確定出力の `evidence` には含めません。他の日や影響のない引用は処理を続けます。追加確認は同じモデル・接続先で `think: false`、最大512トークン。生成1回の間だけ、同一リクエストの成功判定を最大64件再利用します。`--sanitize-advice` 時は追加送信にも同じマスク済み本文を使います。
+
+`sourceCoverage` は、引用に含まれない原文をコードポイント位置付きで示します。重複して位置を決められない引用も確認対象です。正規の日付・Entry見出しと句読点等を除外しますが、文字の包含は意味的な網羅性の証明ではありません。`status: "review-required"` / `reviewRequired: true` は未解決部分がある状態です。終了コードは、要確認が2、通信・応答不正等の `processingErrors` があれば1、要確認なしが0。エラー時も部分結果のJSONを返すため、利用側で終了コードとこれらの欄を確認してください。`reviewed` でも分類の意味的正しさを保証しません。詳細は [追加対応記録](docs/evidence/review-completion-2026-11-29/REPORT.md) を参照してください。
+追加の要約生成は行わず、休憩を提案します。`--preview-advice`・`--experimental-repeated-patterns` との併用はエラーです。通常の助言JSON v1は従来どおりです。
+
+## 追加で隠す名前・会社名
+
+```bash
+printf '%s\n' '["山田太郎","株式会社例"]' > mask-terms.json
+node dist/index.js --safe-share "山田太郎が株式会社例へ連絡した" --mask-terms mask-terms.json
+node dist/index.js --advice --advice-provider ollama --sanitize-advice --mask-terms mask-terms.json
+```
+
+`--mask-terms FILE` はJSON文字列配列の完全一致を `[masked-term]` に置換します。各語は改行なし1〜500文字、最大1000語。人名・住所・電話番号など必要な表記を指定してください。類似名・異表記は自動検出しません。長い語から同時に照合し、正規表現としては解釈しません。
+標準マスクは `電話:` / `携帯:` / `TEL:` / `phone:` に続くハイフン・空白区切り電話番号も扱います。パスは日本語の読点・句点や閉じ括弧で止め、後続文を残します。完全匿名化ではありません。辞書ファイル自体も秘密情報として管理してください。
+
+## 候補生成から選択までの実行
+
+入力は `caseId/source/target` の配列です。`target` は `mentionId/coreQuote/start/end` を持ち、位置はUnicodeコードポイントの半開区間です。期待値・正解候補は入力に含めません。
+PythonとJanome 0.5.0が必要です。専用環境を指定できます。
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install Janome==0.5.0
+export MENTAL_AUTO_PYTHON="$PWD/.venv/bin/python"
+node dist/index.js --select-modifiers docs/evidence/candidate-pipeline-unseen-2026-11-29/inputs.json
+node dist/index.js --select-modifiers docs/evidence/candidate-pipeline-unseen-2026-11-29/inputs.json --run-selection
+```
+
+既定は生成と送信予定の表示だけです。`--run-selection` はローカルOllamaの `qwen3:14b-q4_K_M` に直列送信します。最大100入力・各8候補。送信後は `selected/error/abstain` とリクエスト・応答・復元位置をJSONで返し、失敗時の再送信や補完は行いません。1件でもerrorがあればCLI終了コードは1です。品質・速度の一般保証はありません。通常助言の対象照合への自動適用は行いません。
+
+比較用の `--focus-selection` を指定すると、全候補と対象を含む文の範囲を切り出し、位置をその範囲内の値、IDを固定の名前に変えた `request` を送ります。既定では従来どおり原文全体と元のIDを送ります。切り出し方式は既知ケースで意味範囲の退行があり、既定への採用条件を満たしていません。
+
+切り出し方式では、同じ文・候補なら前後の無関係な文や元のIDが送信内容へ入りません。`bound` は原文全体と元のID・位置、`contextOffset` は切り出し開始位置です。`selection` は元のID・原文位置へ復元した結果です。生応答は切り出し側のIDなので、原文への対応には `selection` を使ってください。全候補は保持しますが、切り出し外の談話を使う意味判定や、同一送信へのモデル出力の完全再現は保証しません。送信なしで比較できます。
+
+```bash
+node dist/index.js --select-modifiers docs/evidence/candidate-pipeline-unseen-2026-11-29/inputs.json --focus-selection
+```
+
+候補生成はv13です。場所表現・閉じた引用・副詞の後、および「の＋形容詞」から始まり動詞を含む節の境界に加え、「としては」と修飾節を伴う名詞の「も」の後を追加候補にし、元の長い候補も残します。候補が増えることは、意味範囲が確定したことを意味しません。
+
+「調査し原因を調べる」のように、名詞直前の連用形と、その名詞を目的語とする後続動詞がある場合は、別の動作の並びである可能性があるため選択を保留します。JSONは `status: "abstain"`、`reviewRequired: true`、`reasonCode: "continuative_before_object_requires_review"` になり、その件はモデルへ送信しません。原文と対象位置は `bound` に保持します。previewでも適用し、errorがなく判断保留があれば終了コード2、通常の候補なしだけなら0です。バッチでは他の件の処理を続けます。保留を抽出成功として扱わず、原文・対象位置と、名詞修飾を選ぶ入力かを確認してください。コーパス注釈の誤りと断定するものではありません。
+
+候補生成・位置・判断保留を、モデル送信なしで確認できます（上記Python環境を設定後）:
+
+```bash
+npm run build
+npm run test:candidates
+npm run test:candidate-positions
+npm run test:candidate-scope
+npm run test:candidate-review
+```
+
+## ローカルコマンドとして使う
+
+```bash
+npm run build
+npm link
+mental-auto --help
+mental-auto "夕方に散歩し、帰宅後は休んだ"
+```
+
+`npm link` は現在のcloneをローカルコマンドへ接続します。権限エラー時は `node dist/index.js` で起動できます。
+空メモは従来どおり `_No memo provided_` を保存します。意図しない空記録を避けるには本文を指定してください。
+コマンド一覧の全文は [生成済みhelp](docs/help.txt) を参照してください。`npm run check:help` で実装との一致を検査します。
+
+保存済みの既定CLI出力を人手の範囲回答と比較するには `npm run score:annotations -- INPUTS.json REVIEW.json PIPELINE_OUTPUT.json` を使います。原文・対象位置・保存応答を照合し、一致／不一致／棄権／エラーを分けます。曖昧な回答と説明部分なしは単一範囲の一致率に含めず、棄権を正解に数えません。具体例と終了コードは[注釈手順](docs/annotation-guide.md)を参照してください。1名の回答との一致であり、意味の正しさや独立性の証明ではありません。
+
+複数回答者を比較する際は、[回答完了後の評価手順](docs/annotation-guide.md)に従い、各ペア・全員の原回答の一致と、許容解釈への適合を分けて報告します。モデル3試行との比較も各回答者と裁定基準で分けます。`compare:annotations`、`score:annotations`、`score:evaluation` は末尾に `--decorations POLICY.json` を指定すると、原文位置と理由を明示した絵文字だけを比較から除き、元の採点に `decorationComparison` を追加します。無指定の採点と原回答は変えません。意味を持つ絵文字を自動で装飾とは判断しません。
+
+`npm run test:annotation-policy` で、[明示した装飾と許容解釈の記録](docs/evidence/annotation-policy-2026-12-01/provenance.json)を保存済みの実モデル応答に対して再検証できます。元回答との一致13/16件を保持し、今回のユーザー方針では単一範囲14/14件・複数解釈2/2件が各3試行で一致します。基準変更による再採点であり、独立注釈の追加やモデルの意味品質改善ではありません。
+
+意味選択の改善比較では、[固定ケースに合わせすぎない検証手順](docs/semantic-evaluation.md)に従い、開発用と未使用の最終確認用を分けます。協力者への追加確認は必要な少数に絞り、新規注釈を得られない場合は未知入力の品質を未確認として残します。新規比較を実施する際は、入力・注釈・比較版・採用条件を先に固定します。
+
+mainへの統合前には、[統合前の確認範囲](docs/tasks.md)に従ってビルド・全テスト・生成物・保存済み評価・公開資料を確認し、最終コミットに対するPRのCI結果を確かめます。作業ブランチへのpushだけでは、現在のCI workflowは実行されません。
+
+3回分の新しい評価は `evaluate:annotations` で準備できます。既定は送信なしのpreviewです。`--run` 時はJSTのローカルOllamaログで直近5分・各要求前後のAPI通信を点検します。CodexのChatGPT中継は、別の中継ログで経路・時刻・状態・応答時間を一意に照合できた場合だけ、ローカル推論の競合から除外して記録します。ローカル推論・照合できない通信・ログ不明は停止対象です。既存のモデル・生成設定を保ち、応答を1件ずつ新しい出力ディレクトリへ保存します。完了したrunの採点は `score:evaluation` を使い、中断・無効・テスト用runを拒否します。ログだけで排他利用を証明する機能ではありません。干渉を避けられると確認できない場合は見送り、[手順と制約](docs/annotation-guide.md)に従ってください。解析に失敗した候補選択の元応答もerror行に残します。
+
+2026-11-30の固定16件×3回は、3回一致13/16件・引用位置の一致48/48回でした。[実出力と不一致の分析](docs/evidence/human-selection-live-2026-11-30/REPORT.md)を保存しています。`npm run test:human-selection-live` は保存応答と通信照合をモデル呼び出しなしで再検証します。1名との一致であり、一般的な意味正解率ではありません。
+
+`test:scope-grounding-evidence` は当時のv13の入口を保存済みSHAで照合し、元の検証器を隔離再生します。現在のv14の候補生成は `test:candidates` 等で別に確認します。過去の期待値を現在の実装へ合わせて書き換えません。
+
+対象語の直前に単一の改行がある場合も、改行前の説明部分を候補にできます。原文と対象位置は保持し、引用末尾の改行は含めません。空行や句点を越える接続は行いません。候補の位置は `npm run test:candidate-whitespace` でモデル通信なしに確認できます。候補に含まれることとモデルが正しく選ぶことは別です。
+
+開発時に実Python/JanomeによるCLI接続と、長文・反復引用の位置をモデル送信なしで確認する場合:
+
+```bash
+npm run build
+npm run test:candidates
+npm run test:candidate-positions
+npm run check:help
+npm run check:docs
+npm run test:quality-evidence
+```
+
+Python環境は上記の `MENTAL_AUTO_PYTHON` を利用します。`check:docs` は現行文書のローカルファイル参照を検査し、リモートURLや見出しアンカーは検査しません。`test:quality-evidence` は保存済み評価の原本・採点の整合性を確認し、記録された品質不一致を成功へ変更しません。人名等を自動検出する完全匿名化、任意の日本語の意味解釈、モデルの一般精度を保証するものではありません。
+
+公開の回答画面は、上段の「全文」で文脈を読み、下段の「回答欄」で従来どおり始点・終点をタップして回答します。対象語は全文でも黄色で表示します。
+練習と本番の両方に「黄色い言葉を説明している部分を、文の中から選んでください」と明記し、選ぶ箇所の例と「全文を読む→説明の最初・最後をタップ→選択を確認して回答する」の手順を常時表示します。各問題も対象語を示して選択を依頼します。説明がない場合と判断できない場合のボタンを案内します。
+初回は、正しい選び方を示す例題画面を表示します。「練習に進む」で、本番とは別に作った練習1問へ移ります。範囲選択を試し、答え合わせと解説を見てから本番へ進めます。1問の答え合わせをした後に「本番へ進む」で切り替えます。例題画面の「練習をスキップして第1問へ」、または練習中のスキップボタンで、本番の第1問へ直接進むこともできます。本番画面の「練習する」からやり直せます。保存済みの本番回答・途中選択がある場合はその続きから再開します。練習の回答は送信・集計されず、本番の回答や途中選択を変更しません。
+画面確認で毎回最初から開く場合は、公開URLに `?start=1` を付けます。この確認用リンクは毎回例題から始まり、本番も空の第1問から試せます。確認中の回答は保存・送信・集計せず、通常リンクの途中回答や未送信データを保持します。
+
+同じ端末を協力者に渡す場合は、画面上部または管理画面の「新規回答者モードを始める」を押します。所有者のChatGPTログイン後、前の回答を残して例題から別の回答を開始します。途中で閉じた場合は、その回答のURLを同じブラウザで開いて再開してください。毎回ボタンを押すと別の回答になるので、続きには押しません。「動作確認モード」は保存・送信・集計しません（`?mode=check`、旧 `?start=1` も利用可能）。
+
+公開URLで協力者に回答してもらう場合は [自動収集版](https://mental-auto-tap-review-20261129.resilientcurry2.chatgpt.site) を使います。「次へ」で確定した回答をサーバーに保存し、ファイルの返送は不要です。「サーバーに保存済み」を確認してください。所有者は [管理画面](https://mental-auto-tap-review-20261129.resilientcurry2.chatgpt.site/admin) にログインし、件数確認と全件JSON取得ができます。回答は原文の引用・コードポイント位置・入力ハッシュを含む同じ形式に統一します。回答者のログインは不要で、回答ID数は実人数を保証しません。通信失敗・再送・公開範囲の詳細は [注釈手順](docs/annotation-guide.md) を参照してください。 セキュリティの検査範囲・結果・匿名の偽回答への限界は [検査記録](docs/evidence/security-review-2026-11-29/REPORT.md) を参照してください。 匿名を維持した投稿制限・同一ブラウザの複数登録防止・再送の詳細は [不正投稿対策](docs/evidence/annotation-abuse-2026-11-29/REPORT.md) を参照してください。
+
+製品の修飾範囲の直接注釈は [注釈手順](docs/annotation-guide.md) に従って保存・検証できます。ローカルで使う [タップ式の回答画面](docs/evidence/annotation-tap-2026-11-29/human-review.html) は1問ずつ表示し、最初と最後の言葉をタップして「次へ」で記録します。「わからない」も1回で次へ進め、戻って修正できます。同じブラウザでは選択途中も自動保存します。複数解釈や1文字ずつの選択は任意。回答は自動送信せず、最後か途中にファイル共有・保存またはコピーで渡します。端末間の自動同期はありません。iPhoneに渡すときはHTML添付ではなく、ブラウザで開くHTTPSのURLを使います。`npm run prepare:annotation-ui -- INPUTS.json OUTPUT.html` で任意の未注釈packetから同じ画面を生成できます。既存ファイルは上書きしません。`npm run validate:annotations -- INPUTS.json REVIEW.json` は引用位置・入力ハッシュ・申告の整合を検査し、未注釈や曖昧さが残る場合は終了2です。意味の正しさや注釈者の独立性は証明しません。開発集合・新規入力・学習非重複の区別とJSON v1の検証条件は [意味品質の評価契約](docs/semantic-evaluation.md) を参照してください。
+
+日次抽出には、否定された推測・自己評価・不実施・知覚を区別する5つの対照例を追加しました。既存42試行の完全一致は32→37、追加8入力は7→8、従来合格からの退行0を確認した限定結果です。引用単位や未知入力の網羅性は保証しません。`npm run test:semantic-evidence` で、採用案・不採用案・中断結果を含む保存済み評価をモデル通信なしに検証できます。
+
+### 場所・頻度の確認とJSON v1の意味監査
+
+候補を別のローカル9Bモデルでも確認する実験用オプションは `--review-selection` です。最初の選択を見せず、原文全体と全候補を送ります。元選択と一致した場合は、全候補を保持して周辺文を除きIDを固定した入力でも確認します。複数解釈・不一致・文脈変更による変動は `status: "abstain"` と代案を出力し終了2、通信・応答不正は終了1です。全段階で一致しても意味の正しさを保証しません。既定では適用しません。
+
+```bash
+npm run build
+export MENTAL_AUTO_PYTHON=.venv/bin/python
+node dist/index.js --select-modifiers test/fixtures/candidate-selection/sources.json --review-selection
+# Ollamaへ実送信する場合
+node dist/index.js --select-modifiers test/fixtures/candidate-selection/sources.json --review-selection --run-selection
+```
+
+通常のJSON v1の出力は変更していません。保存した送信本文の `AdviceInput` と生成結果を別途監査できます。次の例は、希望・不実施を実行済みに変えた合成サンプルです。最初のコマンドは通信しません。
+
+```bash
+npm run audit:advice -- test/fixtures/advice-audit/input.json test/fixtures/advice-audit/output.json
+# Ollamaの qwen3.5:9b で実際に監査する場合
+npm run audit:advice -- test/fixtures/advice-audit/input.json test/fixtures/advice-audit/output.json --run
+# 情報の取りこぼしも点検する場合（送信前確認は --run を外す）
+npm run audit:advice -- test/fixtures/advice-audit/input.json test/fixtures/advice-audit/output.json --run --coverage
+```
+
+実データでは、サンプルの2ファイルを、生成時と同一の送信本文（`schemaVersion/logCount/logs/questions/sanitized`）とJSON v1応答のファイルに置き換えます。元ログを再読込みして生成時の本文と同一だと仮定しないでください。入力・出力のハッシュ、日付ごとの主張、引用文全体とUnicode位置、送信要求・応答を監査結果に保持します。マスクする場合は入力ファイルを事前に用意し、このコマンド自体は自動マスクしません。
+
+`recordedStatements`、`selfEvaluations`、`repeatedPatterns` を監査し、繰り返しは全根拠日を別々に確認します。支持・不支持の両方を別指示でも確認し、不一致と参照補完の可能性は保留します。`ruminationNotice` と `nextAction` は全根拠日を使い、提案が前提とする事実を点検します。提案した行動の実行済み記録は要求しません。助言の効果や医学的妥当性を判定するものではありません。`supported / unsupported / uncertain` はモデルの判断で、`humanReviewRequired` は常にtrueです。
+
+未引用文の表示は引用のカバー率です。`--coverage` を加えると、記述・自己評価・繰り返しに保持された情報を文ごとに点検し、`semanticCoverage` に保持・欠落・不明・見出し等を表示します。一文の一部だけが要約された場合も欠落候補になります。この判定器にも誤りがあり、未知入力の抜けを網羅検出したという意味ではありません。
+
+初回に保持済みとした文と、「情報なし」とした正規生成見出し以外の文は、一文全体が要約から言えるかを別要求でも確認します。追加の欠落判定は原文の該当部分とともに保存し、不明は保留、通信・応答不正は当該単位のエラーにします。他の確認済み単位は残します。初回の欠落等を保持済みへ昇格させず、「情報なし」からの保持判定も保留します。追加通信は対象文ごとに1回です。previewには実行し得る追加要求も表示します。[前段の追加評価](docs/evidence/semantic-followup-2026-11-29/REPORT.md)は作者期待値19文単位と保存応答による統合再生12件であり、未知入力の意味的な保証ではありません。
+
+`npm run test:semantic-followup` は欠落確認・希望の作用範囲の採用結果と、不採用案の失敗を保存応答で再検証します。Ollamaへの送信は行いません。
+
+監査は不支持・保留があれば終了2、通信失敗等は終了1です。終了0も意味的な保証ではありません。追加評価の失敗を含む原本は [範囲・根拠の対応記録](docs/evidence/scope-grounding-2026-11-29/REPORT.md) を参照。`npm run test:scope-grounding-evidence` は保存済み評価を通信なしで検証します。
+
+最新の追加対応は [部分結果・速度・確認漏れへの対応記録](docs/evidence/review-completion-2026-11-29/REPORT.md) を参照してください。`npm run test:review-completion` は今回の保存応答と採用処理を通信なしで再検証します。`npm run test:readme` はREADMEの全bashブロックを一時作業領域で実行します。CLI・ファイル操作は実処理、モデル通信とネットワーク依存のインストール・グローバル登録は固定fixtureを使います。実モデルの精度やオンライン導入手順の検証とは区別します。元の作業ツリーや実インデックスはステージしません。

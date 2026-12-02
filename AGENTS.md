@@ -2,6 +2,19 @@
 
 このファイルは、`mental-auto` を触る人間や AI 向けの作業ガイドです。README を読んだあと、実装変更や仕様整理に入る前提で使ってください。
 
+## ユーザーの「保存」指示
+
+2026-11-30の明示指示により、このプロジェクトでユーザーが「保存」「保存して」と依頼した場合は、次の4か所への保存を一連の作業として行う。
+
+1. 開発ノート：`docs/development-notes/YYYY-MM-DD.md` にJST日付の成果・判断・検証・残課題を記録する。Git側の正本とする。
+2. Obsidian：保管庫 `/Users/kei/projects/KG/mental-auto/memory/` の `YYYY年M月D日.md` に同じ日報を反映し、`mental-auto 開発の全体まとめ.md` の最新状況も更新する。既存の履歴は保持する。保存先が存在しない別端末では、勝手に別の保管庫を作らず未完了として報告する。
+3. Git：関連するソース・テスト・文書・必要な生成物を確認し、適切な検査後に現在の作業ブランチへコミットする。ステージ済み生成物は `npm run check:generated` で確認する。
+4. GitHub：そのブランチへ通常のpushを行い、リモートのコミットID一致を確認する。mainへの統合、force push、別の公開先への転送をこの指示から推測しない。
+
+GitHubは公開リポジトリのため、個人ログ・本番回答の原票・認証情報・端末設定バックアップは含めず、開発要約と共有可能な実装・検証資料を保存する。別リポジトリへ適用する際は公開範囲を再確認する。
+
+4か所は同時に確定する仕組みではない。保存前に既存内容・競合を確認し、外部ノートの変更前バックアップを確保する。4か所とも読み戻しまたはコミットIDで確認できた場合だけ「保存完了」と報告する。失敗時は完了した保存先と未完了の保存先を分け、既存内容や原本を失わせない。明示された「ローカルだけ」「push不要」等の個別指示を優先する。
+
 ## このリポジトリの現在地
 
 - JST 日付の Markdown ログを書き出す CLI
@@ -10,7 +23,7 @@
 - `--stats` は実装済み
 - `--advice` は直近3件の日次ログと振り返り質問の表示、Ollamaによる助言生成のCLI接続まで実装済み
 - same-day append は実装済み
-- `--mirror-stats` / `--mirror-advice` / `mirror-logs` は未実装
+- `--sync-mirrors` / `--mirror-stats` / `--mirror-advice` は実装済み。Markdownを正本とする派生JSONを明示的に同期する
 - `npm run doctor` は実装済みで、ローカル基本状態の確認に使える
 - `--safe-share` は実装済みで、AI 共有前の最低限マスクに使える
 
@@ -69,10 +82,12 @@ node dist/index.js "確認メモ"
 
 ### CLI オプションの実装状況
 
-以下は現時点では未実装。
+以下は2026-11-29に実装済み。
 
 - `--mirror-stats`
 - `--mirror-advice`
+
+生成は `--sync-mirrors`。古い・不足したmirrorはエラーにする。`--grounded-advice` は引用一致を検証するJSON v2の別経路で、意味分類や網羅性は保証しない。`--select-modifiers FILE` は候補生成・位置付き選択のCLI入口（既定preview、`--run-selection`で送信）。Pythonは `MENTAL_AUTO_PYTHON` で指定可能。
 
 `--stats` は実装済み。
 
@@ -135,7 +150,7 @@ npm test
 
 - `mental-auto` は現時点では高度な分析 CLI ではない
 - 通常の `--advice` は AI なしで動作し、`--advice-provider ollama` を追加すると AI による助言を生成する
-- `mirror-logs` はまだ存在しない
+- `mirror-logs` はMarkdownから明示同期する派生JSONで、正本ではない
 - same-day append は実装済み
 - 同日再実行では既存ログを上書きせず、新しいエントリを末尾に追記する
 

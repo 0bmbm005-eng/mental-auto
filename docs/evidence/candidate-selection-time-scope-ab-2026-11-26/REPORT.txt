@@ -1,0 +1,29 @@
+係り先の述語を先に判定する指示：固定4ケース比較
+静的点検で保存した提案リクエストと同一。変更はsystemの1文置換だけ。
+入力・候補と順序・モデル・生成設定・Schema固定。期待値は採点専用。
+Ollama0.40.18 / qwen3.5:9b、モデルdigest一致。一時ポート11435、並列数2、context32768。
+U→X→M→T、それぞれ対照→置換版を各1回、計8回直列。ウォームアップ・追加試行なし。速度評価ではない。
+U/Xには係り先の読みの余地があり、保存した期待値への完全一致として採点する。
+
+U: 期待 翌朝使う予定だった [0, 9]
+U-control: {'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1} 合否=False
+U-scope-first: {'mentionId': 'u001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1} 合否=False
+両版不合格。改善を確認できず。
+
+X: 期待 それから拾った [0, 7]
+X-control: {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2} 合否=False
+X-scope-first: {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 4, 'end': 7, 'rank': 2} 合否=False
+両版不合格。改善を確認できず。
+
+M: 期待 そのあと使った [0, 7]
+M-control: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+M-scope-first: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+両版合格。追加の効果は判定保留。
+
+T: 期待 三日前に届いた [3, 10]
+T-control: {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2} 合否=True
+T-scope-first: {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2} 合否=True
+両版合格。追加の効果は判定保留。
+
+固定候補選択の各1組に限る評価。一般化・反復再現性は未検証。
+一時サーバー停止済み。通常設定・本体変更・commit・pushなし。

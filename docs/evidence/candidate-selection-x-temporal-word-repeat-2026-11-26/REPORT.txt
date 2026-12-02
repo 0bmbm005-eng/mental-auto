@@ -1,0 +1,21 @@
+Xの時間表現置換：保存済み2版の各3回比較
+順序：それから→そのあと、そのあと→それから、それから→そのあと。計6回直列。
+前回保存済みリクエスト・採点基準をそのまま使用。原文と候補中の時間表現以外は同一。
+同じOllama0.40.18/qwen3.5:9b、digest一致。temperature0、seed42、num_predict512、think=false、stream=false。
+前回と同じ一時サーバー11435、並列設定2/context32768。ウォームアップ・追加試行なし。
+速度比較ではない。期待値は採点専用。
+
+X-original: 0/3
+set-1: {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 22, 'end': 25, 'rank': 2} 合否=False
+set-2: {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 22, 'end': 25, 'rank': 2} 合否=False
+set-3: {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 22, 'end': 25, 'rank': 2} 合否=False
+
+X-after: 3/3
+set-1: {'mentionId': 'x001', 'selectedQuote': 'そのあと拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+set-2: {'mentionId': 'x001', 'selectedQuote': 'そのあと拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+set-3: {'mentionId': 'x001', 'selectedQuote': 'そのあと拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+
+前回の「それから不合格・そのあと合格」が全3組で再現: True
+固定seedの反復であり、独立な乱数条件や別文への一般化を確認したものではない。
+語句の意味・談話機能の違いもあり、一般的な語彙依存・元の曖昧さの因果は判定保留。
+一時サーバー停止済み。通常設定・本体変更・commit・pushなし。

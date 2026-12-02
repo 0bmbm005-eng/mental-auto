@@ -1,0 +1,131 @@
+{
+  "engineeringChecks": [
+    {
+      "check": "reject_gold_input_key",
+      "pass": true
+    },
+    {
+      "check": "codepoint_preservation",
+      "source": "😀昨日洗った布をしまった。",
+      "output": {
+        "caseId": "engineering-probe",
+        "version": "boundary-proposal-v1",
+        "status": "candidates",
+        "reasonCode": "boundary_proposals",
+        "budgetExceeded": false,
+        "candidates": [
+          {
+            "candidateId": "c01",
+            "quote": "😀昨日洗った",
+            "start": 0,
+            "end": 6,
+            "boundaryReasons": [
+              "sentence_left_edge"
+            ]
+          },
+          {
+            "candidateId": "c02",
+            "quote": "昨日洗った",
+            "start": 1,
+            "end": 6,
+            "boundaryReasons": [
+              "temporal_or_sequence_expression",
+              "after_symbol_prefix"
+            ]
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "check": "codepoint_preservation",
+      "source": "が、昨日洗った布をしまった。",
+      "output": {
+        "caseId": "engineering-probe",
+        "version": "boundary-proposal-v1",
+        "status": "candidates",
+        "reasonCode": "boundary_proposals",
+        "budgetExceeded": false,
+        "candidates": [
+          {
+            "candidateId": "c01",
+            "quote": "が、昨日洗った",
+            "start": 0,
+            "end": 8,
+            "boundaryReasons": [
+              "sentence_left_edge"
+            ]
+          },
+          {
+            "candidateId": "c02",
+            "quote": "昨日洗った",
+            "start": 3,
+            "end": 8,
+            "boundaryReasons": [
+              "after_comma",
+              "temporal_or_sequence_expression"
+            ]
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "check": "overflow_preserved_and_flagged",
+      "candidateCount": 10,
+      "pass": true
+    }
+  ],
+  "knownLimitations": [
+    {
+      "source": "私は袋を運んだ。",
+      "expectedQuote": null,
+      "output": {
+        "caseId": "engineering-probe",
+        "version": "boundary-proposal-v1",
+        "status": "candidates",
+        "reasonCode": "boundary_proposals",
+        "budgetExceeded": false,
+        "candidates": [
+          {
+            "candidateId": "c01",
+            "quote": "私は",
+            "start": 0,
+            "end": 2,
+            "boundaryReasons": [
+              "sentence_left_edge"
+            ]
+          }
+        ]
+      },
+      "semanticPass": false,
+      "purpose": "known limitation demonstration, not heldout"
+    },
+    {
+      "source": "食事を終えてさっき洗った皿をしまった。",
+      "expectedQuote": "さっき洗った",
+      "output": {
+        "caseId": "engineering-probe",
+        "version": "boundary-proposal-v1",
+        "status": "candidates",
+        "reasonCode": "boundary_proposals",
+        "budgetExceeded": false,
+        "candidates": [
+          {
+            "candidateId": "c01",
+            "quote": "食事を終えてさっき洗った",
+            "start": 0,
+            "end": 12,
+            "boundaryReasons": [
+              "sentence_left_edge"
+            ]
+          }
+        ]
+      },
+      "semanticPass": false,
+      "purpose": "known limitation demonstration, not heldout"
+    }
+  ],
+  "heldoutEvaluation": false,
+  "modelRequests": 0
+}

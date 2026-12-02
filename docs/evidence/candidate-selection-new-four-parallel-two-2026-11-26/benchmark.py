@@ -1,0 +1,58 @@
+import json,pathlib,hashlib,subprocess,time,statistics,datetime,re
+O=pathlib.Path(__file__).resolve().parent;P=O.with_name('candidate-selection-batch-two-2026-11-26')
+def read(p):return json.loads(p.read_text())
+def save(p,x):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n')
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def utc():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+order=['P','Q','R','S'];reqs={k:read(O/'requests'/f'A-{k}.json') for k in order};inputs={k:json.loads(reqs[k]['messages'][1]['content']) for k in order};gold=read(O/'expected.PRIVATE.json')
+assert not (O/'warmup').exists(),'No reruns'
+assert all(sha(O/f)==h for f,h in read(O/'frozen-input-hashes.json').items()),'Frozen cases changed'
+if not (O/'baseline.json').exists():save(O/'baseline.json',{'head':subprocess.check_output(['git','rev-parse','HEAD']).decode(),'diffSha256':hashlib.sha256(subprocess.check_output(['git','diff','HEAD'])).hexdigest(),'evidenceHashes':{str(p):sha(p) for p in P.rglob('*') if p.is_file()}})
+def server_snapshot(label):
+ r=subprocess.run(['curl','-sS','--max-time','15','http://127.0.0.1:11435/api/ps'],capture_output=True);assert r.returncode==0,r.stderr
+ (O/f'model-runtime-{label}.raw.json').write_bytes(r.stdout)
+ models=json.loads(r.stdout)['models'];return next((m for m in models if m['name']==reqs['S']['model']),None)
+context=32768
+save(O/'plan.json',{'warmup':['A','B'],'measuredOrder':[['A','B'],['B','A'],['A','B']],'A':'P→Q→R→S sequential','B':'PQ concurrent then RS concurrent, all distinct single requests','temporaryEndpoint':'127.0.0.1:11435','parallelSetting':2,'contextPerSlot':context,'settings':{k:reqs['S'][k] for k in ['model','options','think','stream']},'internalParallel':'要ログ確認。設定値とは独立判定。'})
+def score(k,row,valid):
+ q=row.get('selectedQuote') if isinstance(row,dict) else None;u=inputs[k];g=gold[k];spans=[[i,i+len(q)] for i in range(len(u['quote'])) if q and u['quote'].startswith(q,i)] if isinstance(q,str) else []
+ rank=u['candidateQuotes'].index(q)+1 if q in u['candidateQuotes'] else None
+ ident=isinstance(row,dict) and row.get('mentionId')==u['selectionTargetId']
+ return {'selectedQuote':q,'spans':spans,'candidateRank':rank,'mentionIdMatches':ident,'pass':valid and ident and rank is not None and q==g['expectedQuote'] and spans==[g['expectedSpan']]}
+
+
+
+def launch(d,k,mode):
+ d.mkdir(parents=True,exist_ok=True);assert not (d/'attempt.json').exists();src=O/'requests'/f'{mode}-{k}.json';(d/'request.json').write_bytes(src.read_bytes());save(d/'attempt.json',{'attempt':1,'caseId':k})
+ start=time.perf_counter();stamp=utc()
+ proc=subprocess.Popen(['curl','-sS','--connect-timeout','5','--max-time','180','--trace-time','--trace-ascii',str(d/'curl.trace.txt'),'-D',str(d/'headers.txt'),'-o',str(d/'response.raw.json'),'-w','%{http_code}','-H','Content-Type: application/json','--data-binary','@'+str(d/'request.json'),'http://127.0.0.1:11435/api/chat'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+ return {'caseId':k,'d':d,'proc':proc,'start':start,'sendUtc':stamp}
+def finish(h):
+ out,err=h['proc'].communicate();end=time.perf_counter();stamp=utc();d=h['d'];(d/'stderr.txt').write_text(err);timing={'caseId':h['caseId'],'sendUtc':h['sendUtc'],'completeUtc':stamp,'sendMonotonic':h['start'],'completeMonotonic':end,'wallSeconds':end-h['start'],'curlExit':h['proc'].returncode,'httpStatus':out};save(d/'timing.json',timing)
+ raw=read(d/'response.raw.json');content=raw['message']['content'];(d/'content.raw.txt').write_text(content);obj=json.loads(content);check={'normalStop':h['proc'].returncode==0 and out=='200' and raw.get('done') is True and raw.get('done_reason')=='stop','promptTokens':raw.get('prompt_eval_count'),'cachedTokens':raw.get('prompt_eval_cached_count'),'outputTokens':raw.get('eval_count'),'serverTotalDurationNs':raw.get('total_duration'),'serverCreatedAt':raw.get('created_at')};check['notTruncated']=check['normalStop'] and 0<check['promptTokens']<context and check['outputTokens']<reqs[h['caseId']]['options']['num_predict'];save(d/'completion-check.json',check)
+ ev=score(h['caseId'],obj,check['notTruncated'] and isinstance(obj,dict) and set(obj)=={'mentionId','selectedQuote'});save(d/'evaluation.json',ev);return timing,ev
+
+def runset(label,mode):
+ d=O/label/mode;times={};scores={};overlaps=[];logStart=(O/'temporary-server.raw.log').stat().st_size
+ for group in ([[k] for k in order] if mode=='A' else [['P','Q'],['R','S']]):
+  handles=[launch(d/k,k,mode) for k in group]
+  # Poll all active processes so completion times are observed independently.
+  pending=handles[:]
+  while pending:
+   for h in pending[:]:
+    if h['proc'].poll() is not None:
+     t,e=finish(h);times[h['caseId']]=t;scores[h['caseId']]=e;pending.remove(h)
+   if pending:time.sleep(0.002)
+  if len(group)==2:
+   a,b=[times[k] for k in group];overlaps.append({'cases':group,'clientOverlapSeconds':min(a['completeMonotonic'],b['completeMonotonic'])-max(a['sendMonotonic'],b['sendMonotonic'])})
+ total=max(t['completeMonotonic'] for t in times.values())-min(t['sendMonotonic'] for t in times.values());result={'method':mode,'wallSeconds':total,'cases':scores,'timings':times,'clientOverlaps':overlaps,'passCount':sum(v['pass'] for v in scores.values())};result['serverLogByteRange']=[logStart,(O/'temporary-server.raw.log').stat().st_size];save(d/'evaluation.json',result);print(label,mode,round(total,3),'seconds',result['passCount'],'/4',flush=True);return result
+
+for m in ['A','B']:runset('warmup',m)
+allsets=[]
+for n,seq in enumerate([['A','B'],['B','A'],['A','B']],1):
+ for m in seq:allsets.append(runset('set-'+str(n),m))
+summary={}
+for m in ['A','B']:
+ rows=[r for r in allsets if r['method']==m];times=[r['wallSeconds'] for r in rows];summary[m]={'passCount':sum(r['passCount'] for r in rows),'totalCases':12,'setSeconds':times,'medianSeconds':statistics.median(times),'rangeSeconds':max(times)-min(times)}
+gain=summary['A']['medianSeconds']-summary['B']['medianSeconds'];spread=max(summary[m]['rangeSeconds'] for m in ['A','B']);summary.update(medianSavingSeconds=gain,medianSavingPercent=100*gain/summary['A']['medianSeconds'],maxWithinMethodRangeSeconds=spread,concurrencyAdoptionCandidate=all(summary[m]['passCount']==12 for m in ['A','B']) and gain>spread)
+server_snapshot('after');save(O/'summary.json',summary);baseline=read(O/'baseline.json');save(O/'preservation.json',{'headUnchanged':baseline['head']==subprocess.check_output(['git','rev-parse','HEAD']).decode(),'trackedDiffUnchanged':baseline['diffSha256']==hashlib.sha256(subprocess.check_output(['git','diff','HEAD'])).hexdigest(),'previousEvidenceUnchanged':all(sha(pathlib.Path(p))==h for p,h in baseline['evidenceHashes'].items())});print(json.dumps(summary,ensure_ascii=False),flush=True)

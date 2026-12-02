@@ -1,0 +1,2 @@
+/** Adopted after 50 development and six fixed new inputs; remaining failures are recorded. */
+export const DAILY_SCOPE_CLARIFICATION = '\n作用範囲を決めた後、独立した完了述語と別の状態述語を「が、」が結ぶ場合は二つに分け、接続の「が、」自体はどちらのquoteにも入れません。文の終わりまで引用する場合は句点も残します。「〜て、〜たい」の希望が前の動作にもかかる場合は全文をwishとし、前半だけをactionにしません。「予定・計画を立てた／作った／決めた」は計画を作成した実行済み行動です。「〜する予定だ」の未実行予定と区別してください。これらの分割規則で、知覚＝observation、否定された推測＝inference、本人の自己評価＝selfEvaluationを変更しないでください。';

@@ -1,0 +1,10 @@
+import {readFile} from 'node:fs/promises';
+const text=await readFile(new URL('../dist/server/index.js',import.meta.url),'utf8');
+for(const secret of ['local@example.test','site-owner','127.0.0.1:4178'])if(text.includes(secret))throw Error('Preview identity leaked');
+if(/^import /m.test(text))throw Error('Worker must be self-contained');
+const worker=await import(new URL('../dist/server/index.js',import.meta.url));
+const admin=await worker.default.fetch(new Request('https://example.test/api/admin/responses'),{COLLECTION_OWNER_EMAIL:'owner@example.test'});
+if(admin.status!==403)throw Error('Anonymous admin exposed');
+const page=await worker.default.fetch(new Request('https://example.test/'),{});
+if(page.status!==200 || !(await page.text()).includes('回答を自動送信'))throw Error('Answer page missing');
+console.log('Artifact self-contained; anonymous admin denied; answer page ready.');

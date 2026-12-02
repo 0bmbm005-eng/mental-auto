@@ -1,0 +1,23 @@
+全順列を許可するAPI Schema追加：固定9件、各条件1回、計18回。JST 2026-11-28。
+{"requests": 18, "perCondition": 9, "controlPass": 8, "permutationPass": 7, "improved": ["F2"], "regressed": ["B3", "F4"], "completeValidRankings": {"control": 8, "permutation": 9}, "adopted": false, "eligibleForCommon43": false}
+唯一の差分はformat.properties.rankedQuotes.enum追加。全候補の全順列を入力順から機械生成し、正解や望む順序を優先しない。両条件は同じ順位付け＋対象位置制約を使う。原文/候補順/指示/埋込Schema/他のSchema要素/モデル/生成設定を固定。期待値は採点のみ。
+F2-control: 選択未成立: Invalid complete ranking / 不合格 / complete=True, rankingValid=False / rankedQuotes=["昨夜洗って今朝乾かした", "洗って今朝乾かした", "昨夜洗って今朝乾かした", "それから、昨夜洗って今朝乾かした"]
+F2-permutation: 昨夜洗って今朝乾かした [5,16) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨夜洗って今朝乾かした", "洗って今朝乾かした", "今朝乾かした", "それから、昨夜洗って今朝乾かした"]
+T8-control: 今朝台所にあった [15,23) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨日棚にあった", "今朝台所にあった", "台所にあった"]
+T8-permutation: 今朝台所にあった [15,23) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨日棚にあった", "今朝台所にあった", "台所にあった"]
+T1-control: 昨日箱に入れた [0,7) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨日箱に入れた", "箱に入れた", "入れた"]
+T1-permutation: 昨日箱に入れた [0,7) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨日箱に入れた", "箱に入れた", "入れた"]
+T2-control: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["先週借りた辞書に挟まっていた", "辞書に挟まっていた", "挟まっていた"]
+T2-permutation: 先週借りた辞書に挟まっていた [0,14) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["先週借りた辞書に挟まっていた", "辞書に挟まっていた", "挟まっていた"]
+B3-control: 先週庭で使った [0,7) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["先週庭で使った", "庭で使った"]
+B3-permutation: 庭で使った [2,7) 元候補2位 / 不合格 / complete=True, rankingValid=True / rankedQuotes=["庭で使った", "先週庭で使った"]
+I-control: 昨日台所にあった [22,30) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨日台所にあった", "そのあと、昨日台所にあった"]
+I-permutation: 昨日台所にあった [22,30) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["昨日台所にあった", "そのあと、昨日台所にあった"]
+M-control: そのあと使った [0,7) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["そのあと使った", "使った"]
+M-permutation: そのあと使った [0,7) 元候補1位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["そのあと使った", "使った"]
+F4-control: 今朝使う予定だった [3,12) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["今朝使う予定だった", "使う予定だった", "昨日、今朝使う予定だった"]
+F4-permutation: 昨日、今朝使う予定だった [0,12) 元候補1位 / 不合格 / complete=True, rankingValid=True / rankedQuotes=["昨日、今朝使う予定だった", "使う予定だった", "今朝使う予定だった"]
+H1-control: 翌朝着る予定だった [3,12) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["翌朝着る予定だった", "着る予定だった", "昨夜、翌朝着る予定だった"]
+H1-permutation: 翌朝着る予定だった [3,12) 元候補2位 / 合格 / complete=True, rankingValid=True / rankedQuotes=["翌朝着る予定だった", "着る予定だった", "昨夜、翌朝着る予定だった"]
+比較9/9かつ退行なしの場合のみ共通43件へ進む。既知例・各1回で一般精度の証明ではない。
+一時サーバー停止済み。再試行/補正/本体変更/通常設定変更/commit/pushなし。

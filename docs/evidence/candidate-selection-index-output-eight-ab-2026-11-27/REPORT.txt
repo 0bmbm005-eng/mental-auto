@@ -1,0 +1,21 @@
+候補文字列出力 vs 候補番号出力: 固定8件、各条件1回
+{"quotePass": 3, "indexPass": 4, "totalPerCondition": 8, "improved": ["A3"], "regressed": []}
+候補内容・順序・入力原文・対象・選択基準・モデル・生成設定は固定。出力指示とAPI/埋込Schemaを番号形式に変更。正解情報は採点のみ。番号は1始まりで固定候補へ機械的に対応づけ、応答の修正や再試行は行わない。
+T1-quote: {'mentionId': 't1001', 'selectedQuote': '箱に入れた', 'start': 2, 'end': 7, 'rank': 2} / 不合格
+T1-index: {'mentionId': 't1001', 'selectedQuote': '箱に入れた', 'start': 2, 'end': 7, 'rank': 2} / 不合格
+T2-quote: {'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} / 不合格
+T2-index: {'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} / 不合格
+T8-quote: {'mentionId': 't8001', 'selectedQuote': '台所にあった', 'start': 17, 'end': 23, 'rank': 3} / 不合格
+T8-index: {'mentionId': 't8001', 'selectedQuote': '台所にあった', 'start': 17, 'end': 23, 'rank': 3} / 不合格
+A1-quote: {'mentionId': 'a1001', 'selectedQuote': '玄関にあった', 'start': 15, 'end': 21, 'rank': 3} / 不合格
+A1-index: {'mentionId': 'a1001', 'selectedQuote': '玄関にあった', 'start': 15, 'end': 21, 'rank': 3} / 不合格
+A3-quote: {'mentionId': 'a3001', 'selectedQuote': '廊下にあった', 'start': 16, 'end': 22, 'rank': 3} / 不合格
+A3-index: {'mentionId': 'a3001', 'selectedQuote': '昨日廊下にあった', 'start': 14, 'end': 22, 'rank': 2} / 合格
+I-quote: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} / 合格
+I-index: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} / 合格
+F4-quote: {'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} / 合格
+F4-index: {'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} / 合格
+M-quote: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} / 合格
+M-index: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} / 合格
+8/8件未達または退行がある場合は後続の43件評価へ進めず、本体採用は保留。今回の8件は難例を含む既知例であり一般精度ではない。
+一時サーバー停止済み。通常設定・本体変更、追加試行、commit、pushなし。

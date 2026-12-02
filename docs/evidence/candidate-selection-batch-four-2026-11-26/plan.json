@@ -1,0 +1,30 @@
+{
+  "order": [
+    [
+      "A",
+      "B"
+    ],
+    [
+      "B",
+      "A"
+    ],
+    [
+      "A",
+      "B"
+    ]
+  ],
+  "warmup": "A (4 sequential calls), then B (1 call), excluded from measured sets",
+  "settings": {
+    "model": "qwen3.5:9b",
+    "think": false,
+    "stream": false,
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 512
+    }
+  },
+  "scope": "固定候補からの選択。期待値・正解ラベルはリクエスト不送信。",
+  "candidateCriterion": "両方式12/12合格かつ、中央値短縮が両方式の最大セット時間レンジを上回る。3セットだけの限定判断。",
+  "contextCheck": "APIでprompt token数とモデルcontext_lengthを比較し、入力トークン数、キャッシュ数、全4ケース保持、done_reason=stop、eval_count<num_predictを記録。"
+}

@@ -1,0 +1,21 @@
+# coding: utf-8
+import pathlib,json,copy,hashlib
+p=pathlib.Path(__file__).resolve().parent;b=p.parent;base=b/'candidate-selection-prefix-role-balanced-ten-ab-2026-11-28';qs=json.loads((base/'requests.json').read_text());template=qs['A1-examples-scope'];out={};gold={};chains={};provenance=[];seen={};references=[(r['folder'],r['key']) for r in json.loads((b/'candidate-selection-regression-inventory-2026-11-28/inventory.json').read_text())]
+for folder in ['candidate-selection-duration-heldout-four-2026-11-28','candidate-selection-first-noun-pair-three-2026-11-28']:
+ references += [(folder,k) for k in json.loads((b/folder/'requests.json').read_text())]
+for folder,key in references:
+ root=b/folder;q=json.loads((root/'requests.json').read_text())[key];g=json.loads((root/'expected.PRIVATE.json').read_text())[key];d=json.loads(q['messages'][1]['content']);canonical={k:v for k,v in d.items() if k not in ['sourceId','spanConvention']};identity=json.dumps(canonical,ensure_ascii=False,sort_keys=True)
+ if identity in seen:
+  prior=gold[seen[identity]+'-scope'];assert prior['expectedQuote']==g['expectedQuote'] and prior['expectedSpan']==g['expectedSpan'];provenance.append({'reference':folder+'/'+key,'duplicateOf':seen[identity]});continue
+ k='F'+str(len(out)+1).zfill(3);seen[identity]=k;target=next(x for x in d['nounMentions'] if x['mentionId']==d['selectionTargetId']);eligible=[]
+ for c in d['candidateQuotes']:
+  assert d['quote'].count(c)==1
+  if d['quote'].index(c)+len(c)==target['start']:eligible.append(c)
+ assert g['expectedQuote'] in eligible;assert d['quote'][g['expectedSpan'][0]:g['expectedSpan'][1]]==g['expectedQuote'];chain=sorted(eligible,key=len,reverse=True);pairs=[]
+ for i,(long,short) in enumerate(zip(chain,chain[1:])):assert long.endswith(short);pairs.append({'pairIndex':i+1,'longerQuote':long,'shorterQuote':short,'extraPrefix':long[:-len(short)]})
+ d['prefixComparisons']=pairs;v=copy.deepcopy(template);v['messages'][1]['content']=json.dumps(d,ensure_ascii=False,separators=(',',':'));schema=v['format'];a=schema['properties']['prefixRoles'];a['minItems']=a['maxItems']=len(pairs);a['items']['properties']['pairIndex']['enum']=list(range(1,len(pairs)+1)) or [1];prefix=v['messages'][0]['content'].split('出力JSON Schema:\n')[0];v['messages'][0]['content']=prefix+'出力JSON Schema:\n'+json.dumps(schema,ensure_ascii=False,indent=2)+'\n';out[k+'-scope']=v;gold[k+'-scope']=g;chains[k]=chain;provenance.append({'reference':folder+'/'+key,'newKey':k+'-scope','sourceId':d['sourceId'],'candidateCount':len(d['candidateQuotes']),'adjacentCount':len(chain)})
+for f,x in [('requests.json',out),('expected.PRIVATE.json',gold),('chains.json',chains),('fallback-requests.json',{}),('provenance.json',provenance)]: (p/f).write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n')
+for f in ['prefix-role.mjs','selection-guard.mjs']:(p/f).write_bytes((base/f).read_bytes())
+s=(base/'benchmark.mjs').read_text().replace('console.log(JSON.stringify(row));','console.log(JSON.stringify(row));if(!pass){save("early-stop.json",{executed:rows.length,planned:Object.keys(qs).length,failedKey:key});break;}');(p/'benchmark.mjs').write_text(s)
+s=(base/'run-temporary.py').read_text();s=s.replace("version=get(11434,'/api/version');", "gate=json.loads((O.with_name('candidate-selection-prefix-role-balanced-ten-ab-2026-11-28')/'summary.json').read_text());assert gate['eligibleForFullRegression'],'Gate not met'\nversion=get(11434,'/api/version');");(p/'run-temporary.py').write_text(s)
+(p/'DESIGN.txt').write_text('役割ラベル対例の比較で改善あり退行なしの場合のみ実行。既存回帰台帳61条件+未見期間4条件+最初の名詞比較6条件から意味入力（sourceId/spanConvention以外）を正規化して重複だけ統合し、gold整合を検証。失敗例は除外しない。全原文/候補順/期待値/差分と両段Schema/指示を送信前固定。追加例文を含む同一役割判定方式。隣接候補が1件の場合もroles空配列の応答を各1回取得。意味正誤による再送なし。初回不合格で停止し未実行は未実行。全件合格の場合のみ未見20件へ。期待値は採点と事前gold保持監査だけ。本体・通常設定変更/commit/pushなし。一時サーバー停止。\n');(p/'frozen-hashes.json').write_text(json.dumps({f:hashlib.sha256((p/f).read_bytes()).hexdigest() for f in ['requests.json','fallback-requests.json','expected.PRIVATE.json','chains.json','provenance.json','prefix-role.mjs','benchmark.mjs','selection-guard.mjs','DESIGN.txt']},indent=2)+'\n');print({'references':len(references),'uniqueInputs':len(out),'duplicates':len(references)-len(out)})

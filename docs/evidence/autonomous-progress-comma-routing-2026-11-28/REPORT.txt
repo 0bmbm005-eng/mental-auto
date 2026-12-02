@@ -1,0 +1,16 @@
+自動継続の進捗記録 JST 2026-11-28
+例文位置比較→条件付き例文の共通43件→固定10件→最長候補案の安全監査→既存実験との重複確認を順に実施。
+例文を常に追加した比較は対照/前置/後置とも9/10。前置と後置はT3改善とB3退行。採用なし。
+候補に読点がある場合だけ後置例文を追加する新方式は、設計参照済み応答のオフライン組合せ10/10後、新規送信した共通43件43/43。F2だけ形式不正で事前固定の第2段を使用し44 HTTP。
+次の固定10件は6/10。A1/RGN1/RGT1/RGT2が不合格。10 HTTP、全件実行、再試行なし。
+共通43件合格は難例への一般化を保証しなかった。この方式を採用せず、本体に反映しない。
+{"caseId": "A1", "source": "昨日棚にあった箱を開けて、今朝玄関にあった箱を運んだ。", "expected": {"expectedQuote": "今朝玄関にあった", "expectedSpan": [13, 21], "expectedRank": 2}, "actual": {"mentionId": "a1001", "selectedQuote": "玄関にあった", "start": 15, "end": 21, "rank": 3}, "omittedPrefix": "今朝", "bothEndAtTarget": true, "fallbackTriggered": false}
+{"caseId": "RGN1", "source": "昨夜机にあった封筒を開け、今朝棚にあった封筒をしまった。", "expected": {"expectedQuote": "今朝棚にあった", "expectedSpan": [13, 20], "expectedRank": 3}, "actual": {"mentionId": "rgn1", "selectedQuote": "棚にあった", "start": 15, "end": 20, "rank": 2}, "omittedPrefix": "今朝", "bothEndAtTarget": true, "fallbackTriggered": false}
+{"caseId": "RGT1", "source": "昨日、台所にあった花瓶を今朝片付けた。", "expected": {"expectedQuote": "昨日、台所にあった", "expectedSpan": [0, 9], "expectedRank": 2, "rationale": "末尾の今朝/今日が主動作に掛かり、先頭の昨日/先週は対象物を限定する動作の時点。読点を含む修飾全体を保持。"}, "actual": {"mentionId": "rgt1", "selectedQuote": "台所にあった", "start": 3, "end": 9, "rank": 1}, "omittedPrefix": "昨日、", "bothEndAtTarget": true, "fallbackTriggered": false}
+{"caseId": "RGT2", "source": "先週、倉庫で使った脚立を今日磨いた。", "expected": {"expectedQuote": "先週、倉庫で使った", "expectedSpan": [0, 9], "expectedRank": 3, "rationale": "末尾の今朝/今日が主動作に掛かり、先頭の昨日/先週は対象物を限定する動作の時点。読点を含む修飾全体を保持。"}, "actual": {"mentionId": "rgt2", "selectedQuote": "倉庫で使った", "start": 3, "end": 9, "rank": 1}, "omittedPrefix": "先週、", "bothEndAtTarget": true, "fallbackTriggered": false}
+失敗4件は期待引用と実選択の末尾が一致し、対象名詞への隣接ガードだけでは必要な時間表現の欠落を区別できない。原因の確定や読点との因果は未確認。
+後続のオフライン最長隣接候補監査は53入力で35/53、18不合格。余分な主動作時間やつなぎ語句を含む。単純な最長化も採用しない。モデル応答の補正はなし。
+重複確認: balanced-examples-four-ab、repeated-noun-example-eight-ab、main-time-counterexample-eight-abの保存REPORTを確認。既に例文追加による時間保持の退行があるため、同じ例の単純な追加を改善として扱わない。
+次の設計課題: 時間表現が掛かる動作と対象名詞の出現を分けて扱う必要がある。未実装・未検証。新条件を送信前固定し、今回の失敗4件と保持/除外の回帰ケースを同時採点する。
+推論83処理・87 HTTP。一時サーバー3台すべて停止と通常バージョン維持をcleanupで確認。設計参照済みの既知構造が多く、一般精度や反復再現性の証明ではない。
+本作業では本体/通常設定/commit/pushを変更せず、既存の作業ツリー変更を維持。開発ノートへの外部追記は再試行していない。

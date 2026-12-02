@@ -1,0 +1,25 @@
+主節と修飾節の別時点を区別する1文：F4/I/F2/E3各1組
+主節の時点を除き修飾節内の時点を残す1文だけ追加。全文はDESIGN.txt。
+保存された前回追加版を対照とし、変更はsystemへの1文追加だけ。入力・候補と順序・Schema・モデル・生成設定固定。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false。
+一時ポート11435、並列設定2/context32768、各1回計8回直列、ウォームアップ・追加試行なし。期待値は採点専用。
+
+F4 期待 {'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2}
+F4-control: {'mentionId': 'f4001', 'selectedQuote': '昨日、今朝使う予定だった', 'start': 0, 'end': 12, 'rank': 3} 合否=False
+F4-added: {'mentionId': 'f4001', 'selectedQuote': '昨日、今朝使う予定だった', 'start': 0, 'end': 12, 'rank': 3} 合否=False
+
+I 期待 {'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'}
+I-control: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+I-added: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+
+F2 期待 {'expectedQuote': '昨夜洗って今朝乾かした', 'expectedSpan': [5, 16], 'expectedRank': 3}
+F2-control: {'mentionId': 'f2001', 'selectedQuote': '昨夜洗って今朝乾かした', 'start': 5, 'end': 16, 'rank': 3} 合否=True
+F2-added: {'mentionId': 'f2001', 'selectedQuote': '昨夜洗って今朝乾かした', 'start': 5, 'end': 16, 'rank': 3} 合否=True
+
+E3 期待 {'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'}
+E3-control: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+E3-added: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+
+次の回帰へ進む事前条件を満たす: False
+今回の各1組のみの限定評価。一般化・反復再現性・因果は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

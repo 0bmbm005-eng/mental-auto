@@ -1,0 +1,95 @@
+候補生成v1：既知集合の開発診断
+{"scope": "known development only", "references": 86, "cases": 86, "covered": 86, "valid": 86, "withinBudget": 86, "pass": 86, "failed": [], "candidateCounts": {"median": 2.0, "max": 3, "total": 154}, "coverageAtK": {"1": 40, "2": 74, "4": 86, "8": 86}, "adapterUniqueQuoteCases": 86, "overextendedCandidateCount": 58, "shortenedCandidateCount": 10, "modelRequests": 0, "heldoutCasesRun": 0, "selectionAccuracyMeasured": false, "candidateTimingSeconds": {"total": 0.0012529140000000043, "max": 0.0007854579999999993}, "frozenArtifactsVerified": true}
+正解/旧候補を渡さない別プロセスで生成後、保存済み期待値でコードポイント完全一致を採点。
+被覆は候補内に正解があること。引用選択の精度、意味的に不要な候補の除去、未見精度ではない。
+候補数・形式・予算は被覆と別集計。構造タグは表層特徴であり、時間の係り先の人手注釈ではない。
+対象名詞差替えだけで一致するテンプレートをstructure-audit.jsonへ保存。他の類似性は未監査。
+無修飾の棄権と未知語彙の境界に制約があるため、未見40件の評価・モデル接続には進んでいない。
+依存関係追加、Ollama送信、本体・通常設定変更、commit/pushなし。
+再現：python3 docs/evidence/candidate-generation-development-v1-2026-11-28/score.py
+{"caseId": "DEV001", "source": "私は、昨日棚にあった皿を洗い、今朝台所にあった皿をしまった。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV002", "source": "昨夜、翌朝着る予定だった服を用意した。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV003", "source": "先週、今夜読む予定だった本を机に置いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV004", "source": "昨日、今朝使う予定だった傘を玄関に置いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV005", "source": "一昨日洗った厚い毛布を今朝しまった。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV006", "source": "赤い袋を昨日片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV007", "source": "そのあと使ったコップを片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV008", "source": "今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV009", "source": "今日洗っておいたコップを片付けた。昨日台所にあったコップも片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV010", "source": "そのあと、昨日窓辺にあった花瓶を片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV011", "source": "今朝磨いた靴を玄関に置いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV012", "source": "その後、先週借りた本を返した。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV013", "source": "青い袋を椅子に掛けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV014", "source": "昨夜修理した時計を机に置いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV015", "source": "私は、それまでに見つけた鍵ではなく、それから拾った鍵を翌日に届けた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV016", "source": "私は、それまでに見つけた財布ではなく、それから拾った財布を翌日に届けた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV017", "source": "私は、それまでに見つけた書類ではなく、それから拾った書類を翌日に届けた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV018", "source": "😀それから、昨日玄関にあった鞄をしまった。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV019", "source": "私は、前に買った帽子でなく、それから拾った帽子を昨日洗った。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV020", "source": "昨晩使う予定だった皿を今朝しまった。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV021", "source": "昨日買った赤い袋を今朝片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV022", "source": "それから、昨夜洗って今朝乾かしたタオルをしまった。", "exactCovered": true, "goldRank": 2, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV023", "source": "私は、先に届いた荷物ではなく、それから届いた青い箱を翌日に開けた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV024", "source": "今朝、昨夜充電した機器を棚に戻した。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV025", "source": "昨夜磨いた靴を今朝玄関に置いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV026", "source": "それから、昨日受け取った白い封筒を今朝開けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV027", "source": "その後、今朝洗った小さい皿を棚に戻した。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV028", "source": "翌日使う予定だった道具を昨夜箱に入れた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV029", "source": "私は、先に洗った布ではなく、そのあと乾かした布を今朝しまった。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV030", "source": "今朝、昨晩焼いたパンを冷凍した。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV031", "source": "明日返す予定だった雑誌を今日机に置いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV032", "source": "😀それから、先月修理した時計を棚に置いた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV033", "source": "昨夜、翌朝使う予定だった鍋を洗った。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV034", "source": "先週借りた古い辞書を今朝返した。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV035", "source": "私は、先に見つけた箱ではなく、そのあと運んだ箱を昨日開けた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV036", "source": "😀それから、昨日届いた小包を開けた。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV037", "source": "昨日箱に入れた本を今朝取り出した。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV038", "source": "先週借りた辞書に挟まっていた手紙を今朝読んだ。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV039", "source": "昨夜、今朝届ける予定だった荷物を玄関に置いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV040", "source": "私は、先に読んだ本ではなく、そのあと借りた本を昨日返した。", "exactCovered": true, "goldRank": 3, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV041", "source": "😀昨日磨いた黒い靴を今朝箱に入れた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV042", "source": "明後日使う予定だった新しい鍋を昨夜洗った。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV043", "source": "その後、先月直した古い時計を今朝机に置いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV044", "source": "昨日棚にあった箱を開けて、今朝玄関にあった箱を運んだ。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV045", "source": "先週倉庫にあった椅子を磨き、昨日廊下にあった椅子を片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV046", "source": "赤くて、軽い箱を運んだ。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV047", "source": "広くて、静かな部屋を選んだ。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV048", "source": "昨夜机にあった封筒を開け、今朝棚にあった封筒をしまった。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV049", "source": "先週倉庫で使った脚立を磨き、昨日玄関で使った脚立を片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV050", "source": "昨日、明後日使う予定だった鍋を台所に置いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV051", "source": "先月修理した箱に入っていた写真を今朝整理した。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV052", "source": "昨日、台所にあった花瓶を今朝片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV053", "source": "先週、倉庫で使った脚立を今日磨いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV054", "source": "昨日棚にあった箱ではなく、今朝玄関にあった箱を昼に運んだ。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV055", "source": "昨夜机にあった封筒ではなく、今朝棚にあった封筒を昼にしまった。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV056", "source": "一昨日買った花瓶ではなく、昨日、台所にあった花瓶を今朝片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV057", "source": "先々週借りた脚立ではなく、先週、倉庫で使った脚立を今日磨いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 3, "pass": true, "failure": null}
+{"caseId": "DEV058", "source": "一昨日買った花瓶ではなく、昨日台所にあった花瓶を今朝片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV059", "source": "先々週借りた脚立ではなく、先週倉庫で使った脚立を今日磨いた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV060", "source": "昨夜から冷蔵庫に入れていた薬を昼に取り出した。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV061", "source": "来週まで展示する予定だった絵を昨日倉庫に戻した。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV062", "source": "先月、翌週渡す予定だった書類を金庫にしまった。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV063", "source": "昨日玄関にあった鞄を磨き、今朝寝室にあった鞄を夕方運んだ。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV064", "source": "昨夜机にあった書類を開け、今朝棚にあった封筒をしまった。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV065", "source": "昨日玄関にあった箱を磨き、今朝寝室にあった鞄を夕方運んだ。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV066", "source": "先週倉庫で使った台車を磨き、昨日玄関で使った脚立を片付けた。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV067", "source": "一昨日洗った厚い毛布を今朝畳んだ。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV068", "source": "来月着る予定だった上着を昨日仕舞った。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV069", "source": "一昨日から倉庫に置いていた椅子を今日運んだ。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV070", "source": "来年まで展示する予定だった模型を昨日磨いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV071", "source": "昨夜洗って今朝乾かしたシャツを夕方畳んだ。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV072", "source": "先月買った鞄に入っていた鍵を今朝見つけた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV073", "source": "その後、昨夜庭に置いた鉢を今日移した。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV074", "source": "その後使ったはさみを片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV075", "source": "昨日玄関で使った靴を磨き、今朝庭で使った靴を洗った。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV076", "source": "今朝机に置いた帳面を開き、昨日棚に置いた帳面をしまった。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV077", "source": "先月、書斎にあった時計を今日直した。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV078", "source": "昨日、物置で使った熊手を今日磨いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV079", "source": "青い手袋を箱に戻した。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV080", "source": "新しい水筒を棚に置いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV081", "source": "先週修理した黒い自転車を今日売った。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV082", "source": "三日前に庭で拾った石を今朝洗った。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV083", "source": "翌週渡す予定だった封筒を昨日机に置いた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV084", "source": "昨秋から使っていた鍋を今朝片付けた。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}
+{"caseId": "DEV085", "source": "その前、昨日玄関に置いた傘を今朝しまった。", "exactCovered": true, "goldRank": 2, "candidateCount": 2, "pass": true, "failure": null}
+{"caseId": "DEV086", "source": "先週借りた本に挟まっていた栞を昨日抜き取った。", "exactCovered": true, "goldRank": 1, "candidateCount": 1, "pass": true, "failure": null}

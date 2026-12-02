@@ -1,0 +1,34 @@
+2026-11-25 JST 静的分析の引き継ぎ
+
+元証拠フォルダ:
+/Users/kei/projects/mental-auto/docs/evidence/explicit-different-modifier-punctuation-procedure-2026-11-25
+
+今回の分析:
+/Users/kei/projects/mental-auto/docs/evidence/explicit-different-modifier-punctuation-procedure-static-review-2026-11-25/REPORT.txt
+
+実施済み（今回）:
+・モデル実行0。本体変更0。元の実行/採点スクリプトは読んだだけで実行/importせず、正式判定/期待値を変更していない。
+・25回を台帳、試行マーカー、送信JSON、transport、raw、保存評価で1対1照合。前段4＋現行後段11＋検証版後段10。
+・Mの差はsystemへの指定手順の追加のみ。入力/設定/Schemaは同じ。現行2回は「そのあと使った」、検証版2回は空配列。
+・ID/位置保持を修飾成功とは数えていない。
+
+結論を維持:
+・検証版は採用条件未達。E/G/Hの回帰は未実施。過去の合格/人工検証で補完しない。
+・Iは期待より広い引用で正式不合格。I′は前置きを含む観察結果で、正式修飾判定は付けない。
+・M検証版は修飾全体が空で正式不合格。M′現行版も空だが観察用で、同一原因を仮定しない。
+・I′の前段「今日」の固定期待「その他」/実際「時間」の不一致も原判定のまま。後段の原因には結びつけない。
+・読点の一般的効果、失敗機序、内部の係り先判断を断定しない。
+
+次回提案（1つだけ、未設計・未実行）:
+Mについて、引用生成と切り離した「そのあと」が直接かかる動詞の回答を、現行相当/手順追加相当で観察する限定診断。係り先の回答と引用生成の差を切り分けるための案であり、内部過程の証明ではない。
+今回は新しい診断プロンプト、Schema、期待値、試行計画、実行コードを作っていない。この提案は実行済み結果でも実行開始の指示でもない。
+
+参照:
+call-breakdown.json / calls-reconciled.json: 25回の内訳と原証拠パス
+M-system.diff.txt / M-version-comparison.json: Mの版差・入力・raw・正式判定
+raw-response-summary.json: 後段21件の実出力と原判定
+reviewed-files.json / audit.json: 静的照合対象・結果
+preservation-result.json / manifest-sha256.json: 保全・保存hash
+
+元フォルダには独立したHANDOFFファイルがなかったため、既存REPORT・結論・採否ゲート・未実施回帰記録を確認してこの引き継ぎを新規保存した。
+commit・pushなし。

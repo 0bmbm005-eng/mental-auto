@@ -1,0 +1,25 @@
+--- v1-plan
++++ v2-plan
+@@ -1,5 +1,5 @@
+ {
+-  "status": "DESIGN_ONLY_NOT_RUN",
++  "status": "V2_EVALUATOR_VALIDATED_NOT_RUN",
+   "input": "M",
+   "stage1Calls": 0,
+   "maximumModelCalls": 4,
+@@ -37,5 +37,14 @@
+     "stderr and transport status",
+     "evaluation or stop reason"
+   ],
+-  "requiresFutureUserExecutionRequest": true
++  "requiresFutureUserExecutionRequest": true,
++  "requestDirectory": "requests/ (v2 uniqueness clarification)",
++  "evaluator": "evaluator.py (v2 raw JSON required)",
++  "beforeRunAdditionalChecks": [
++    "v2 manifest/request/evaluator/private gold hash unchanged",
++    "all25 legacy and 42 additional tests pass",
++    "remeasure Ollama version and model digest/settings and record version difference",
++    "raw model content must be passed directly, not json.loads then serialization",
++    "future execution request required"
++  ]
+ }

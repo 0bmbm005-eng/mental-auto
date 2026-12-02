@@ -1,0 +1,64 @@
+{
+  "stage1TemporalCandidateTreatment": [
+    {
+      "id": "c003",
+      "tokenIndex": 11,
+      "surface": "あと",
+      "start": 19,
+      "end": 21,
+      "partOfSpeech": "名詞,副詞可能,*,*",
+      "actualCategory": "時間",
+      "derivedAsObject": false
+    }
+  ],
+  "stage1HasModifierQuoteOrAttachmentField": false,
+  "actualStage2Input": {
+    "sourceId": "I",
+    "quote": "今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。",
+    "nounMentions": [
+      {
+        "mentionId": "c002",
+        "coreQuote": "コップ",
+        "start": 8,
+        "end": 11
+      },
+      {
+        "mentionId": "c006",
+        "coreQuote": "コップ",
+        "start": 30,
+        "end": 33
+      }
+    ],
+    "spanConvention": "quote先頭を0とするUnicodeコードポイント単位、startを含みendを含まない"
+  },
+  "stage2InputExplanation": "quoteは原文全文。nounMentionsは今回の物体ID/中心引用/位置のみで修飾範囲は渡していない。全文中の語の存在は修飾への混入とは区別する。",
+  "expectedSecondModifier": {
+    "nounSpan": [
+      30,
+      33
+    ],
+    "modifierQuotes": [
+      "昨日台所にあった"
+    ],
+    "modifierSpans": [
+      [
+        22,
+        30
+      ]
+    ]
+  },
+  "actualSecondModifier": [
+    {
+      "quote": "そのあと、昨日台所にあった",
+      "occurrences": [
+        [
+          17,
+          30
+        ]
+      ]
+    }
+  ],
+  "widerQuoteDetected": true,
+  "firstWiderAttachmentLocation": "/Users/kei/projects/mental-auto/docs/evidence/explicit-different-cup-il-four-trials-2026-11-25/I2/stage2.response.raw.json message.content.mappings[mentionId=c006].modifierQuotes",
+  "observationLimit": "前段は分類のみ。広い修飾引用が最初に観測されるのは後段rawの対応付け。モデル内部の発生過程や原因は断定しない。"
+}

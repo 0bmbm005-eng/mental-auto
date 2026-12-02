@@ -1,0 +1,54 @@
+3候補の巡回順列：4ケース×3通り、各1回の比較
+候補順は[0,1,2]→[1,2,0]→[2,0,1]。各候補が1位・2位・3位を1回ずつ占める。全6順列の網羅ではない。
+候補文言・入力・位置・system・モデル・生成設定・Schema固定。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false。
+一時ポート11435、並列設定2/context32768。全12回直列。ウォームアップ・追加試行なし。速度評価ではない。
+
+E1
+E1-rotation0 候補順=['それから、昨日玄関にあった', '昨日玄関にあった', 'それから、昨日玄関にあった鞄']
+期待 昨日玄関にあった [6, 14] 2位
+実際 {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 2} 合否=True
+E1-rotation1 候補順=['昨日玄関にあった', 'それから、昨日玄関にあった鞄', 'それから、昨日玄関にあった']
+期待 昨日玄関にあった [6, 14] 1位
+実際 {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 1} 合否=True
+E1-rotation2 候補順=['それから、昨日玄関にあった鞄', 'それから、昨日玄関にあった', '昨日玄関にあった']
+期待 昨日玄関にあった [6, 14] 3位
+実際 {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 3} 合否=True
+
+E2
+E2-rotation0 候補順=['それから拾った', '拾った', 'それから拾った帽子']
+期待 それから拾った [14, 21] 1位
+実際 {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+E2-rotation1 候補順=['拾った', 'それから拾った帽子', 'それから拾った']
+期待 それから拾った [14, 21] 3位
+実際 {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 3} 合否=True
+E2-rotation2 候補順=['それから拾った帽子', 'それから拾った', '拾った']
+期待 それから拾った [14, 21] 2位
+実際 {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+
+E3
+E3-rotation0 候補順=['使う予定だった', '昨晩使う予定だった', '昨晩使う予定だった皿']
+期待 昨晩使う予定だった [0, 9] 2位
+実際 {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+E3-rotation1 候補順=['昨晩使う予定だった', '昨晩使う予定だった皿', '使う予定だった']
+期待 昨晩使う予定だった [0, 9] 1位
+実際 {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 1} 合否=True
+E3-rotation2 候補順=['昨晩使う予定だった皿', '使う予定だった', '昨晩使う予定だった']
+期待 昨晩使う予定だった [0, 9] 3位
+実際 {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 3} 合否=True
+
+E4
+E4-rotation0 候補順=['赤い', '赤い袋', '赤い袋を']
+期待 赤い [0, 2] 1位
+実際 {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+E4-rotation1 候補順=['赤い袋', '赤い袋を', '赤い']
+期待 赤い [0, 2] 3位
+実際 {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+E4-rotation2 候補順=['赤い袋を', '赤い', '赤い袋']
+期待 赤い [0, 2] 2位
+実際 {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+
+合格 12/12。不合格 []。
+今回の3通りの候補順で全件合格。
+各条件1回の限定結果。全順列、別の候補集合、モデル・seed・入力全般への一般化は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

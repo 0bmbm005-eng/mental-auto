@@ -1,0 +1,14 @@
+import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const packet=JSON.parse(await readFile(new URL('collection/packet.json',root),'utf8'));
+const html=await readFile(new URL('collection/page.html',root),'utf8'),adminHtml=await readFile(new URL('collection/admin.html',root),'utf8');
+const state=(await readFile(new URL('collection/annotation-tap/state.mjs',root),'utf8')).replace(/^export /gm,'');
+const abuse=(await readFile(new URL('collection/annotation-collection/abuse.mjs',root),'utf8')).replace(/^export /gm,'');
+const server=(await readFile(new URL('collection/annotation-collection/server.mjs',root),'utf8')).replace(/^import .*?;\n/gm,'').replace(/^export /gm,'');
+await mkdir(new URL('dist/server/',root),{recursive:true});
+await mkdir(new URL('dist/.openai/',root),{recursive:true});
+await writeFile(new URL('dist/server/index.js',root),state+'\n'+abuse+'\n'+server+'\nconst fetch = createHandler('+JSON.stringify({packet,html,adminHtml})+');\nexport default {fetch};\n');
+await cp(new URL('.openai/hosting.json',root),new URL('dist/.openai/hosting.json',root));
+await cp(new URL('drizzle/',root),new URL('dist/.openai/drizzle/',root),{recursive:true});
+const module=await import(new URL('dist/server/index.js',root));if(typeof module.default.fetch!=='function')throw Error('Worker entrypoint missing');
+console.log('Self-contained Worker and migrations built.');

@@ -1,0 +1,25 @@
+対比指示への適用条件追加：I/X/Y/D各1組
+前回の対比用1文を「原文に『ではなく』がある場合に限り」で始まる1文へ置換。全文はDESIGN.txt。
+保存された前回追加版を対照とし、変更はsystemの1文だけ。入力・候補と順序・Schema・モデル・生成設定固定。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false。
+一時ポート11435、並列設定2/context32768、各1回計8回直列、ウォームアップ・追加試行なし。期待値は採点専用。
+
+I 期待 {'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'}
+I-previous: {'mentionId': 'c006', 'selectedQuote': 'そのあと、昨日台所にあった', 'start': 17, 'end': 30, 'rank': 1} 合否=False
+I-conditional: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+
+X 期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [18, 25], 'expectedRank': 1, 'mentionId': 'x001'}
+X-previous: {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+X-conditional: {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+
+Y 期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '財布', 'verb': '拾った'}
+Y-previous: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+Y-conditional: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+
+D 期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '書類', 'verb': '拾った'}
+D-previous: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+D-conditional: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+
+次の回帰へ進む事前条件を満たす: True
+今回の各1組のみの限定評価。一般化・反復再現性・因果は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

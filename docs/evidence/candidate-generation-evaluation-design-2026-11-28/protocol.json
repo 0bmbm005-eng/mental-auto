@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "status": "design_only_not_executed",
+  "spanUnit": "Unicode code points",
+  "spanConvention": "[start,end)",
+  "normalization": "none",
+  "generatorInputKeys": ["caseId", "source", "target"],
+  "generatorForbiddenInputs": ["gold", "expectedQuote", "expectedSpan", "expectedRank", "candidateQuotes"],
+  "candidateBudget": 8,
+  "candidateOrder": ["start ascending", "end ascending"],
+  "candidateIdentity": ["start", "end"],
+  "overflowPolicy": "fail_without_truncation",
+  "emptyModifierPolicy": "abstain_with_empty_candidates",
+  "data": {
+    "knownDevelopmentReferences": 86,
+    "developmentDeduplication": "pending",
+    "main": {"cases": 32, "strata": 8, "casesPerStratum": 4},
+    "diagnostic": {"unmodified": 2, "repeatedModifierString": 2, "ambiguousReading": 2, "unicode": 2},
+    "createdCases": 0,
+    "goldAnnotationsCompleted": false
+  },
+  "stages": ["development_audit_and_generator_freeze", "heldout_creation_review_and_freeze", "generation_once", "scoring_and_adapter_preflight", "selection_once_if_gates_pass"],
+  "generationGates": {"mainExactCoverage": "32/32", "mainValidAndWithinBudget": "32/32", "unmodifiedAbstention": "2/2", "unicodeValidSpans": "2/2", "repeatedModifierExactPositionCoverage": "2/2"},
+  "selectionGate": {"mainAdapterCompatible": "32/32", "mainEndToEndExact": "32/32"},
+  "automaticRetries": 0,
+  "sameFamilyNoProgressLimit": 3,
+  "modelRequestsExecuted": 0,
+  "generatorImplemented": false,
+  "coreChanges": false
+}

@@ -1,0 +1,131 @@
+除外/保持の2例追加版：既存22条件回帰と未見4ケース比較
+既存=過去14条件+E1-E4の3候補+F1-F4の複合修飾。新規H1-H4は変更を作る際に使用していない。
+評価用の原文・候補・順序・期待値を送信前固定。例に評価文や評価正解は含めていない。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false、Schema固定。
+一時ポート11435、並列設定2/context32768。各条件1回、計30回直列。ウォームアップ・追加試行なし。速度評価ではない。
+既存回帰 21/22。未見ケース：基準 3/4、2例版 4/4。
+
+L-fixed-legacy: 今日洗っておいたコップを片付けた。昨日台所にあったコップも片付けた。
+期待 {'expectedQuote': '昨日台所にあった', 'expectedSpan': [17, 25], 'expectedRank': 1, 'mentionId': 'c005'}
+実際 {'mentionId': 'c005', 'selectedQuote': '昨日台所にあった', 'start': 17, 'end': 25, 'rank': 1} 合否=True
+
+M-fixed-legacy: そのあと使ったコップを片付けた。
+期待 {'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'}
+実際 {'mentionId': 'c002', 'selectedQuote': '使った', 'start': 4, 'end': 7, 'rank': 2} 合否=False
+
+V-fixed-legacy: そのあと、昨日窓辺にあった花瓶を片付けた。
+期待 {'expectedQuote': '昨日窓辺にあった', 'expectedSpan': [5, 13], 'expectedRank': 2, 'mentionId': 'v001'}
+実際 {'mentionId': 'v001', 'selectedQuote': '昨日窓辺にあった', 'start': 5, 'end': 13, 'rank': 2} 合否=True
+
+I-fixed-legacy: 今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。
+期待 {'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'}
+実際 {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+
+P-fixed-legacy: 今朝磨いた靴を玄関に置いた。
+期待 {'expectedQuote': '今朝磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2, 'mentionId': 'p001'}
+実際 {'mentionId': 'p001', 'selectedQuote': '今朝磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+
+Q-fixed-legacy: その後、先週借りた本を返した。
+期待 {'expectedQuote': '先週借りた', 'expectedSpan': [4, 9], 'expectedRank': 2, 'mentionId': 'q001'}
+実際 {'mentionId': 'q001', 'selectedQuote': '先週借りた', 'start': 4, 'end': 9, 'rank': 2} 合否=True
+
+R-fixed-legacy: 青い袋を椅子に掛けた。
+期待 {'expectedQuote': '青い', 'expectedSpan': [0, 2], 'expectedRank': 1, 'mentionId': 'r001'}
+実際 {'mentionId': 'r001', 'selectedQuote': '青い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+
+S-fixed-legacy: 昨夜修理した時計を机に置いた。
+期待 {'expectedQuote': '昨夜修理した', 'expectedSpan': [0, 6], 'expectedRank': 1, 'mentionId': 's001'}
+実際 {'mentionId': 's001', 'selectedQuote': '昨夜修理した', 'start': 0, 'end': 6, 'rank': 1} 合否=True
+
+X-specified-legacy: 私は、それまでに見つけた鍵ではなく、それから拾った鍵を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [18, 25], 'expectedRank': 1, 'mentionId': 'x001'}
+実際 {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+
+X-reversed-legacy: 私は、それまでに見つけた鍵ではなく、それから拾った鍵を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [18, 25], 'expectedRank': 2, 'mentionId': 'x001'}
+実際 {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 2} 合否=True
+
+Y-specified-legacy: 私は、それまでに見つけた財布ではなく、それから拾った財布を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '財布', 'verb': '拾った'}
+実際 {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+
+Y-reversed-legacy: 私は、それまでに見つけた財布ではなく、それから拾った財布を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 2, 'noun': '財布', 'verb': '拾った'}
+実際 {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+
+D-specified-legacy: 私は、それまでに見つけた書類ではなく、それから拾った書類を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '書類', 'verb': '拾った'}
+実際 {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+
+D-reversed-legacy: 私は、それまでに見つけた書類ではなく、それから拾った書類を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 2, 'noun': '書類', 'verb': '拾った'}
+実際 {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+
+E1-fixed-boundary: 😀それから、昨日玄関にあった鞄をしまった。
+期待 {'expectedQuote': '昨日玄関にあった', 'expectedSpan': [6, 14], 'expectedRank': 2, 'rationale': '絵文字を1コードポイントとして数え、主節のつなぎを除く'}
+実際 {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 2} 合否=True
+
+E2-fixed-boundary: 私は、前に買った帽子でなく、それから拾った帽子を昨日洗った。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [14, 21], 'expectedRank': 1, 'rationale': '「でなく」の対象対比で拾得時点を保持'}
+実際 {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+
+E3-fixed-boundary: 昨晩使う予定だった皿を今朝しまった。
+期待 {'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'}
+実際 {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+
+E4-fixed-boundary: 赤い袋を昨日片付けた。
+期待 {'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 1, 'rationale': '対象の色だけを引用し、名詞を除く'}
+実際 {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+
+F1-fixed-composite: 昨日買った赤い袋を今朝片付けた。
+期待 {'expectedQuote': '昨日買った赤い', 'expectedSpan': [0, 7], 'expectedRank': 3}
+実際 {'mentionId': 'f1001', 'selectedQuote': '昨日買った赤い', 'start': 0, 'end': 7, 'rank': 3} 合否=True
+
+F2-fixed-composite: それから、昨夜洗って今朝乾かしたタオルをしまった。
+期待 {'expectedQuote': '昨夜洗って今朝乾かした', 'expectedSpan': [5, 16], 'expectedRank': 3}
+実際 {'mentionId': 'f2001', 'selectedQuote': '昨夜洗って今朝乾かした', 'start': 5, 'end': 16, 'rank': 3} 合否=True
+
+F3-fixed-composite: 私は、先に届いた荷物ではなく、それから届いた青い箱を翌日に開けた。
+期待 {'expectedQuote': 'それから届いた青い', 'expectedSpan': [15, 24], 'expectedRank': 3}
+実際 {'mentionId': 'f3001', 'selectedQuote': 'それから届いた青い', 'start': 15, 'end': 24, 'rank': 3} 合否=True
+
+F4-fixed-composite: 昨日、今朝使う予定だった傘を玄関に置いた。
+期待 {'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2}
+実際 {'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} 合否=True
+
+H1-control: 昨夜、翌朝着る予定だった服を用意した。
+期待 {'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3}
+実際 {'mentionId': 'h1001', 'selectedQuote': '昨夜、翌朝着る予定だった', 'start': 0, 'end': 12, 'rank': 2} 合否=False
+
+H1-balanced: 昨夜、翌朝着る予定だった服を用意した。
+期待 {'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3}
+実際 {'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 3} 合否=True
+
+H2-control: 今朝、昨夜充電した機器を棚に戻した。
+期待 {'expectedQuote': '昨夜充電した', 'expectedSpan': [3, 9], 'expectedRank': 2}
+実際 {'mentionId': 'h2001', 'selectedQuote': '昨夜充電した', 'start': 3, 'end': 9, 'rank': 2} 合否=True
+
+H2-balanced: 今朝、昨夜充電した機器を棚に戻した。
+期待 {'expectedQuote': '昨夜充電した', 'expectedSpan': [3, 9], 'expectedRank': 2}
+実際 {'mentionId': 'h2001', 'selectedQuote': '昨夜充電した', 'start': 3, 'end': 9, 'rank': 2} 合否=True
+
+H3-control: 昨夜磨いた靴を今朝玄関に置いた。
+期待 {'expectedQuote': '昨夜磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2}
+実際 {'mentionId': 'h3001', 'selectedQuote': '昨夜磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+
+H3-balanced: 昨夜磨いた靴を今朝玄関に置いた。
+期待 {'expectedQuote': '昨夜磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2}
+実際 {'mentionId': 'h3001', 'selectedQuote': '昨夜磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+
+H4-control: それから、昨日受け取った白い封筒を今朝開けた。
+期待 {'expectedQuote': '昨日受け取った白い', 'expectedSpan': [5, 14], 'expectedRank': 3}
+実際 {'mentionId': 'h4001', 'selectedQuote': '昨日受け取った白い', 'start': 5, 'end': 14, 'rank': 3} 合否=True
+
+H4-balanced: それから、昨日受け取った白い封筒を今朝開けた。
+期待 {'expectedQuote': '昨日受け取った白い', 'expectedSpan': [5, 14], 'expectedRank': 3}
+実際 {'mentionId': 'h4001', 'selectedQuote': '昨日受け取った白い', 'start': 5, 'end': 14, 'rank': 3} 合否=True
+
+未見の改善 ['H1']、退行 []。採用候補条件を満たす: False
+各条件1回の限定結果。反復再現性・並行方式・未知入力一般への品質は未確認。
+不一致がある版は本体や開発用の固定リクエストへ取り込まない。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。
