@@ -56,6 +56,34 @@ it('keeps concurrent stale writes from overwriting newer answers',async()=>{
  const DB=localDatabase(),env={DB},token=randomUUID()+randomUUID(),body=session();
  try{const responses=await Promise.all([handler(request(body,token),env),handler(request({...body,operationId:randomUUID()},token),env)]);expect(responses.map(r=>r.status).sort()).toEqual([200,409]);expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_revisions').get().n).toBe(1);}finally{DB.close();}
 });
+it('excludes an explicitly marked review from evaluation totals without deleting its answers or history',async()=>{
+ const DB=localDatabase(),token=randomUUID()+randomUUID(),body=session();
+ const env={DB,COLLECTION_OWNER_EMAIL:'owner@example.test',COLLECTION_EVALUATION_EXCLUSIONS:JSON.stringify([{responseId:body.id,reason:'所有者による回答参照付き確認操作'}])};
+ const headers={'oai-authenticated-user-email':'owner@example.test','oai-authenticated-user-id':'owner'};
+ try{
+  expect((await handler(request(body,token),env)).status).toBe(200);
+  const counts=await(await handler(new Request('https://example.test/api/admin/summary',{headers}),env)).json();
+  expect(counts).toMatchObject({responses:1,answers:1,excludedResponses:1,evaluation:{responses:0,answers:0,finished:0}});
+  const rows=await(await handler(new Request('https://example.test/api/admin/responses',{headers}),env)).json();
+  expect(rows.responses[0].evaluation).toMatchObject({excluded:true});expect(rows.responses[0].review).toEqual(body.review);
+  expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_revisions').get().n).toBe(1);
+  const broken={...env,COLLECTION_EVALUATION_EXCLUSIONS:'not-json'};
+  expect((await handler(new Request('https://example.test/api/admin/summary',{headers}),broken)).status).toBe(503);
+ }finally{DB.close();}
+});
+it('allows only same-origin owner requests to start a new respondent cookie',async()=>{
+ const DB=localDatabase(),env={DB,COLLECTION_OWNER_EMAIL:'owner@example.test',COLLECTION_ABUSE_SECRET:'test-secret-at-least-thirty-two-characters'};
+ const headers={origin:'https://example.test','oai-authenticated-user-email':'owner@example.test','oai-authenticated-user-id':'owner'};
+ const start=(extra={})=>new Request('https://example.test/api/admin/new-respondent',{method:'POST',headers:{...headers,...extra}});
+ try{
+  expect((await handler(start({'oai-authenticated-user-id':''}),env)).status).toBe(403);
+  expect((await handler(start({origin:'https://other.test'}),env)).status).toBe(403);
+  const a=await handler(start(),env),b=await handler(start(),env);
+  expect(a.status).toBe(200);expect(a.headers.get('set-cookie')).toContain('HttpOnly');
+  expect(a.headers.get('set-cookie')).not.toBe(b.headers.get('set-cookie'));
+  expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_responses').get().n).toBe(0);
+ }finally{DB.close();}
+});
 it('exports every page without leaking capabilities or truncating at 100 respondents',async()=>{
  const DB=localDatabase(),env={DB,COLLECTION_OWNER_EMAIL:'owner@example.test'},headers={'oai-authenticated-user-email':'owner@example.test','oai-authenticated-user-id':'owner'};
  try{

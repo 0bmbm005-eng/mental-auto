@@ -4,6 +4,11 @@ const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store', 'x-content-type-options':'nosniff' } });
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))), b=>b.toString(16).padStart(2,'0')).join('');
 const publicRow = row => ({ responseId:row.id, revision:row.revision, createdAt:row.created_at, updatedAt:row.updated_at, completedCaseIds:JSON.parse(row.completed_json), review:JSON.parse(row.review_json), independenceVerified:false, quality:{samePatternOtherResponses:Math.max(0,(row.pattern_matches??1)-1),meaningVerified:false} });
+function evaluationExclusions(env){
+ const list=JSON.parse(env.COLLECTION_EVALUATION_EXCLUSIONS||'[]');
+ if(!Array.isArray(list)||list.length>100||list.some(x=>!x||!uuid(x.responseId)||typeof x.reason!=='string'||!x.reason.trim()||x.reason.length>500)||new Set(list.map(x=>x.responseId)).size!==list.length)throw Error('Invalid exclusions');
+ return list;
+}
 export function createHandler({packet, html, adminHtml, protect=true}) {
  return async function fetch(request, env) {
   try {
@@ -14,6 +19,12 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
      if (path === '/admin' && !request.headers.get('oai-authenticated-user-id')) return new Response('<!doctype html><meta charset="utf-8"><p>管理画面は所有者専用です。</p><a target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">ChatGPTでログイン</a>',{status:401,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
      return json({error:'管理者だけが利用できます。'},403);
     }
+    if(path==='/api/admin/new-respondent'&&request.method==='POST'){
+     if(request.headers.get('origin')!==url.origin||request.headers.get('sec-fetch-site')==='cross-site')return json({error:'別のサイトからの開始はできません。'},403);
+     if(typeof env.COLLECTION_ABUSE_SECRET!=='string'||env.COLLECTION_ABUSE_SECRET.length<32)return json({error:'開始の準備ができません。'},503);
+     // Rotate only the anonymous browser identity. Existing responses and outboxes stay intact.
+     const response=json({ready:true});response.headers.set('set-cookie',await browserCookie(env.COLLECTION_ABUSE_SECRET,packet.sourceSha256));return response;
+    }
     if (request.method !== 'GET') return json({error:'Method not allowed'},405);
     if (path === '/admin') return page(adminHtml);
     if (!env.DB) return json({error:'収集用データベースの準備中です。'},503);
@@ -23,11 +34,14 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
      if (!/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(until) || after.length>40) return json({error:'Invalid cursor'},400);
      const {results}=await env.DB.prepare('SELECT r.id, r.revision, r.created_at, r.updated_at, r.completed_json, r.review_json, CASE WHEN r.pattern_hash IS NULL THEN 1 ELSE (SELECT count(*) FROM annotation_responses other WHERE other.pattern_hash = r.pattern_hash) END AS pattern_matches FROM annotation_responses r WHERE r.source_sha256 = ? AND r.created_at <= ? AND r.id > ? ORDER BY r.id LIMIT 101').bind(packet.sourceSha256,until,after).all();
      const more=results.length>100, rows=results.slice(0,100);
-     return json({schemaVersion:1,sourceSha256:packet.sourceSha256,until,responses:rows.map(publicRow),next:more?rows.at(-1).id:null});
+     const exclusions=evaluationExclusions(env);
+     return json({schemaVersion:1,sourceSha256:packet.sourceSha256,until,responses:rows.map(row=>({...publicRow(row),evaluation:{excluded:exclusions.some(x=>x.responseId===row.id),reason:exclusions.find(x=>x.responseId===row.id)?.reason??null}})),next:more?rows.at(-1).id:null});
     }
     if (path === '/api/admin/summary') {
      const result=await env.DB.prepare('SELECT count(*) AS responses, coalesce(sum(answered_count),0) AS answers, coalesce(sum(CASE WHEN answered_count = ? THEN 1 ELSE 0 END),0) AS finished FROM annotation_responses WHERE source_sha256 = ?').bind(packet.cases.length,packet.sourceSha256).first();
-     return json(result);
+     const exclusions=evaluationExclusions(env),ids=exclusions.map(x=>x.responseId);
+     const eligible=ids.length?await env.DB.prepare('SELECT count(*) AS responses, coalesce(sum(answered_count),0) AS answers, coalesce(sum(CASE WHEN answered_count = ? THEN 1 ELSE 0 END),0) AS finished FROM annotation_responses WHERE source_sha256 = ? AND id NOT IN ('+ids.map(()=>'?').join(',')+')').bind(packet.cases.length,packet.sourceSha256,...ids).first():result;
+     return json({...result,evaluation:eligible,excludedResponses:result.responses-eligible.responses});
     }
     return json({error:'Not found'},404);
    }
@@ -67,7 +81,7 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
     if(!browser)return json({error:'回答の準備をやり直してください。回答は端末に残っています。'},428);
     if(baseRevision>=ABUSE_LIMITS.maxRevisions)return json({error:'この回答の更新上限に達しました。回答は端末に残っています。管理者に確認してください。',code:'revision-limit'},403);
     const quota=await writeQuotas(env,network.key,id,!existing);if(!quota.allowed)return limited(quota.retryAfter);
-    if(!await bindBrowser(env.DB,env.COLLECTION_ABUSE_SECRET,packet.sourceSha256,browser.id,id))return json({error:'このブラウザの回答はすでに登録されています。同じ回答の続きから再開してください。'},409);
+    if(!existing&&!await bindBrowser(env.DB,env.COLLECTION_ABUSE_SECRET,packet.sourceSha256,browser.id,id))return json({error:'このブラウザの回答はすでに登録されています。同じ回答の続きから再開してください。'},409);
    }
    const fingerprint=await patternHash(review,packet);
    const now=new Date().toISOString(), revision=baseRevision+1, reviewJson=JSON.stringify(review), completedJson=JSON.stringify(completedCaseIds);

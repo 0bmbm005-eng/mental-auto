@@ -54,6 +54,20 @@ it('enforces response burst limits atomically and still acknowledges an already 
   expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_revisions').get().n).toBe(ABUSE_LIMITS.responseMinute);
  }finally{DB.close();}
 });
+it('keeps two respondents separate after owner rotation and permits a token-authorized earlier response to resume',async()=>{
+ const DB=localDatabase(),e=env(DB),firstCookie=await cookie(),first=body(),firstToken=randomUUID()+randomUUID();try{
+  expect((await handler(req(first,firstToken,firstCookie),e)).status).toBe(200);
+  const rotation=await handler(new Request('https://example.test/api/admin/new-respondent',{method:'POST',headers:{origin:'https://example.test','oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'}}),e);
+  expect(rotation.status).toBe(200);const secondCookie=rotation.headers.get('set-cookie')!.split(';')[0];
+  const second=body(),secondToken=randomUUID()+randomUUID();expect((await handler(req(second,secondToken,secondCookie),e)).status).toBe(200);
+  const update={...first,baseRevision:1,operationId:randomUUID()};
+  expect((await handler(req(update,secondToken,secondCookie),e)).status).toBe(403);
+  expect((await handler(req(update,firstToken,secondCookie),e)).status).toBe(200);
+  expect((await handler(req(body(),randomUUID()+randomUUID(),secondCookie),e)).status).toBe(409);
+  expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_responses').get().n).toBe(2);
+  expect(DB.sqlite.prepare('SELECT revision FROM annotation_responses WHERE id = ?').get(second.id).revision).toBe(1);
+ }finally{DB.close();}
+});
 it('limits new IDs even when browser cookies and tokens are replaced for every request',async()=>{
  const DB=localDatabase(),e=env(DB);try{
   for(let i=0;i<ABUSE_LIMITS.newHour;i++)expect((await handler(req(body(),randomUUID()+randomUUID(),await cookie()),e)).status).toBe(200);

@@ -123,4 +123,28 @@ it('runs practice feedback without changing or sending real answers, then resume
   expect(el('answer-app').hidden).toBe(false);
   expect(JSON.parse(runInContext('JSON.stringify(state)', inspection)).index).toBe(0);
   expect(requests).toHaveLength(sent); expect([...disk.entries()]).toEqual(saved);
+  // The explicit check mode is the same isolated non-submitting path.
+  const checked = createContext({ ...context, location: { search: '?mode=check' } });
+  runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], checked);
+  expect(el('active-mode').textContent).toContain('動作確認モード');
+  el('example-skip').click();el('sentence').children[0].click();el('next').click();
+  expect(requests).toHaveLength(sent);expect([...disk.entries()]).toEqual(saved);
+  // New respondents use a separate state and outbox, resume on reload, and do not
+  // send the original browser's pending/accepted response as their own.
+  const respondent = randomUUID(), search = '?respondent='+respondent;
+  const newPerson = createContext({ ...context, location: { search } });
+  runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], newPerson);
+  expect(el('active-mode').textContent).toContain('新規回答者モード');
+  expect(JSON.parse(runInContext('JSON.stringify(state)',newPerson)).completed.some(Boolean)).toBe(false);
+  expect(requests).toHaveLength(sent);
+  el('example-skip').click();el('sentence').children[0].click();el('next').click();
+  await vi.waitFor(()=>expect(requests.length).toBeGreaterThan(sent));
+  const savedNew=JSON.parse(runInContext('JSON.stringify(state)',newPerson));
+  for(const [key,value] of saved)expect(disk.get(key)).toBe(value);
+  const resumed = createContext({ ...context, location: { search } });
+  runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], resumed);
+  expect(JSON.parse(runInContext('JSON.stringify(state)',resumed))).toEqual(savedNew);
+  const other = createContext({ ...context, location: { search:'?respondent='+randomUUID() } });
+  runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], other);
+  expect(JSON.parse(runInContext('JSON.stringify(state)',other)).completed.some(Boolean)).toBe(false);
 });

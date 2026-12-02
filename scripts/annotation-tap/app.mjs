@@ -1,8 +1,10 @@
 import { createState, validateSavedState, importReview, validateReview, prefixUnits, tapUnit, addAlternative, commitAnswer, emptyDraft } from './state.mjs';
 const packet = JSON.parse(document.getElementById('packet').textContent);
 const $ = id => document.getElementById(id);
-const restartFromBeginning = /(?:^|[?&])start=1(?:&|$)/u.test(globalThis.location?.search ?? '');
-const storageKey = 'mental-auto:annotation-tap:v1:' + packet.sourceSha256;
+const search = globalThis.location?.search ?? '';
+const restartFromBeginning = /(?:^|[?&])(?:start=1|mode=check)(?:&|$)/u.test(search);
+const respondentSession = /(?:^|[?&])respondent=([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})(?:&|$)/iu.exec(search)?.[1] ?? '';
+const storageKey = 'mental-auto:annotation-tap:v1:' + packet.sourceSha256 + (respondentSession ? ':respondent:' + respondentSession : '');
 const newId = () => '確認者-' + (globalThis.crypto?.randomUUID?.().slice(0, 8) ?? Math.random().toString(36).slice(2, 10));
 let state = createState(packet, newId()), mode = 'words', storageProblem = false;
 try { const raw = restartFromBeginning ? null : localStorage.getItem(storageKey); if (raw) state = validateSavedState(packet, JSON.parse(raw)); }

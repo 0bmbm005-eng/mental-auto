@@ -56,7 +56,7 @@ it('stored nickname script and HTML payloads render only as text in the real adm
  const html=await readFile('scripts/annotation-collection/admin.html','utf8'),code=html.match(/<script>([\s\S]*?)<\/script>/)![1];
  const payload='<img src=x onerror="globalThis.stolen=true"><script>attack()</script>';
  class Element{children:any[]=[];textContent='';disabled=false;onclick:any;append(x:any){this.children.push(x);}replaceChildren(){this.children=[];}set innerHTML(_:string){throw Error('HTML sink reached');}}
- const elements=new Map(['counts','status','rows','refresh','download'].map(id=>[id,new Element()]));
+ const elements=new Map(['counts','status','rows','refresh','download','start-respondent','start-status'].map(id=>[id,new Element()]));
  const context=vm.createContext({document:{getElementById:(id:string)=>elements.get(id),createElement:()=>new Element()},fetch:async(path:string)=>({ok:true,json:async()=>path.includes('summary')?{responses:1,answers:1,finished:0}:{responses:[{review:{annotator:{id:payload}},completedCaseIds:['case'],updatedAt:'2026-11-29',responseId:randomUUID()}],next:null}}),setTimeout:()=>0});
  vm.runInContext(code,context);await vm.runInContext('refresh()',context);
  expect(elements.get('rows')!.children[0].textContent).toContain(payload);expect(context).not.toHaveProperty('stolen');
