@@ -54,10 +54,10 @@ it('enforces response burst limits atomically and still acknowledges an already 
   expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_revisions').get().n).toBe(ABUSE_LIMITS.responseMinute);
  }finally{DB.close();}
 });
-it('keeps two respondents separate after owner rotation and permits a token-authorized earlier response to resume',async()=>{
+it('keeps two respondents separate after anonymous rotation and permits a token-authorized earlier response to resume',async()=>{
  const DB=localDatabase(),e=env(DB),firstCookie=await cookie(),first=body(),firstToken=randomUUID()+randomUUID();try{
   expect((await handler(req(first,firstToken,firstCookie),e)).status).toBe(200);
-  const rotation=await handler(new Request('https://example.test/api/admin/new-respondent',{method:'POST',headers:{origin:'https://example.test','oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'}}),e);
+  const rotation=await handler(new Request('https://example.test/api/new-respondent',{method:'POST',headers:{origin:'https://example.test','content-type':'application/json'}}),e);
   expect(rotation.status).toBe(200);const secondCookie=rotation.headers.get('set-cookie')!.split(';')[0];
   const second=body(),secondToken=randomUUID()+randomUUID();expect((await handler(req(second,secondToken,secondCookie),e)).status).toBe(200);
   const update={...first,baseRevision:1,operationId:randomUUID()};
@@ -115,5 +115,18 @@ it('rejects expired and cross-dataset cookies and caps total stored revisions wi
   expect((await handler(req(data,token,c),e)).status).toBe(200);
   DB.sqlite.prepare('UPDATE annotation_responses SET revision=? WHERE id=?').run(ABUSE_LIMITS.maxRevisions,data.id);
   const r=await handler(req({...data,baseRevision:ABUSE_LIMITS.maxRevisions,operationId:randomUUID()},token,c),e);expect(r.status).toBe(403);expect((await r.json()).code).toBe('revision-limit');
+ }finally{DB.close();}
+});
+
+it('limits anonymous respondent starts without affecting stored responses or exposing admin access',async()=>{
+ const DB=localDatabase(),e=env(DB);try{
+  const start=(origin='https://example.test')=>new Request('https://example.test/api/new-respondent',{method:'POST',headers:{origin,'content-type':'application/json','cf-connecting-ip':'192.0.2.77'}});
+  expect((await handler(start('https://other.test'),e)).status).toBe(403);
+  for(let i=0;i<ABUSE_LIMITS.newHour;i++)expect((await handler(start(),e)).status).toBe(200);
+  const limited=await handler(start(),e);expect(limited.status).toBe(429);expect(limited.headers.has('set-cookie')).toBe(false);
+  expect((await handler(new Request('https://example.test/api/admin/responses'),e)).status).toBe(403);
+  expect((await handler(new Request('https://example.test/admin'),e)).status).toBe(401);
+  expect((await handler(new Request('https://example.test/api/admin/responses',{headers:{'oai-authenticated-user-id':'someone-else','oai-authenticated-user-email':'other@example.test'}}),e)).status).toBe(403);
+  expect(DB.sqlite.prepare('SELECT count(*) AS n FROM annotation_responses').get().n).toBe(0);
  }finally{DB.close();}
 });

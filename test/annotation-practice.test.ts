@@ -126,7 +126,7 @@ it('runs practice feedback without changing or sending real answers, then resume
   // The explicit check mode is the same isolated non-submitting path.
   const checked = createContext({ ...context, location: { search: '?mode=check' } });
   runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], checked);
-  expect(el('active-mode').textContent).toContain('動作確認モード');
+  expect(el('active-mode').textContent).toContain('保存・集計されません');
   el('example-skip').click();el('sentence').children[0].click();el('next').click();
   expect(requests).toHaveLength(sent);expect([...disk.entries()]).toEqual(saved);
   // New respondents use a separate state and outbox, resume on reload, and do not
@@ -134,7 +134,7 @@ it('runs practice feedback without changing or sending real answers, then resume
   const respondent = randomUUID(), search = '?respondent='+respondent;
   const newPerson = createContext({ ...context, location: { search } });
   runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], newPerson);
-  expect(el('active-mode').textContent).toContain('新規回答者モード');
+  expect(el('active-mode').textContent).toContain('自動保存されます');
   expect(JSON.parse(runInContext('JSON.stringify(state)',newPerson)).completed.some(Boolean)).toBe(false);
   expect(requests).toHaveLength(sent);
   el('example-skip').click();el('sentence').children[0].click();el('next').click();
@@ -147,4 +147,11 @@ it('runs practice feedback without changing or sending real answers, then resume
   const other = createContext({ ...context, location: { search:'?respondent='+randomUUID() } });
   runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], other);
   expect(JSON.parse(runInContext('JSON.stringify(state)',other)).completed.some(Boolean)).toBe(false);
+  const navigations:string[]=[],startRequests:string[]=[];
+  const anonymous=createContext({...context,location:{search:'?mode=check',assign:(url:string)=>navigations.push(url)},fetch:async(url:string)=>{startRequests.push(url);return new Response('{}');}});
+  runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1],anonymous);
+  await el('new-respondent-mode').click();
+  expect(startRequests).toEqual(['/api/new-respondent']);expect(navigations).toHaveLength(1);
+  expect(navigations[0]).toMatch(/^\/\?respondent=[a-f0-9-]{36}$/);expect(html).not.toContain('mode-login');
+
 });

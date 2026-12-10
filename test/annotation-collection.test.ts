@@ -71,12 +71,12 @@ it('excludes an explicitly marked review from evaluation totals without deleting
   expect((await handler(new Request('https://example.test/api/admin/summary',{headers}),broken)).status).toBe(503);
  }finally{DB.close();}
 });
-it('allows only same-origin owner requests to start a new respondent cookie',async()=>{
+it('allows anonymous same-origin requests to start a new respondent without owner configuration',async()=>{
  const DB=localDatabase(),env={DB,COLLECTION_OWNER_EMAIL:'owner@example.test',COLLECTION_ABUSE_SECRET:'test-secret-at-least-thirty-two-characters'};
- const headers={origin:'https://example.test','oai-authenticated-user-email':'owner@example.test','oai-authenticated-user-id':'owner'};
- const start=(extra={})=>new Request('https://example.test/api/admin/new-respondent',{method:'POST',headers:{...headers,...extra}});
+ const headers={origin:'https://example.test','content-type':'application/json'};
+ const start=(extra={})=>new Request('https://example.test/api/new-respondent',{method:'POST',headers:{...headers,...extra}});
  try{
-  expect((await handler(start({'oai-authenticated-user-id':''}),env)).status).toBe(403);
+  delete (env as any).COLLECTION_OWNER_EMAIL;
   expect((await handler(start({origin:'https://other.test'}),env)).status).toBe(403);
   const a=await handler(start(),env),b=await handler(start(),env);
   expect(a.status).toBe(200);expect(a.headers.get('set-cookie')).toContain('HttpOnly');

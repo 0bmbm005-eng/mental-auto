@@ -1,5 +1,5 @@
 import { validateReview } from '../annotation-tap/state.mjs';
-import { ABUSE_LIMITS, networkQuotas, writeQuotas, browserIdentity, browserCookie, bindBrowser, patternHash } from './abuse.mjs';
+import { ABUSE_LIMITS, consumeQuota, networkQuotas, writeQuotas, browserIdentity, browserCookie, bindBrowser, patternHash } from './abuse.mjs';
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store', 'x-content-type-options':'nosniff' } });
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))), b=>b.toString(16).padStart(2,'0')).join('');
@@ -18,12 +18,6 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
     if (!owner) {
      if (path === '/admin' && !request.headers.get('oai-authenticated-user-id')) return new Response('<!doctype html><meta charset="utf-8"><p>管理画面は所有者専用です。</p><a target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">ChatGPTでログイン</a>',{status:401,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
      return json({error:'管理者だけが利用できます。'},403);
-    }
-    if(path==='/api/admin/new-respondent'&&request.method==='POST'){
-     if(request.headers.get('origin')!==url.origin||request.headers.get('sec-fetch-site')==='cross-site')return json({error:'別のサイトからの開始はできません。'},403);
-     if(typeof env.COLLECTION_ABUSE_SECRET!=='string'||env.COLLECTION_ABUSE_SECRET.length<32)return json({error:'開始の準備ができません。'},503);
-     // Rotate only the anonymous browser identity. Existing responses and outboxes stay intact.
-     const response=json({ready:true});response.headers.set('set-cookie',await browserCookie(env.COLLECTION_ABUSE_SECRET,packet.sourceSha256));return response;
     }
     if (request.method !== 'GET') return json({error:'Method not allowed'},405);
     if (path === '/admin') return page(adminHtml);
@@ -46,14 +40,22 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
     return json({error:'Not found'},404);
    }
    if ((path==='/' || path==='/index.html') && request.method==='GET') return page(html);
+   const newRespondent=path==='/api/new-respondent'&&request.method==='POST';
    const participation=path==='/api/participation'&&request.method==='POST';
-   if (!participation && (path!=='/api/responses' || request.method!=='PUT')) return json({error:'Not found'},404);
+   if (!participation && !newRespondent && (path!=='/api/responses' || request.method!=='PUT')) return json({error:'Not found'},404);
    if (request.headers.get('origin')!==url.origin || request.headers.get('sec-fetch-site')==='cross-site') return json({error:'別のサイトからの送信はできません。'},403);
    if (request.headers.get('content-type')?.split(';',1)[0].trim().toLowerCase()!=='application/json') return json({error:'JSON required'},415);
    if (!env.DB) return json({error:'収集用データベースの準備中です。'},503);
    const network=protect?await networkQuotas(request,env):{allowed:true,key:'test'};
    if(network.unavailable)return json({error:'投稿保護の準備中です。回答は端末に残ります。'},503);
    if(!network.allowed)return limited(network.retryAfter);
+   if(newRespondent){
+    if(typeof env.COLLECTION_ABUSE_SECRET!=='string'||env.COLLECTION_ABUSE_SECRET.length<32)return json({error:'開始の準備ができません。'},503);
+    for(const [seconds,limit] of [[3600,ABUSE_LIMITS.newHour],[86400,ABUSE_LIMITS.newDay]]){
+     const quota=await consumeQuota(env.DB,`${network.key}:starts:${seconds}`,seconds,limit);if(!quota.allowed)return limited(quota.retryAfter,'新しい回答の開始が集中しています。少し待ってからお試しください。');
+    }
+    const response=json({ready:true});response.headers.set('set-cookie',await browserCookie(env.COLLECTION_ABUSE_SECRET,packet.sourceSha256));return response;
+   }
    if(participation){
     const current=await browserIdentity(request,env.COLLECTION_ABUSE_SECRET,packet.sourceSha256);
     const response=json({ready:true});if(!current)response.headers.set('set-cookie',await browserCookie(env.COLLECTION_ABUSE_SECRET,packet.sourceSha256));return response;
@@ -72,8 +74,8 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
     validateReview(packet,review);
     if(review.annotator.kind!=='human' || review.annotator.id.length>100 || !['blind-review','assisted-review'].includes(review.annotator.method) || !Array.isArray(completedCaseIds) || !completedCaseIds.length || new Set(completedCaseIds).size!==completedCaseIds.length || completedCaseIds.length!==review.items.length || completedCaseIds.some(id=>!review.items.some(item=>item.caseId===id))) throw Error('回答済みの問題とデータが一致しません。');
    }catch(error){return json({error:error.message},400);}
-   const digest=await hash(token), existing=await env.DB.prepare('SELECT token_hash, revision, operation_id FROM annotation_responses WHERE id = ?').bind(id).first();
-   if(existing && existing.token_hash!==digest) return json({error:'この回答は更新できません。'},403);
+   const digest=await hash(token), existing=await env.DB.prepare('SELECT token_hash, revision, operation_id, source_sha256 FROM annotation_responses WHERE id = ?').bind(id).first();
+   if(existing && (existing.token_hash!==digest || existing.source_sha256!==packet.sourceSha256)) return json({error:'この回答は更新できません。'},403);
    if(existing?.operation_id===operationId) return json({revision:existing.revision,operationId});
    if((existing?.revision??0)!==baseRevision) return json({error:'別の画面で回答が更新されています。この画面の回答は端末に残っています。',conflict:true},409);
    if(protect){
@@ -97,6 +99,6 @@ export function createHandler({packet, html, adminHtml, protect=true}) {
   }catch{ return json({error:'保存できませんでした。端末の回答を保持して再送できます。'},503); }
  };
 }
-function page(html){return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; frame-ancestors 'self' https://chatgpt.com"}});}
+function page(html){return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; media-src 'self'; frame-ancestors 'self' https://chatgpt.com"}});}
 
 function limited(seconds,message='送信が集中しています。少し待ってから自動で再送します。回答は端末に残っています。'){const response=json({error:message,retryAfter:seconds},429);response.headers.set('retry-after',String(seconds));return response;}

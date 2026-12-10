@@ -15,3 +15,11 @@ await writeFile(new URL('collection/packet.json',site),JSON.stringify(packet,nul
 
 for (const [from,to] of [['site-build.mjs','scripts/build.mjs'],['local-db.mjs','scripts/local-db.mjs'],['site-validate.mjs','scripts/validate.mjs'],['site-preview.mjs','serve.mjs'],['site-package.json','package.json'],['drizzle.config.ts','drizzle.config.ts']]) await cp(new URL(from,import.meta.url),new URL(to,site));
 for (const dir of ['drizzle','db']) await cp(new URL(dir+'/',import.meta.url),new URL(dir+'/',site),{recursive:true});
+
+await cp(new URL('./media.mjs',import.meta.url),new URL('collection/annotation-collection/media.mjs',site));
+await cp(new URL('./assets/',import.meta.url),new URL('collection/assets/',site),{recursive:true});
+
+const {buildLocationTrial}=await import('./location-trial.mjs');
+const trial=await buildLocationTrial();
+await writeFile(new URL('collection/location-trial.json',site),JSON.stringify(trial)+'\n');
+await cp(new URL('./location-routing.mjs',import.meta.url),new URL('collection/annotation-collection/location-routing.mjs',site));
