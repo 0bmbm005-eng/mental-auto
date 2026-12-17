@@ -783,6 +783,17 @@ mental-auto "夕方に散歩し、帰宅後は休んだ"
 
 複数回答者を比較する際は、[回答完了後の評価手順](docs/annotation-guide.md)に従い、各ペア・全員の原回答の一致と、許容解釈への適合を分けて報告します。モデル3試行との比較も各回答者と裁定基準で分けます。`compare:annotations`、`score:annotations`、`score:evaluation` は末尾に `--decorations POLICY.json` を指定すると、原文位置と理由を明示した絵文字だけを比較から除き、元の採点に `decorationComparison` を追加します。無指定の採点と原回答は変えません。意味を持つ絵文字を自動で装飾とは判断しません。
 
+収集サイトから取得した全件JSONは `compare:collection` で集計します。`evaluation.excluded` と「テスト」（または「テスト」に空白が続く名前）を除外し、r1新版の完全なフォーム記録がある回答と表示版不明を分けます。版不明のr1は比較せず、日付や選択範囲から旧版と推定しません。元のreviewファイルだけを渡す従来CLIは条件を自動分離しないため、収集データにはこの入口を使います。
+
+公開用の作者作成デモで実行できます（本番回答ではありません）：
+
+```bash
+npm run build
+npm run compare:collection -- docs/evidence/review-completion-2026-11-29/human-inputs.json test/fixtures/collection-evaluation.json
+```
+
+本番では2番目のファイルを管理画面から取得した全件JSONに置き換えます。末尾の `--model-output PIPELINE.json` は保存済みの既定候補選択出力との比較を追加します。旧課題のモデルとr1の新版／版不明は同条件でないため、r1をモデル一致率へ含めません。終了0は処理成功であり、意味品質の合格ではありません。不正JSON・入力SHA・重複ID・回答済みIDの不整合は終了1です。原票と過去の採点は変更しません。
+
 `npm run test:annotation-policy` で、[明示した装飾と許容解釈の記録](docs/evidence/annotation-policy-2026-12-01/provenance.json)を保存済みの実モデル応答に対して再検証できます。元回答との一致13/16件を保持し、今回のユーザー方針では単一範囲14/14件・複数解釈2/2件が各3試行で一致します。基準変更による再採点であり、独立注釈の追加やモデルの意味品質改善ではありません。
 
 意味選択の改善比較では、[固定ケースに合わせすぎない検証手順](docs/semantic-evaluation.md)に従い、開発用と未使用の最終確認用を分けます。協力者への追加確認は必要な少数に絞り、新規注釈を得られない場合は未知入力の品質を未確認として残します。新規比較を実施する際は、入力・注釈・比較版・採用条件を先に固定します。
