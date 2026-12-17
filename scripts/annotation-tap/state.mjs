@@ -40,7 +40,8 @@ export function prefixUnits(input, mode = 'words') {
 }
 export function tapUnit(input, draft, unit) {
   if (!validSpan(input, unit)) throw Error('黄色い言葉より前の部分を選んでください。');
-  if ([...draft.alternatives, draft.range].some(span => span && span.start <= unit.start && span.end >= unit.end)) {
+  // Stored alternatives may overlap the new reading; only the active range is a cancellation target.
+  if (draft.range && draft.range.start <= unit.start && draft.range.end >= unit.end) {
     return emptyDraft();
   }
   const anchor = draft.anchor;

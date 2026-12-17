@@ -25,8 +25,8 @@ function renderPractice() {
   const units = prefixUnits(input);
   $('practice-question').textContent = units.length ? `「${input.target.coreQuote}」を説明している部分を選んでください。` : `「${input.target.coreQuote}」を説明する部分はありますか？`;
   $('practice-help').textContent = practiceNoDescription ? '「説明する部分はない」を選びました。下の「答えを確認」を押してください。' : practiceDraft.anchor
-    ? '② 説明の最後の箇所をタップしてください。選択済みの箇所をタップすると、選択がすべて消えます。'
-    : practiceDraft.range ? '選んだ部分を見て「答えを確認」を押してください。選択済みの箇所をタップすると、選択がすべて消えます。' : units.length
+    ? '② 説明の最後の箇所をタップしてください。今選んでいる範囲をもう一度タップすると、この問題の選択をすべて取り消せます。'
+    : practiceDraft.range ? '選んだ部分を見て「答えを確認」を押してください。今選んでいる範囲をもう一度タップすると、この問題の選択をすべて取り消せます。' : units.length
     ? '説明の最初と最後をタップしてください。説明がなければ「説明する部分はない」を選び、最後に「答えを確認」を押します。'
     : 'この文では、黄色い言葉の前に選べる言葉がありません。下の「説明する部分はない」を選び、「答えを確認」を押してください。';
   $('practice-sentence').replaceChildren();

@@ -58,8 +58,25 @@ it('cancels the whole current draft on retapping a selected unit without changin
  const recorded=structuredClone(state.review),completed=[...state.completed];
  draft=addAlternative(draft);draft=tapUnit(input,draft,units[3]);draft=tapUnit(input,draft,units[5]);
  expect(draft.alternatives).toHaveLength(1);expect(draft.range).not.toBeNull();
- for(const selected of [units[1],units[4]])expect(tapUnit(input,draft,selected)).toEqual({alternatives:[],range:null,anchor:null});
+ expect(tapUnit(input,draft,units[4])).toEqual({alternatives:[],range:null,anchor:null});
  expect(state.review).toEqual(recorded);expect(state.completed).toEqual(completed);
+});
+it.each([5,9])('keeps nested frequency readings in either order for case %i',index=>{
+ const input=packet.cases[index],units=prefixUnits(input,'characters');
+ const shortStart=index===5?3:4,end=input.target.start;
+ for(const starts of [[0,shortStart],[shortStart,0]]){
+  const state=createState(packet,'tester');state.index=index;
+  let draft=state.drafts[index];
+  for(const [n,start] of starts.entries()){
+   draft=tapUnit(input,draft,units[start]);draft=tapUnit(input,draft,units[end-1]);
+   if(n===0)draft=addAlternative(draft);
+  }
+  expect(draft.alternatives).toHaveLength(1);expect(draft.anchor).toBeNull();
+  state.drafts[index]=draft;commitAnswer(packet,state);
+  expect(state.review.items[index].decision).toBe('ambiguous');
+  expect(state.review.items[index].spans.map((s:{start:number})=>s.start).sort()).toEqual([0,shortStart]);
+  expect(validateReview(packet,state.review)).toBe(state.review);
+ }
 });
 it('packages the same input and no answer key, escapes HTML data and produces browser-local tap controls',async()=>{
  const html=await buildTapReviewHtml(text),payload=JSON.parse(html.match(/<script id="packet" type="application\/json">([\s\S]*?)<\/script>/)![1]);

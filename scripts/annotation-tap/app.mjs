@@ -52,7 +52,7 @@ function render() {
   const chars = Array.from(input.source), target = document.createElement('mark');
   target.textContent = chars.slice(input.target.start, input.target.end).join(''); $('sentence').append(target);
   const tail = document.createElement('span'); tail.className = 'sentence-tail'; tail.textContent = chars.slice(input.target.end).join(''); $('sentence').append(tail);
-  $('tap-help').textContent = draft.anchor ? '② 説明の最後の箇所をタップしてください。選択済みの箇所をタップすると、選択がすべて消えます。' : draft.range ? '下の「選んだ部分」を確認して「次へ」を押してください。選択済みの箇所をタップすると、選択がすべて消えます。' : '黄色い言葉の前から、その言葉を説明している部分を選びます。説明の最初と最後を順にタップしてください。黄色い言葉は含めません。';
+  $('tap-help').textContent = draft.anchor ? '② 説明の最後の箇所をタップしてください。今選んでいる範囲をもう一度タップすると、この問題の選択をすべて取り消せます。' : draft.range ? '下の「選んだ部分」を確認して「次へ」を押してください。今選んでいる範囲をもう一度タップすると、この問題の選択をすべて取り消せます。' : '黄色い言葉の前から、その言葉を説明している部分を選びます。説明の最初と最後を順にタップしてください。黄色い言葉は含めません。';
   $('selection').replaceChildren();
   if (!spans.length) { const empty = document.createElement('span'); empty.textContent = 'まだ選んでいません'; $('selection').append(empty); }
   spans.forEach((span, i) => {

@@ -61,6 +61,29 @@ it('regenerates the collection with tap cancellation and explicit confirmation, 
   runInContext(html.match(/<script type="module">([\s\S]*?)<\/script>/)![1], context);
   const realState = () => JSON.parse(runInContext('JSON.stringify(state)', context));
   const original = realState();
+  const initialDisk = [...disk.entries()];
+  // The regenerated UI must keep overlapping readings, not only disjoint alternatives.
+  for (const index of [5, 9]) {
+    for (const longFirst of [true, false]) {
+      runInContext(`state=createState(packet,'overlap-check');state.index=${index};mode='characters';render();`, context);
+      const input = JSON.parse(text).cases[index], shortStart = index === 5 ? 3 : 4;
+      const tap = (start: number) => el('sentence').children.find(node => (node.dataset as { start?: string }).start === String(start))!.click();
+      tap(longFirst ? 0 : shortStart); tap(input.target.start - 1);
+      el('add-reading').click();
+      expect(realState().drafts[index].alternatives).toHaveLength(1);
+      tap(longFirst ? shortStart : 0);
+      expect(realState().drafts[index].alternatives).toHaveLength(1);
+      expect(el('next').disabled).toBe(true);
+      tap(input.target.start - 1);
+      expect(el('next').disabled).toBe(false);
+      expect(el('selection').children).toHaveLength(2);
+      runInContext('commitAnswer(packet,state);', context);
+      expect(realState().review.items[index].decision).toBe('ambiguous');
+    }
+  }
+  expect(requests).toEqual([]);
+  disk.clear(); for (const [key, value] of initialDisk) disk.set(key, value);
+  runInContext(`state=createState(packet,${JSON.stringify(original.review.annotator.id)});mode='words';render();`, context);
   expect(el('answer-app').hidden).toBe(true);
   expect(el('example-view').hidden).toBe(false);
   expect(el('practice-exercise').hidden).toBe(true);
