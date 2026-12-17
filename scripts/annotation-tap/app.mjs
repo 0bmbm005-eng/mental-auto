@@ -52,7 +52,7 @@ function render() {
   const chars = Array.from(input.source), target = document.createElement('mark');
   target.textContent = chars.slice(input.target.start, input.target.end).join(''); $('sentence').append(target);
   const tail = document.createElement('span'); tail.className = 'sentence-tail'; tail.textContent = chars.slice(input.target.end).join(''); $('sentence').append(tail);
-  $('tap-help').textContent = draft.anchor ? '次に、説明の最後の言葉をタップしてください。一つの言葉だけなら、そのまま「次へ」を押せます。' : draft.range ? '下の「選んだ部分」を確認して「次へ」を押してください。選び直す場合は最初の言葉からタップします。' : '黄色い言葉の前から、その言葉を説明している部分を選びます。説明の最初と最後を順にタップしてください。黄色い言葉は含めません。';
+  $('tap-help').textContent = draft.anchor ? '② 説明の最後の箇所をタップしてください。選択済みの箇所をタップすると、選択がすべて消えます。' : draft.range ? '下の「選んだ部分」を確認して「次へ」を押してください。選択済みの箇所をタップすると、選択がすべて消えます。' : '黄色い言葉の前から、その言葉を説明している部分を選びます。説明の最初と最後を順にタップしてください。黄色い言葉は含めません。';
   $('selection').replaceChildren();
   if (!spans.length) { const empty = document.createElement('span'); empty.textContent = 'まだ選んでいません'; $('selection').append(empty); }
   spans.forEach((span, i) => {
@@ -67,7 +67,9 @@ function render() {
     $('selection').append(row);
   });
   $('selection-reset').disabled = spans.length === 0;
-  $('next').disabled = spans.length === 0; $('add-reading').disabled = !draft.range;
+  $('confirm-single').hidden = !draft.anchor;
+  $('next').disabled = Boolean(draft.anchor) || spans.length === 0;
+  $('add-reading').disabled = Boolean(draft.anchor) || !draft.range;
 }
 function advance(special = null) {
   try { commitAnswer(packet, state, special);
@@ -75,6 +77,11 @@ function advance(special = null) {
     tell(''); persist(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); }
   catch (error) { tell(error.message); }
 }
+$('confirm-single').onclick = () => {
+  const draft = state.drafts[state.index];
+  if (!draft.anchor) return;
+  draft.anchor = null; persist(); render();
+};
 $('next').onclick = () => advance();
 $('unsure').onclick = () => advance('unresolved');
 $('no-description').onclick = () => advance('not-relative-clause');

@@ -24,7 +24,9 @@ function renderPractice() {
   $('practice-progress').textContent = `練習 ${practiceIndex + 1} / ${practiceExamples.length}`;
   const units = prefixUnits(input);
   $('practice-question').textContent = units.length ? `「${input.target.coreQuote}」を説明している部分を選んでください。` : `「${input.target.coreQuote}」を説明する部分はありますか？`;
-  $('practice-help').textContent = practiceNoDescription ? '「説明する部分はない」を選びました。下の「答えを確認」を押してください。' : units.length
+  $('practice-help').textContent = practiceNoDescription ? '「説明する部分はない」を選びました。下の「答えを確認」を押してください。' : practiceDraft.anchor
+    ? '② 説明の最後の箇所をタップしてください。選択済みの箇所をタップすると、選択がすべて消えます。'
+    : practiceDraft.range ? '選んだ部分を見て「答えを確認」を押してください。選択済みの箇所をタップすると、選択がすべて消えます。' : units.length
     ? '説明の最初と最後をタップしてください。説明がなければ「説明する部分はない」を選び、最後に「答えを確認」を押します。'
     : 'この文では、黄色い言葉の前に選べる言葉がありません。下の「説明する部分はない」を選び、「答えを確認」を押してください。';
   $('practice-sentence').replaceChildren();
@@ -42,7 +44,8 @@ function renderPractice() {
   target.textContent = chars.slice(input.target.start, input.target.end).join('');
   $('practice-sentence').append(target, document.createTextNode(chars.slice(input.target.end).join('')));
   $('practice-selection').textContent = practiceNoDescription ? '説明する部分はない' : practiceDraft.range?.quote ?? 'まだ選んでいません';
-  $('practice-check').disabled = !practiceDraft.range && !practiceNoDescription;
+  $('practice-single').hidden = !practiceDraft.anchor;
+  $('practice-check').disabled = !practiceNoDescription && (!practiceDraft.range || Boolean(practiceDraft.anchor));
   $('practice-none').setAttribute('aria-pressed', String(practiceNoDescription));
   $('practice-reset').disabled = !practiceDraft.range && !practiceNoDescription;
   $('practice-feedback').hidden = !practiceChecked;
@@ -51,7 +54,7 @@ function renderPractice() {
 }
 function checkPractice() {
   const input = practiceExamples[practiceIndex];
-  if (!practiceNoDescription && !practiceDraft.range) return;
+  if (!practiceNoDescription && (!practiceDraft.range || practiceDraft.anchor)) return;
   const correct = practiceNoDescription ? input.quote === null : practiceDraft.range.quote === input.quote;
   practiceChecked = true;
   $('practice-feedback').textContent = (correct ? 'その答えで大丈夫です。' : '答え方を確認しましょう。') + input.explanation;
@@ -62,6 +65,10 @@ $('practice-open').onclick = showPractice;
 $('example-start').onclick = showPractice;
 $('example-skip').onclick = leavePractice;
 $('practice-skip').onclick = leavePractice;
+$('practice-single').onclick = () => {
+  if (!practiceDraft.anchor) return;
+  practiceDraft.anchor = null; renderPractice();
+};
 $('practice-check').onclick = () => checkPractice();
 $('practice-none').onclick = () => {
   practiceDraft = emptyDraft(); practiceNoDescription = true; practiceChecked = false; renderPractice();

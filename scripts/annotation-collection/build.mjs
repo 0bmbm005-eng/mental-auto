@@ -18,7 +18,7 @@ export async function buildCollectionHtml(text,{operationGuide=true}={}){
   html=html.replace("img-src 'none'","img-src 'none'; media-src 'self'");
  }
  html=html.replace('</style>', '\n#full-sentence{white-space:pre-wrap;overflow-wrap:anywhere;font-size:20px;line-height:1.9;margin-bottom:0}#full-sentence mark{display:inline;padding:0;margin:0}.context-heading{font-size:16px;margin:0 0 10px}\n</style>');
- html=html.replace('<article class="card"><p id="tap-help">', '<article class="card" aria-labelledby="context-heading"><h2 id="context-heading" class="context-heading">全文</h2><p id="full-sentence"></p></article><article class="card"><h2 class="context-heading">回答欄</h2><p class="subtle">黄色い言葉が「どんなもの・どのものか」を説明している部分を選んでください。</p><p id="tap-help">');
+ html=html.replace('<article class="card"><p id="tap-help" role="status">', '<article class="card" aria-labelledby="context-heading"><h2 id="context-heading" class="context-heading">全文</h2><p id="full-sentence"></p></article><article class="card"><h2 class="context-heading">回答欄</h2><p class="subtle">黄色い言葉が「どんなもの・どのものか」を説明している部分を選んでください。</p><p id="tap-help" role="status">');
  html=html.replace('mental-auto:annotation-tap:v1:','mental-auto:annotation-collection:v1:');
  html=html.replace("connect-src 'none'","connect-src 'self'");
  html=html.replace('回答は自動送信されません。途中でもファイルに保存できます。','「次へ」「わからない」「説明する部分はない」で回答を自動送信します。選択範囲・問題ID・匿名の回答ID・保存日時を記録します。名前やメールの入力は不要です。');

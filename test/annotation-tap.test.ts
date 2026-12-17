@@ -38,7 +38,7 @@ it('restores unfinished taps separately from confirmed answers and keeps them ou
 });
 it('keeps multiple interpretations and explicit uncertainty without making up a single gold label',()=>{
  const state=createState(packet,'tester'),input=packet.cases[0],units=prefixUnits(input,'characters');
- let draft=tapUnit(input,state.drafts[0],units[0]);draft=tapUnit(input,draft,units[5]);draft=addAlternative(draft);
+ let draft=tapUnit(input,state.drafts[0],units[0]);draft=tapUnit(input,draft,units[2]);draft=addAlternative(draft);
  draft=tapUnit(input,draft,units[3]);draft=tapUnit(input,draft,units[5]);state.drafts[0]=draft;
  commitAnswer(packet,state);commitAnswer(packet,state,'unresolved');commitAnswer(packet,state,'not-relative-clause');
  expect(validateAnnotationReview(text,state.review)).toMatchObject({ambiguous:1,notRelative:1,unresolved:14});
@@ -50,6 +50,16 @@ it('imports the actual 16 human answers unchanged and rejects mixed sources and 
  const state=importReview(packet,human);expect(state.index).toBe(16);expect(state.completed.every(Boolean)).toBe(true);expect(state.review).toEqual(human);
  expect(()=>importReview(packet,{...human,sourceSha256:'foreign'})).toThrow();
  const bad=structuredClone(human);bad.items[0].spans[0].quote='別の文';expect(()=>validateReview(packet,bad)).toThrow();
+});
+it('cancels the whole current draft on retapping a selected unit without changing recorded answers',()=>{
+ const state=createState(packet,'tester'),input=packet.cases[0],units=prefixUnits(input,'characters');
+ let draft=tapUnit(input,state.drafts[0],units[0]);draft=tapUnit(input,draft,units[2]);
+ state.drafts[0]=draft;commitAnswer(packet,state);state.index=0;
+ const recorded=structuredClone(state.review),completed=[...state.completed];
+ draft=addAlternative(draft);draft=tapUnit(input,draft,units[3]);draft=tapUnit(input,draft,units[5]);
+ expect(draft.alternatives).toHaveLength(1);expect(draft.range).not.toBeNull();
+ for(const selected of [units[1],units[4]])expect(tapUnit(input,draft,selected)).toEqual({alternatives:[],range:null,anchor:null});
+ expect(state.review).toEqual(recorded);expect(state.completed).toEqual(completed);
 });
 it('packages the same input and no answer key, escapes HTML data and produces browser-local tap controls',async()=>{
  const html=await buildTapReviewHtml(text),payload=JSON.parse(html.match(/<script id="packet" type="application\/json">([\s\S]*?)<\/script>/)![1]);
@@ -81,6 +91,6 @@ it('exports confirmed answers when native share is denied and offers manual copy
  expect(validateAnnotationReview(text,JSON.parse(await exported!.text()))).toMatchObject({annotated:0,unresolved:16});
  await els.get('copy-top')!.click();expect(els.get('copy-area')!.hidden).toBe(false);
  expect(validateAnnotationReview(text,JSON.parse(els.get('copy-data')!.value))).toMatchObject({annotated:0,unresolved:16});
- const sentence=els.get('sentence')!;await sentence.children[0].click();await els.get('next')!.click();
+ const sentence=els.get('sentence')!;await sentence.children[0].click();await els.get('confirm-single')!.click();await els.get('next')!.click();
  await els.get('export-top')!.click();expect(validateAnnotationReview(text,JSON.parse(await exported!.text()))).toMatchObject({annotated:1,unresolved:15});
 });

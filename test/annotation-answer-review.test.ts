@@ -43,7 +43,7 @@ it('lists only recorded answers, preserves separate readings and special decisio
  expect(cards[0].children[6].children[1].textContent).toBe(original.review.items[0].spans[1].quote);
  expect(cards[1].children[2].textContent).toBe('説明する部分はない');expect(cards[2].children[2].textContent).toBe('わからない');
  cards[1].children.at(-1)!.click();expect(state().index).toBe(1);expect(el('answers-view').hidden).toBe(true);
- el('sentence').children[0].click();el('next').click();
+ el('sentence').children[0].click();el('confirm-single').click();el('next').click();
  expect(state().review.items[1].decision).toBe('annotated');expect(el('answers-view').hidden).toBe(false);
  await new Promise(resolve=>setTimeout(resolve,0));expect(sent).toHaveLength(1);
  expect((sent[0] as any).review.items[1].decision).toBe('annotated');
