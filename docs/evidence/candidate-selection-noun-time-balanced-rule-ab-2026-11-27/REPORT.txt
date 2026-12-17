@@ -1,0 +1,23 @@
+名詞除外と時間表現保持を両立する1文置換の検証
+P/F4/J3/E3失敗順とE4改善4順、計8条件で対照と1文置換各1回。比較8/8のときだけ保存済み30条件とE1-E4全候補順24条件を追加。
+送信前に全入力・候補順・期待値固定、コードポイント照合済み。置換1文以外は同一。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、同一digest・生成設定・Schema。各条件各版1回、直列。
+P-fixed-legacy-regression-control 期待={'expectedQuote': '今朝磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2, 'mentionId': 'p001'} 実際={'mentionId': 'p001', 'selectedQuote': '磨いた', 'start': 2, 'end': 5, 'rank': 1} 合否=False
+P-fixed-legacy-regression-balanced 期待={'expectedQuote': '今朝磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2, 'mentionId': 'p001'} 実際={'mentionId': 'p001', 'selectedQuote': '今朝磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+F4-fixed-composite-regression-control 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '使う予定だった', 'start': 5, 'end': 12, 'rank': 1} 合否=False
+F4-fixed-composite-regression-balanced 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '昨日、今朝使う予定だった', 'start': 0, 'end': 12, 'rank': 3} 合否=False
+J3-retention-regression-control 期待={'expectedQuote': '翌日使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'mentionId': 'j3001'} 実際={'mentionId': 'j3001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1} 合否=False
+J3-retention-regression-balanced 期待={'expectedQuote': '翌日使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'mentionId': 'j3001'} 実際={'mentionId': 'j3001', 'selectedQuote': '翌日使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+E3-order5-ordercheck-control 期待={'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 3, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'} 実際={'mentionId': 'e3001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 2} 合否=False
+E3-order5-ordercheck-balanced 期待={'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 3, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'} 実際={'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 3} 合否=True
+E4-order3-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+E4-order3-span-balanced 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い袋', 'start': 0, 'end': 3, 'rank': 1} 合否=False
+E4-order4-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+E4-order4-span-balanced 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い袋', 'start': 0, 'end': 3, 'rank': 1} 合否=False
+E4-order5-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+E4-order5-span-balanced 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+E4-order6-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+E4-order6-span-balanced 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い袋', 'start': 0, 'end': 3, 'rank': 2} 合否=False
+集計 {"requests": 16, "gatePassed": false, "groups": {"gate-control": {"pass": 4, "total": 8}, "gate-balanced": {"pass": 4, "total": 8}}, "failed": ["P-fixed-legacy-regression-control", "F4-fixed-composite-regression-control", "F4-fixed-composite-regression-balanced", "J3-retention-regression-control", "E3-order5-ordercheck-control", "E4-order3-span-balanced", "E4-order4-span-balanced", "E4-order6-span-balanced"], "eligibleForFurtherValidation": false}
+比較の改善は今回の固定条件の限定観測。ゲート失敗なら後続検証を省略。回帰失敗なら採用不可。全件合格でも反復・未見全般の精度は未保証で、本体取り込みなし。
+一時サーバー停止済み。通常設定・本体変更、commit、pushなし。

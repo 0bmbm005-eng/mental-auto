@@ -1,0 +1,47 @@
+2026-11-25 JST 皿の語順 A/B 接続診断
+前回と同じモデルdigest・指示・Schema・生成設定。各段1回、再試行なし。
+位置はUnicodeコードポイントの0始まり半開区間。期待値はこの採点処理のみで使用。
+
+【A】 今日洗った皿と昨日の台所の皿を片付けた。
+分類: True
+物体ID導出: True
+接続一致: True
+修飾対応: True
+全体: True
+[{"id": "c002", "nounSpan": [5, 6], "modifierQuotes": ["今日洗った"], "quoteOccurrences": [[[0, 5]]], "expected": "今日洗った", "pass": true}, {"id": "c005", "nounSpan": [13, 14], "modifierQuotes": ["昨日の台所の"], "quoteOccurrences": [[[7, 13]]], "expected": "昨日の台所の", "pass": true}]
+停止理由: None
+
+【B】 昨日の台所の皿と今日洗った皿を片付けた。
+分類: True
+物体ID導出: True
+接続一致: True
+修飾対応: True
+全体: True
+[{"id": "c003", "nounSpan": [6, 7], "modifierQuotes": ["昨日の台所の"], "quoteOccurrences": [[[0, 6]]], "expected": "昨日の台所の", "pass": true}, {"id": "c005", "nounSpan": [13, 14], "modifierQuotes": ["今日洗った"], "quoteOccurrences": [[[8, 13]]], "expected": "今日洗った", "pass": true}]
+停止理由: None
+
+本体・既存追跡変更の保全: True
+新規証跡のみ追加。本体変更・commit・pushなし。
+各入力1試行の限定診断であり、再現性・汎化性能は未確認。
+最終応答の名詞位置は送信inputとのID対応、修飾位置は引用の完全一致で確認。モデルによる数値位置生成ではない。
+
+前回・今回比較（前回の採点は保存値、今回は新規応答を同じ採点器で採点）
+【A】
+classificationPass: 前回=True / 今回=True
+objectIdDerivationPass: 前回=True / 今回=True
+connectionPass: 前回=True / 今回=True
+modifierPass: 前回=True / 今回=True
+overallPass: 前回=True / 今回=True
+[{"nounSpan": [5, 6], "previousId": "c002", "currentId": "c002", "idChanged": false, "previousQuotes": ["今日洗った"], "currentQuotes": ["今日洗った"], "positionAndQuoteMatch": true}, {"nounSpan": [13, 14], "previousId": "c005", "currentId": "c005", "idChanged": false, "previousQuotes": ["昨日の台所の"], "currentQuotes": ["昨日の台所の"], "positionAndQuoteMatch": true}]
+送信内容一致: {'stage1': True, 'stage2': True}
+応答content一致: {'stage1': True, 'stage2': True}
+【B】
+classificationPass: 前回=True / 今回=True
+objectIdDerivationPass: 前回=True / 今回=True
+connectionPass: 前回=True / 今回=True
+modifierPass: 前回=True / 今回=True
+overallPass: 前回=True / 今回=True
+[{"nounSpan": [6, 7], "previousId": "c003", "currentId": "c003", "idChanged": false, "previousQuotes": ["昨日の台所の"], "currentQuotes": ["昨日の台所の"], "positionAndQuoteMatch": true}, {"nounSpan": [13, 14], "previousId": "c005", "currentId": "c005", "idChanged": false, "previousQuotes": ["今日洗った"], "currentQuotes": ["今日洗った"], "positionAndQuoteMatch": true}]
+送信内容一致: {'stage1': True, 'stage2': True}
+応答content一致: {'stage1': True, 'stage2': True}
+前回証拠の全保存ファイルhash保持: True

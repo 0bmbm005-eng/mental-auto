@@ -1,0 +1,14 @@
+# coding: utf-8
+import pathlib,json,hashlib
+p=pathlib.Path(__file__).resolve().parent;load=lambda f:json.loads((p/f).read_text());r=load('results.json');qs=load('requests.json');gold=load('expected.PRIVATE.json');c=load('cleanup.json');assert c['temporaryPortClosed'] and c['usualVersionUnchanged'];assert [x['variant'] for x in r]==list(qs)[:len(r)]
+for f,h in load('frozen-hashes.json').items():assert hashlib.sha256((p/f).read_bytes()).hexdigest()==h
+failed=[x for x in r if not x['pass']];assert (len(r)==43 and not failed) or (len(failed)==1 and failed[0]==r[-1] and load('early-stop.json')['executed']==len(r));s={'planned':43,'executed':len(r),'pass':sum(x['pass'] for x in r),'fail':len(failed),'unrun':43-len(r),'adopted':False,'offlineDesignSeenPass':8,'offlineDesignSeenTotal':8,'topOnlyPassOnSameNewResponses':0}
+lines=['全候補順位付け＋対象位置制約：別方式の共通43件検証。JST 2026-11-28。','元の順位付け単独7/8という採点は維持。設計時に見た保存応答へのオフライン適用8/8は新規精度の証明ではない。今回の新規リクエストと別集計。','全43リクエストと採点基準を事前固定。T8を先頭、残り元順。最初の不合格で停止。未実行分を合格に数えない。全件合格でも未知例確認なしに採用しない。','出力配列の全候補・一意性・対象IDを検証し、対象名詞の開始位置で終わる候補のうち出力順位が最上位のものを選ぶ。候補の最長化や読点除外はしない。期待値は採点のみ。']
+for x in r:
+ key=x['variant'];d=json.loads(qs[key]['messages'][1]['content']);raw=load(key+'/response.raw.json');complete=load(key+'/completion.json')['complete'];z=x.get('selection');g=gold[key];score=bool(complete and x['ok'] and z and z['selectedQuote']==g['expectedQuote'] and [z['start'],z['end']]==g['expectedSpan']);assert x['pass']==score;trace=load(key+'/selection-trace.json') if (p/key/'selection-trace.json').exists() else None
+ if trace:assert trace['selection']['selectedQuote']==z['selectedQuote'] and trace['end']==next(m['start'] for m in d['nounMentions'] if m['mentionId']==d['selectionTargetId'])
+ try:
+  v=json.loads(raw['message']['content']);top=v['rankedQuotes'][0];s['topOnlyPassOnSameNewResponses']+=int(complete and top==g['expectedQuote'] and d['quote'].index(top)==g['expectedSpan'][0])
+ except Exception:pass
+ selection=f"{z['selectedQuote']} [{z['start']},{z['end']}) 元候補{z['rank']}位 / 出力順位{trace['outputRank']}位" if z and trace else '選択未成立: '+x.get('error','unknown');lines.append(f"{key} {g['caseId']}: {selection} / {'合格' if score else '不合格'} / {x['wallSeconds']:.3f}秒 / complete={complete}")
+s['failedRequestIds']=[x['variant'] for x in failed];lines.insert(1,json.dumps(s,ensure_ascii=False));lines+=['同じ新規応答の先頭だけを採点した数は反実仮想の補助値であり、別の対照実行ではない。過去の別プロンプトの保存成績と因果的比較をしない。','再試行・期待値に基づく補正・入力差替えなし。既知43件の探索的評価。','一時サーバー停止済み。通常設定・本体変更、commit、pushなし。'];(p/'summary.json').write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n');(p/'REPORT.txt').write_text('\n'.join(lines)+'\n');(p/'artifact-hashes.json').write_text(json.dumps({str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in p.rglob('*') if f.is_file() and f.name!='artifact-hashes.json'},indent=2)+'\n');print('\n'.join(lines))

@@ -1,0 +1,891 @@
+{
+  "syntheticOnly": true,
+  "modelCalls": 0,
+  "cases": [
+    {
+      "name": "correct",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": true,
+          "nounPositionPass": true,
+          "temporalPositionPass": true,
+          "verbPositionPass": true,
+          "relationPass": true,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "exact match"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "identical duplicate verbSpan",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "duplicate key: verbSpan"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "conflict correct first",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7},\"verbSpan\":{\"start\":11,\"end\":15}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "duplicate key: verbSpan"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "conflict correct last",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":11,\"end\":15},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "duplicate key: verbSpan"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "escaped duplicate key",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7},\"verb\\u0053pan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "duplicate key: verbSpan"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "nested identical start",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "duplicate key: start"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "duplicate root key",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[],\"relations\":[{\"mentionId\": \"c002\", \"nounSpan\": {\"start\": 7, \"end\": 10}, \"temporalSpan\": {\"start\": 0, \"end\": 4}, \"verbSpan\": {\"start\": 4, \"end\": 7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "duplicate key: relations"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "identical answer array",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}},{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "conflict array correct first",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}},{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":11,\"end\":15}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "conflict array correct last",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":11,\"end\":15}},{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "missing mentionId",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "required keys, unknown keys, or mentionId type invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "missing nounSpan",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "required keys, unknown keys, or mentionId type invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "missing temporalSpan",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "required keys, unknown keys, or mentionId type invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "missing verbSpan",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "required keys, unknown keys, or mentionId type invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "semantic verbSpanNone",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":null}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": true,
+          "nounPositionPass": true,
+          "temporalPositionPass": true,
+          "verbPositionPass": false,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "semantic or identity mismatch"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "semantic verbSpan{'start': 11, 'end': 15}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":11,\"end\":15}}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": true,
+          "nounPositionPass": true,
+          "temporalPositionPass": true,
+          "verbPositionPass": false,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "semantic or identity mismatch"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "semantic nounSpan{'start': 6, 'end': 10}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":6,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": true,
+          "nounPositionPass": false,
+          "temporalPositionPass": true,
+          "verbPositionPass": true,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "semantic or identity mismatch"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "semantic temporalSpan{'start': 0, 'end': 3}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":3},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": true,
+          "nounPositionPass": true,
+          "temporalPositionPass": false,
+          "verbPositionPass": true,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "semantic or identity mismatch"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "semantic mentionIdunknown",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"unknown\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": false,
+          "nounPositionPass": true,
+          "temporalPositionPass": true,
+          "verbPositionPass": true,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "semantic or identity mismatch"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': -1, 'end': 7}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":-1,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': 4, 'end': 99}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":99}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': 7, 'end': 4}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":7,\"end\":4}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': 4, 'end': 4}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":4}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': True, 'end': 7}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":true,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': 4.0, 'end': 7}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4.0,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': '4', 'end': 7}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":\"4\",\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span [4, 7]",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":[4,7]}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span unknown",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":\"unknown\"}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': 4, 'end': 7, 'quote': '使った'}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7,\"quote\":\"使った\"}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid span {'start': 4}",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "span type or bounds invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "unknown span field",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7},\"unknownSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "required keys, unknown keys, or mentionId type invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "missing answers",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "empty answers",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "wrong array type",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":{}}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "wrong item type",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[null]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "required keys, unknown keys, or mentionId type invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "trailing content",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}{}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "invalid raw JSON"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "fenced",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "```json\n{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}\n```",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "invalid raw JSON"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "NaN",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":NaN,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "invalid raw JSON"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Infinity",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":Infinity,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "invalid raw JSON"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "root null",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "null",
+        "relationEvaluation": {
+          "structurePass": false,
+          "idPass": null,
+          "nounPositionPass": null,
+          "temporalPositionPass": null,
+          "verbPositionPass": null,
+          "relationPass": false,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "root keys or relation cardinality invalid"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "utf8 bytes",
+      "result": {
+        "transportEnvelopePass": true,
+        "model": "qwen3.5:9b",
+        "contentRaw": "{\"relations\":[{\"mentionId\":\"c002\",\"nounSpan\":{\"start\":7,\"end\":10},\"temporalSpan\":{\"start\":0,\"end\":4},\"verbSpan\":{\"start\":4,\"end\":7}}]}",
+        "relationEvaluation": {
+          "structurePass": true,
+          "idPass": true,
+          "nounPositionPass": true,
+          "temporalPositionPass": true,
+          "verbPositionPass": true,
+          "relationPass": true,
+          "prefixIntrusion": null,
+          "necessaryModifierMissing": null,
+          "modifierPass": null,
+          "reason": "exact match"
+        }
+      },
+      "pass": true
+    }
+  ],
+  "outerDuplicateRejected": true,
+  "allPass": true,
+  "contentNeverPredecodedOrReserialized": true
+}

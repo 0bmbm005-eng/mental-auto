@@ -1,0 +1,27 @@
+差分役割に述語の原文引用を先行させる1リクエスト方式 JST2026-11-28
+{"casesPerArm": 11, "controlPass": 9, "evidencePass": 9, "improved": ["T3"], "regressed": ["I"], "httpRequests": 22, "adopted": false, "eligibleForFullRegression": false}
+差分は述語引用指示、対応Schemaと原文部分文字列検証。原文/候補/比較データ/モデル/設定/役割から引用を決める規則は固定。述語の意味的正確性には独立goldがなく、連続部分文字列一致は意味の正しさを保証しない。最終引用と範囲の完全一致で採点、期待値をモデルに送らない。
+{"variant": "A1-control-scope", "selection": {"mentionId": "a1001", "selectedQuote": "今朝玄関にあった", "start": 13, "end": 21, "rank": 2}, "pass": true, "error": null}
+{"variant": "A1-evidence-scope", "selection": {"mentionId": "a1001", "selectedQuote": "今朝玄関にあった", "start": 13, "end": 21, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGN1-control-scope", "selection": {"mentionId": "rgn1", "selectedQuote": "今朝棚にあった", "start": 13, "end": 20, "rank": 3}, "pass": true, "error": null}
+{"variant": "RGN1-evidence-scope", "selection": {"mentionId": "rgn1", "selectedQuote": "今朝棚にあった", "start": 13, "end": 20, "rank": 3}, "pass": true, "error": null}
+{"variant": "DHT4-control-scope", "selection": {"mentionId": "dht4", "selectedQuote": "今朝寝室にあった", "start": 13, "end": 21, "rank": 3}, "pass": true, "error": null}
+{"variant": "DHT4-evidence-scope", "selection": {"mentionId": "dht4", "selectedQuote": "今朝寝室にあった", "start": 13, "end": 21, "rank": 3}, "pass": true, "error": null}
+{"variant": "RGT1-control-scope", "selection": {"mentionId": "rgt1", "selectedQuote": "昨日、台所にあった", "start": 0, "end": 9, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGT1-evidence-scope", "selection": {"mentionId": "rgt1", "selectedQuote": "昨日、台所にあった", "start": 0, "end": 9, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGT2-control-scope", "selection": {"mentionId": "rgt2", "selectedQuote": "先週、倉庫で使った", "start": 0, "end": 9, "rank": 3}, "pass": true, "error": null}
+{"variant": "RGT2-evidence-scope", "selection": {"mentionId": "rgt2", "selectedQuote": "先週、倉庫で使った", "start": 0, "end": 9, "rank": 3}, "pass": true, "error": null}
+{"variant": "T8-control-scope", "selection": {"mentionId": "t8001", "selectedQuote": "今朝台所にあった", "start": 15, "end": 23, "rank": 2}, "pass": true, "error": null}
+{"variant": "T8-evidence-scope", "selection": {"mentionId": "t8001", "selectedQuote": "今朝台所にあった", "start": 15, "end": 23, "rank": 2}, "pass": true, "error": null}
+{"variant": "B3-control-scope", "selection": {"mentionId": "b3001", "selectedQuote": "先週庭で使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "B3-evidence-scope", "selection": {"mentionId": "b3001", "selectedQuote": "先週庭で使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "M-control-scope", "selection": {"mentionId": "c002", "selectedQuote": "そのあと使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "M-evidence-scope", "selection": {"mentionId": "c002", "selectedQuote": "そのあと使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "T3-control-scope", "selection": {"mentionId": "t3001", "selectedQuote": "昨夜、今朝届ける予定だった", "start": 0, "end": 13, "rank": 1}, "pass": false, "error": null}
+{"variant": "T3-evidence-scope", "selection": {"mentionId": "t3001", "selectedQuote": "今朝届ける予定だった", "start": 3, "end": 13, "rank": 2}, "pass": true, "error": null}
+{"variant": "I-control-scope", "selection": {"mentionId": "c006", "selectedQuote": "昨日台所にあった", "start": 22, "end": 30, "rank": 2}, "pass": true, "error": null}
+{"variant": "I-evidence-scope", "selection": {"mentionId": "c006", "selectedQuote": "そのあと、昨日台所にあった", "start": 17, "end": 30, "rank": 1}, "pass": false, "error": null}
+{"variant": "H1-control-scope", "selection": {"mentionId": "h1001", "selectedQuote": "昨夜、翌朝着る予定だった", "start": 0, "end": 12, "rank": 1}, "pass": false, "error": null}
+{"variant": "H1-evidence-scope", "selection": {"mentionId": "h1001", "selectedQuote": "昨夜、翌朝着る予定だった", "start": 0, "end": 12, "rank": 1}, "pass": false, "error": null}
+新規候補の差し替え・意味不正や形式不正での再送なし。改善あり退行なしの場合のみ全回帰へ。未見20件/速度比較を終えるまで採用しない。
+一時サーバー停止、通常設定維持。本体変更/commit/pushなし。

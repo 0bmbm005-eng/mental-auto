@@ -1,0 +1,11 @@
+自動継続の記録：JST 2026-11-28
+1. 推論モード比較：固定8件、各条件1回。両条件num_predict2048。thinkfalse6/8、thinktrue2/8。推論あり6件は2048到達・最終選択なし。改善0、退行4。上限512の過去実験と別系列。採用せず。
+2. 対象前後の明示：同じ8件、各条件1回。thinkfalse、上限512。入力のselectionTargetContext追加のみ。6/8→6/8、改善・退行なし。T8は他対象の修飾を選び、F4は主節の昨日を混入。採用せず。
+3. 位置・読点フィルター監査：推論0回。共通43件の正解候補保持43/43でも、読点を含む並列修飾の新規反例4件で正解保持0/4。正解候補保持はモデル正答率ではない。一律除外は採用せず。
+計32リクエスト。全ケース・期待値・条件を送信前に固定。期待値は採点のみ。不合格を除外せず、再試行・結果補正なし。8/8を満たさず共通43件の実生成へ拡大していない。
+精度改善を確認できた案なし。本体・通常Ollama設定変更、commit、pushなし。両一時サーバー停止確認済み。
+外部KG開発ノートへの追記は前回ユーザー拒否後、再試行していない。
+次の候補：対象を取り違えるT8と時間範囲を広げるF4を分けて扱い、構文に基づく制約を反例付きで評価する。読点を境界と決めつけない。
+/Users/kei/projects/mental-auto/docs/evidence/candidate-selection-thinking-mode-eight-ab-2026-11-28/REPORT.txt
+/Users/kei/projects/mental-auto/docs/evidence/candidate-selection-explicit-target-context-eight-ab-2026-11-28/REPORT.txt
+/Users/kei/projects/mental-auto/docs/evidence/candidate-selection-punctuation-filter-safety-audit-2026-11-28/REPORT.txt

@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "properties": {
+    "logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "enum": [
+              "2026-11-02"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "targetQuote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidenceQuote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "actor": {
+                  "type": "string",
+                  "enum": [
+                    "原文に明記",
+                    "不明"
+                  ]
+                },
+                "actorQuote": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action",
+                "targetQuote",
+                "evidenceQuote",
+                "actor",
+                "actorQuote"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "date",
+          "candidates"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "required": [
+    "logs"
+  ],
+  "additionalProperties": false
+}

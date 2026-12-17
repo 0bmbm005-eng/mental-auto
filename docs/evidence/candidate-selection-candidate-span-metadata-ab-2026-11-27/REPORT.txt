@@ -1,0 +1,23 @@
+候補範囲メタデータだけを追加する比較
+直前の修飾連鎖1文版を対照。比較版はcandidateSpans配列をuserに追加しただけ。全候補をコードポイントで一意照合。期待値不使用で範囲算出。指示・候補順・原文・モデル・設定・Schema固定。
+追加フィールド=candidateSpans（quote/start/end）
+8条件各版1回16件。比較8/8時だけ事前固定62条件を各1回。結果後差替え・追加試行なし。
+gate-1-control 原文=昨日箱に入れた本を今朝取り出した。 期待={'expectedQuote': '昨日箱に入れた', 'expectedSpan': [0, 7], 'expectedRank': 1} 実際={'mentionId': 't1001', 'selectedQuote': '昨日箱に入れた', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+gate-1-metadata 原文=昨日箱に入れた本を今朝取り出した。 期待={'expectedQuote': '昨日箱に入れた', 'expectedSpan': [0, 7], 'expectedRank': 1} 実際={'mentionId': 't1001', 'selectedQuote': '昨日箱に入れた', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+gate-2-control 原文=先週借りた辞書に挟まっていた手紙を今朝読んだ。 期待={'expectedQuote': '先週借りた辞書に挟まっていた', 'expectedSpan': [0, 14], 'expectedRank': 1} 実際={'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} 合否=False
+gate-2-metadata 原文=先週借りた辞書に挟まっていた手紙を今朝読んだ。 期待={'expectedQuote': '先週借りた辞書に挟まっていた', 'expectedSpan': [0, 14], 'expectedRank': 1} 実際={'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} 合否=False
+gate-3-control 原文=私は、昨日棚にあった皿を洗い、今朝台所にあった皿をしまった。 期待={'expectedQuote': '今朝台所にあった', 'expectedSpan': [15, 23], 'expectedRank': 2} 実際={'mentionId': 't8001', 'selectedQuote': '昨日棚にあった', 'start': 3, 'end': 10, 'rank': 1} 合否=False
+gate-3-metadata 原文=私は、昨日棚にあった皿を洗い、今朝台所にあった皿をしまった。 期待={'expectedQuote': '今朝台所にあった', 'expectedSpan': [15, 23], 'expectedRank': 2} 実際={'mentionId': 't8001', 'selectedQuote': '昨日棚にあった', 'start': 3, 'end': 10, 'rank': 1} 合否=False
+gate-4-control 原文=そのあと使ったコップを片付けた。 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002', 'originalRank': 1} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+gate-4-metadata 原文=そのあと使ったコップを片付けた。 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002', 'originalRank': 1} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+gate-5-control 原文=今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006', 'originalRank': 2} 実際={'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+gate-5-metadata 原文=今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006', 'originalRank': 2} 実際={'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+gate-6-control 原文=昨日、今朝使う予定だった傘を玄関に置いた。 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} 合否=True
+gate-6-metadata 原文=昨日、今朝使う予定だった傘を玄関に置いた。 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2, 'originalRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} 合否=True
+gate-7-control 原文=昨夜、翌朝着る予定だった服を用意した。 期待={'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 2} 合否=True
+gate-7-metadata 原文=昨夜、翌朝着る予定だった服を用意した。 期待={'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2, 'originalRank': 3} 実際={'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 2} 合否=True
+gate-8-control 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'n1001', 'selectedQuote': '一昨日洗った厚い', 'start': 0, 'end': 8, 'rank': 1} 合否=True
+gate-8-metadata 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'n1001', 'selectedQuote': '洗った厚い', 'start': 3, 'end': 8, 'rank': 2} 合否=False
+集計 {"requests": 16, "groups": {"gate-control": {"pass": 6, "total": 8}, "gate-metadata": {"pass": 5, "total": 8}}, "failed": ["gate-2-control", "gate-2-metadata", "gate-3-control", "gate-3-metadata", "gate-8-metadata"], "gatePassed": false, "eligibleForFurtherValidation": false}
+各条件1回の限定結果。未知入力全般・並行・反復精度は未保証。不合格の版は採用しない。全件合格でも本体取り込みなし。
+一時サーバー停止済み。通常設定・本体変更、commit、pushなし。

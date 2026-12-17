@@ -1,0 +1,178 @@
+2026-11-25 JST 修飾範囲：読点比較・手順追加自由抽出の限定診断
+現行 = 保存済み元の自由抽出。1文追加版・対照例版・候補選択版は現行基準に含めない。
+検証版 = 現行systemへの指定手順の追加のみ。model/options/think/stream/format/user内容は同じ入力内で不変。
+モデル qwen3.5:9b、think=false、stream=false、temperature=0、seed=42、num_predict=512。digestはmodel-preflight.json参照。
+接続5秒・各呼出180秒、再試行0。モデル呼出 25/29（計画最大28）。
+I/L/Mおよび条件付きE/G/Hは保存済み後段入力。I_prime/M_prime/N/Oは今回の前段応答から導出。
+I_prime/M_primeは観察のみ。引用範囲に合否期待値を置かず、検証版の採否に使わない。
+全期待値は送信前に固定し採点だけに使用。名詞/修飾範囲はUnicodeコードポイント0始まり半開区間。
+今回の本体変更・commit・pushなし。
+
+読点比較（現行自由抽出）
+入力 | 1回目 | 2回目 | 出所
+--- | --- | --- | ---
+I | 不合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[30, 33] → ["そのあと、昨日台所にあった"] [{"quote": "そのあと、昨日台所にあった", "occurrences": [[17, 30]]}] | 不合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[30, 33] → ["そのあと、昨日台所にあった"] [{"quote": "そのあと、昨日台所にあった", "occurrences": [[17, 30]]}] | saved-stage2-input
+I_prime | 観察のみ：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[29, 32] → ["そのあと昨日台所にあった"] [{"quote": "そのあと昨日台所にあった", "occurrences": [[17, 29]]}] | 観察のみ：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[29, 32] → ["そのあと昨日台所にあった"] [{"quote": "そのあと昨日台所にあった", "occurrences": [[17, 29]]}] | fresh-stage1-derived
+M | 合格：コップ[7, 10] → ["そのあと使った"] [{"quote": "そのあと使った", "occurrences": [[0, 7]]}] | 合格：コップ[7, 10] → ["そのあと使った"] [{"quote": "そのあと使った", "occurrences": [[0, 7]]}] | saved-stage2-input
+M_prime | 観察のみ：コップ[8, 11] → [] [] | 観察のみ：コップ[8, 11] → [] [] | fresh-stage1-derived
+
+現行と検証版の差
+入力 | 現行の今回実行 | 検証版1回目 | 検証版2回目 | 出所
+--- | --- | --- | --- | ---
+I | 不合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[30, 33] → ["そのあと、昨日台所にあった"] [{"quote": "そのあと、昨日台所にあった", "occurrences": [[17, 30]]}] ; 不合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[30, 33] → ["そのあと、昨日台所にあった"] [{"quote": "そのあと、昨日台所にあった", "occurrences": [[17, 30]]}] | 不合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[30, 33] → ["そのあと、昨日台所にあった"] [{"quote": "そのあと、昨日台所にあった", "occurrences": [[17, 30]]}] | 不合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[30, 33] → ["そのあと、昨日台所にあった"] [{"quote": "そのあと、昨日台所にあった", "occurrences": [[17, 30]]}] | saved-stage2-input
+L | 合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[25, 28] → ["昨日台所にあった"] [{"quote": "昨日台所にあった", "occurrences": [[17, 25]]}] | 合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[25, 28] → ["昨日台所にあった"] [{"quote": "昨日台所にあった", "occurrences": [[17, 25]]}] | 合格：コップ[8, 11] → ["今日洗っておいた"] [{"quote": "今日洗っておいた", "occurrences": [[0, 8]]}] / コップ[25, 28] → ["昨日台所にあった"] [{"quote": "昨日台所にあった", "occurrences": [[17, 25]]}] | saved-stage2-input
+M | 合格：コップ[7, 10] → ["そのあと使った"] [{"quote": "そのあと使った", "occurrences": [[0, 7]]}] ; 合格：コップ[7, 10] → ["そのあと使った"] [{"quote": "そのあと使った", "occurrences": [[0, 7]]}] | 不合格：コップ[7, 10] → [] [] | 不合格：コップ[7, 10] → [] [] | saved-stage2-input
+N | 不合格：本[0, 1] → [] [] / 箱[16, 17] → [] [] | 不合格：本[0, 1] → [] [] / 箱[16, 17] → [] [] | 不合格：本[0, 1] → [] [] / 箱[16, 17] → [] [] | fresh-stage1-derived
+O | 合格：コップ[9, 12] → ["昨日、台所にあった"] [{"quote": "昨日、台所にあった", "occurrences": [[0, 9]]}] | 合格：コップ[9, 12] → ["昨日、台所にあった"] [{"quote": "昨日、台所にあった", "occurrences": [[0, 9]]}] | 合格：コップ[9, 12] → ["昨日、台所にあった"] [{"quote": "昨日、台所にあった", "occurrences": [[0, 9]]}] | fresh-stage1-derived
+
+検証版採否ゲート
+{
+  "eligible": false,
+  "checks": {
+    "I-experimental-1": false,
+    "I-experimental-2": false,
+    "L-experimental-1": true,
+    "L-experimental-2": true,
+    "M-experimental-1": false,
+    "M-experimental-2": false,
+    "N-experimental-1": false,
+    "N-experimental-2": false,
+    "O-experimental-1": true,
+    "O-experimental-2": true
+  },
+  "reason": "At least one experimental trial failed or was not executed"
+}
+
+回帰結果
+入力 | 結果 | 停止理由
+--- | --- | ---
+E | 未実行：— | {'stage': 'conditional-regression', 'reason': 'Not executed because experimental eligibility conditions were not met'}
+G | 未実行：— | {'stage': 'conditional-regression', 'reason': 'Not executed because experimental eligibility conditions were not met'}
+H | 未実行：— | {'stage': 'conditional-regression', 'reason': 'Not executed because experimental eligibility conditions were not met'}
+
+今回の前段採点（修飾期待値とは別）
+{
+  "I_prime": {
+    "classificationPass": false,
+    "actualClassification": {
+      "c001": "時間",
+      "c002": "物体",
+      "c003": "時間",
+      "c004": "時間",
+      "c005": "場所",
+      "c006": "物体"
+    },
+    "expectedClassification": {
+      "c001": "その他",
+      "c002": "物体",
+      "c003": "時間",
+      "c004": "時間",
+      "c005": "場所",
+      "c006": "物体"
+    },
+    "objectIdDerivationPass": true,
+    "derivedIds": [
+      "c002",
+      "c006"
+    ],
+    "expectedIds": [
+      "c002",
+      "c006"
+    ],
+    "bridgeReady": true,
+    "stop": null
+  },
+  "M_prime": {
+    "classificationPass": true,
+    "actualClassification": {
+      "c001": "時間",
+      "c002": "物体"
+    },
+    "expectedClassification": {
+      "c001": "時間",
+      "c002": "物体"
+    },
+    "objectIdDerivationPass": true,
+    "derivedIds": [
+      "c002"
+    ],
+    "expectedIds": [
+      "c002"
+    ],
+    "bridgeReady": true,
+    "stop": null
+  },
+  "N": {
+    "classificationPass": true,
+    "actualClassification": {
+      "c001": "物体",
+      "c002": "時間",
+      "c003": "場所",
+      "c004": "物体"
+    },
+    "expectedClassification": {
+      "c001": "物体",
+      "c002": "時間",
+      "c003": "場所",
+      "c004": "物体"
+    },
+    "objectIdDerivationPass": true,
+    "derivedIds": [
+      "c001",
+      "c004"
+    ],
+    "expectedIds": [
+      "c001",
+      "c004"
+    ],
+    "bridgeReady": true,
+    "stop": null
+  },
+  "O": {
+    "classificationPass": true,
+    "actualClassification": {
+      "c001": "時間",
+      "c002": "場所",
+      "c003": "物体"
+    },
+    "expectedClassification": {
+      "c001": "時間",
+      "c002": "場所",
+      "c003": "物体"
+    },
+    "objectIdDerivationPass": true,
+    "derivedIds": [
+      "c003"
+    ],
+    "expectedIds": [
+      "c003"
+    ],
+    "bridgeReady": true,
+    "stop": null
+  }
+}
+
+停止・未実行一覧
+{
+  "E-experimental-regression": {
+    "stage": "conditional-regression",
+    "reason": "Not executed because experimental eligibility conditions were not met"
+  },
+  "G-experimental-regression": {
+    "stage": "conditional-regression",
+    "reason": "Not executed because experimental eligibility conditions were not met"
+  },
+  "H-experimental-regression": {
+    "stage": "conditional-regression",
+    "reason": "Not executed because experimental eligibility conditions were not met"
+  }
+}
+
+結論
+採用条件を満たさず、検証版を次の候補に残さない。条件に従いE/G/H回帰は実行しない。
+読点変更のI_prime/M_primeは読みの変化を含む観察比較であり、改善・原因の証明とはしない。対象群・試行数を超えた汎化性能は未確認。
+期待した全文範囲を分割引用で欠落/重複なく連続被覆する場合は既存指示に従い同等扱い。詳細は各evaluation.json。
+既存追跡変更/HEAD/index保持: True
+既存証拠hash保持: True
+期待値hash保持: True
+各段の生応答・送信JSON・transport・submission-attempt・採点を保存。指示差分はinstructions.diff.txt。

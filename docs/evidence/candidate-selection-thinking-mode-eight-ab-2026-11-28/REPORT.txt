@@ -1,0 +1,22 @@
+推論モード比較：固定8件、各条件1回、計16回。JST 2026-11-28。
+両条件ともnum_predict=2048。差分はthink false/trueのみ。過去の512上限と別実験。期待値は採点のみ。再試行・応答補正なし。
+{"casesPerCondition": 8, "budgetBoth": 2048, "onlyDifference": "think", "adopted": false, "arms": {"control": {"pass": 6, "total": 8, "wallTotalSeconds": 44.917847292, "perRequestMedianSeconds": 5.5374699375000205, "complete": 8, "reasoningFieldPresent": 0}, "thinking": {"pass": 2, "total": 8, "wallTotalSeconds": 837.2959273760001, "perRequestMedianSeconds": 114.17909210450007, "complete": 2, "reasoningFieldPresent": 8}}, "improved": [], "regressed": ["T2", "B3", "I", "M"], "eligibleForCommon43": false}
+T8-control: 昨日棚にあった [3,10) 候補1位 / 不合格 / 6.559秒 / generatedTokens=28, doneReason=stop, thinkingPresent=False
+T1-control: 昨日箱に入れた [0,7) 候補1位 / 合格 / 5.190秒 / generatedTokens=29, doneReason=stop, thinkingPresent=False
+T2-control: 先週借りた辞書に挟まっていた [0,14) 候補1位 / 合格 / 5.702秒 / generatedTokens=35, doneReason=stop, thinkingPresent=False
+B3-control: 先週庭で使った [0,7) 候補1位 / 合格 / 5.479秒 / generatedTokens=31, doneReason=stop, thinkingPresent=False
+I-control: 昨日台所にあった [22,30) 候補2位 / 合格 / 5.575秒 / generatedTokens=28, doneReason=stop, thinkingPresent=False
+M-control: そのあと使った [0,7) 候補1位 / 合格 / 5.271秒 / generatedTokens=28, doneReason=stop, thinkingPresent=False
+F4-control: 昨日、今朝使う予定だった [0,12) 候補1位 / 不合格 / 5.642秒 / generatedTokens=31, doneReason=stop, thinkingPresent=False
+H1-control: 翌朝着る予定だった [3,12) 候補2位 / 合格 / 5.500秒 / generatedTokens=30, doneReason=stop, thinkingPresent=False
+T8-thinking: 選択未成立: Incomplete response / 不合格 / 116.015秒 / generatedTokens=2048, doneReason=length, thinkingPresent=True
+T1-thinking: 昨日箱に入れた [0,7) 候補1位 / 合格 / 74.604秒 / generatedTokens=1322, doneReason=stop, thinkingPresent=True
+T2-thinking: 選択未成立: Incomplete response / 不合格 / 115.247秒 / generatedTokens=2048, doneReason=length, thinkingPresent=True
+B3-thinking: 選択未成立: Incomplete response / 不合格 / 114.062秒 / generatedTokens=2048, doneReason=length, thinkingPresent=True
+I-thinking: 選択未成立: Incomplete response / 不合格 / 114.149秒 / generatedTokens=2048, doneReason=length, thinkingPresent=True
+M-thinking: 選択未成立: Incomplete response / 不合格 / 114.255秒 / generatedTokens=2048, doneReason=length, thinkingPresent=True
+F4-thinking: 選択未成立: Incomplete response / 不合格 / 114.210秒 / generatedTokens=2048, doneReason=length, thinkingPresent=True
+H1-thinking: 翌朝着る予定だった [3,12) 候補2位 / 合格 / 74.754秒 / generatedTokens=1339, doneReason=stop, thinkingPresent=True
+出力打切りを不合格として含める。思考内容は解析・引用せず、有無と長さだけを記録。ウォームアップを分離していない各1回の値であり、時間は参考値。
+2048上限で打切りがあれば、推論モード自体の精度評価と区別する。8/8かつ退行なしを満たさなければ43件へ進めず、採用しない。
+一時サーバー停止・通常サーバー維持をcleanup.jsonで確認。本体変更、commit、pushなし。

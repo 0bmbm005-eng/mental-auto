@@ -1,0 +1,28 @@
+インストール済み2モデルの役割分類比較 JST2026-11-28
+{"casesPerModel": 11, "ninePass": 9, "fourteenPass": 9, "improved": [], "regressed": [], "httpRequests": 22, "adopted": false, "eligibleForFullRegression": false}
+リクエスト差分はモデル名のみ。qwen3.5:9bとqwen3:14b-q4_K_M、temperature0/seed42/num_predict512/thinkfalse/streamfalse固定。原文・候補・順序・Schema・controller・指示固定、期待値は最終引用の採点のみ。モデル系列と量子化も異なるためパラメータ数だけの効果と断定しない。
+通常サーバーの設定を維持。一時11435はparallel2/context32768/max_loaded_models1で固定し両digest照合。9b11件→14b11件、ウォームアップ分離なし各1回。ロード差があるため速度改善の証拠に使わない。打切り/形式不正も不合格、再試行なし。
+{"variant": "A1-nine-scope", "selection": {"mentionId": "a1001", "selectedQuote": "今朝玄関にあった", "start": 13, "end": 21, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGN1-nine-scope", "selection": {"mentionId": "rgn1", "selectedQuote": "今朝棚にあった", "start": 13, "end": 20, "rank": 3}, "pass": true, "error": null}
+{"variant": "DHT4-nine-scope", "selection": {"mentionId": "dht4", "selectedQuote": "今朝寝室にあった", "start": 13, "end": 21, "rank": 3}, "pass": true, "error": null}
+{"variant": "RGT1-nine-scope", "selection": {"mentionId": "rgt1", "selectedQuote": "昨日、台所にあった", "start": 0, "end": 9, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGT2-nine-scope", "selection": {"mentionId": "rgt2", "selectedQuote": "先週、倉庫で使った", "start": 0, "end": 9, "rank": 3}, "pass": true, "error": null}
+{"variant": "T8-nine-scope", "selection": {"mentionId": "t8001", "selectedQuote": "今朝台所にあった", "start": 15, "end": 23, "rank": 2}, "pass": true, "error": null}
+{"variant": "B3-nine-scope", "selection": {"mentionId": "b3001", "selectedQuote": "先週庭で使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "M-nine-scope", "selection": {"mentionId": "c002", "selectedQuote": "そのあと使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "T3-nine-scope", "selection": {"mentionId": "t3001", "selectedQuote": "昨夜、今朝届ける予定だった", "start": 0, "end": 13, "rank": 1}, "pass": false, "error": null}
+{"variant": "I-nine-scope", "selection": {"mentionId": "c006", "selectedQuote": "昨日台所にあった", "start": 22, "end": 30, "rank": 2}, "pass": true, "error": null}
+{"variant": "H1-nine-scope", "selection": {"mentionId": "h1001", "selectedQuote": "昨夜、翌朝着る予定だった", "start": 0, "end": 12, "rank": 1}, "pass": false, "error": null}
+{"variant": "A1-fourteen-scope", "selection": {"mentionId": "a1001", "selectedQuote": "今朝玄関にあった", "start": 13, "end": 21, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGN1-fourteen-scope", "selection": {"mentionId": "rgn1", "selectedQuote": "今朝棚にあった", "start": 13, "end": 20, "rank": 3}, "pass": true, "error": null}
+{"variant": "DHT4-fourteen-scope", "selection": {"mentionId": "dht4", "selectedQuote": "今朝寝室にあった", "start": 13, "end": 21, "rank": 3}, "pass": true, "error": null}
+{"variant": "RGT1-fourteen-scope", "selection": {"mentionId": "rgt1", "selectedQuote": "昨日、台所にあった", "start": 0, "end": 9, "rank": 2}, "pass": true, "error": null}
+{"variant": "RGT2-fourteen-scope", "selection": {"mentionId": "rgt2", "selectedQuote": "先週、倉庫で使った", "start": 0, "end": 9, "rank": 3}, "pass": true, "error": null}
+{"variant": "T8-fourteen-scope", "selection": {"mentionId": "t8001", "selectedQuote": "今朝台所にあった", "start": 15, "end": 23, "rank": 2}, "pass": true, "error": null}
+{"variant": "B3-fourteen-scope", "selection": {"mentionId": "b3001", "selectedQuote": "先週庭で使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "M-fourteen-scope", "selection": {"mentionId": "c002", "selectedQuote": "そのあと使った", "start": 0, "end": 7, "rank": 1}, "pass": true, "error": null}
+{"variant": "T3-fourteen-scope", "selection": {"mentionId": "t3001", "selectedQuote": "昨夜、今朝届ける予定だった", "start": 0, "end": 13, "rank": 1}, "pass": false, "error": null}
+{"variant": "I-fourteen-scope", "selection": {"mentionId": "c006", "selectedQuote": "昨日台所にあった", "start": 22, "end": 30, "rank": 2}, "pass": true, "error": null}
+{"variant": "H1-fourteen-scope", "selection": {"mentionId": "h1001", "selectedQuote": "昨夜、翌朝着る予定だった", "start": 0, "end": 12, "rank": 1}, "pass": false, "error": null}
+改善あり退行なしの場合だけ全回帰へ。全回帰/未見20件/直列と2件並行の検証前に採用しない。
+一時サーバー停止、通常設定維持。本体変更/commit/pushなし。

@@ -190,12 +190,11 @@ node dist/index.js --advice --advice-provider ollama --sanitize-advice --output-
 
 `--sanitize-advice` は `--output-dir` と併用できます。`--safe-share`、`--stats`、月次・週次サマリー、import、dry-run、本文引数、`--memo`、`--date` との併用は拒否します。`--help` / `-h` ではヘルプを表示できます。`--safe-share` は別経路で、整形・長文省略も行います。
 
-### 未実装・未対応オプション
+### 2026-11-29の追加オプション
 
-以下は現行コードベースには存在せず、実行すると `Unknown option` エラーになります。
+`--sync-mirrors` / `--mirror-stats` / `--mirror-advice` / `--grounded-advice` / `--mask-terms FILE` / `--select-modifiers FILE` / `--run-selection` を実装。[README](../README.md)の実行手順、[設計](design.md#cli接続運用整備2026-11-29)を正とする。従来助言JSON v1は維持する。
 
-- `--mirror-stats`
-- `--mirror-advice`
+候補生成v12は場所・引用・副詞後、および連体化の「の」直後の形容詞から動詞を含む節の範囲を追加し、元候補も保持する。連用形直後の名詞を目的語とする後続動詞が同一文にある場合、接尾・非自立名詞を除いて判断保留とする。`abstain` / `reviewRequired: true` / 理由コードを返し、通信しない。errorがあれば終了1、errorなしで判断保留があれば終了2、他は0。previewにも適用する。保留は正解範囲の確定・コーパス注釈の訂正・抽出成功を意味しない。
 
 ## 出力例
 
@@ -310,11 +309,7 @@ same-day append は実装済みです。
 
 ## mirror JSON仕様
 
-現行コードベースでは未実装です。
-
-- `mirror JSON` を生成する関数・CLI オプション・型定義・テストは確認できませんでした
-- `mirror-logs` 出力も未実装です
-- JSON 構造も定義されていません
+明示的な `--sync-mirrors` で `mirror-logs/YYYY-MM-DD.json` を生成する。schemaVersion=1、date、Markdown全文content、UTF-8本文のsourceSha256を持つ。正本はlogsのMarkdownで、mirrorの読取り時は日付集合と本文ハッシュを正本と照合する。古い・欠けた・不正なmirrorは拒否する。`--output-dir` の配下に生成し、元ログは変更しない。
 
 ## exercise analyzer仕様
 
@@ -487,9 +482,11 @@ Ollama応答はJSONの構造・型と日付の整合性を検証します。`rec
 - `--stats` は実装済み機能として説明している
 - `--advice` の直近3件と振り返り質問の表示、Ollamaによる助言生成を説明している
 - `--sanitize-advice` の任意マスクとその限界を説明している
-- `--mirror-stats`、`--mirror-advice` などの未実装機能は、実装済み機能と区別している
+- `--sync-mirrors`、`--mirror-stats`、`--mirror-advice` は実装済み。Markdown正本と派生JSONの整合性を検証する
 
 ## 変更理由
 
 - 実装と README のズレを減らし、現行コードで実際に使える機能だけを文書化するため
 - 未実装機能を明示し、今後の改修時に「何がある前提か」を誤認しないようにするため
+
+比較用の `--focus-selection` は `--select-modifiers` と併用し、全候補を保持した文の切り出し・固定ID・原文位置への復元を行う。既知ケースの意味退行があり既定には採用しない。注釈packetの位置・申告の検証は `npm run validate:annotations -- INPUTS.json REVIEW.json`、独立性と意味の境界は [注釈手順](annotation-guide.md) と [評価契約](semantic-evaluation.md) を参照。

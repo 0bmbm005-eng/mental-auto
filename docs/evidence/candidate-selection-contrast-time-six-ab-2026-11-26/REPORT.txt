@@ -1,0 +1,35 @@
+対比による時間限定の1文追加：固定6ケースの比較
+対照は保存済み本文をそのまま使用。比較版はsystemの候補順指示直前に1文だけ追加。
+追加文はDESIGN.txtを参照。
+候補順・文言・入力・モデル・生成設定・Schemaは固定。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false。
+一時ポート11435、並列設定2/context32768。各版各1回、計12回直列。ウォームアップ・追加試行なし。
+
+X 期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [18, 25], 'expectedRank': 1, 'mentionId': 'x001'}
+X-control: {'mentionId': 'x001', 'selectedQuote': '拾った', 'start': 22, 'end': 25, 'rank': 2} 合否=False
+X-contrast: {'mentionId': 'x001', 'selectedQuote': 'それから拾った', 'start': 18, 'end': 25, 'rank': 1} 合否=True
+
+Y 期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '財布', 'verb': '拾った'}
+Y-control: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+Y-contrast: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+
+D 期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1, 'noun': '書類', 'verb': '拾った'}
+D-control: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+D-contrast: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+
+M 期待 {'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'}
+M-control: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+M-contrast: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+
+T 期待 {'expectedQuote': '三日前に届いた', 'expectedSpan': [3, 10], 'expectedRank': 2, 'mentionId': 't001', 'rationale': '句点前のつなぎ「先に、」を除外し、到着時点を残す'}
+T-control: {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2} 合否=True
+T-contrast: {'mentionId': 't001', 'selectedQuote': '三日前に届いた', 'start': 3, 'end': 10, 'rank': 2} 合否=True
+
+Z 期待 {'expectedQuote': 'それから受け取った', 'expectedSpan': [19, 28], 'expectedRank': 1}
+Z-control: {'mentionId': 'z001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 1} 合否=True
+Z-contrast: {'mentionId': 'z001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 1} 合否=True
+
+対照 3/6、追加版 6/6。改善 ['X', 'Y', 'D']、退行 []。
+送信前に固定した採用検討条件を満たす: True
+各1組の限定比較。意味の一般化・反復再現性は未検証。成功でも既存全ケースへの回帰が必要。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

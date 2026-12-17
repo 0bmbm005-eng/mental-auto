@@ -1,0 +1,97 @@
+{
+  "type": "object",
+  "properties": {
+    "logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "enum": [
+              "2026-11-01",
+              "2026-11-02"
+            ]
+          },
+          "performedClaims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetQuote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "action": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidenceQuotes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "targetQuote",
+                "action",
+                "evidenceQuotes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "excludedClaims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "claimQuote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "retracted",
+                    "nonperformed",
+                    "example",
+                    "uncertain"
+                  ]
+                },
+                "evidenceQuotes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "claimQuote",
+                "reason",
+                "evidenceQuotes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "date",
+          "performedClaims",
+          "excludedClaims"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "logs"
+  ],
+  "additionalProperties": false
+}

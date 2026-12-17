@@ -1,0 +1,27 @@
+それから／そのあと：新規2ケースの固定候補比較
+Y: 財布・拾った・届けた。Z: 書類・受け取った・保管した。入力・候補順・期待値は送信前固定。
+各ケースの差は原文と候補のそれから→そのあとだけ。両版とも長い候補1位を採点期待値とした。
+前回対照版と同じ指示、Schema、qwen3.5:9b、temperature0、seed42、num_predict512、think=false、stream=false。
+Ollama0.40.18、digest一致、一時ポート11435、並列設定2/context32768。各版各1回、計4回直列。
+期待値は採点専用。ウォームアップ・追加試行なし。速度評価ではない。
+
+ケースY
+Y-original: 私は、それまでに見つけた財布ではなく、それから拾った財布を翌日に届けた。
+期待 {'expectedQuote': 'それから拾った', 'expectedSpan': [19, 26], 'expectedRank': 1}
+実際 {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+Y-after: 私は、それまでに見つけた財布ではなく、そのあと拾った財布を翌日に届けた。
+期待 {'expectedQuote': 'そのあと拾った', 'expectedSpan': [19, 26], 'expectedRank': 1}
+実際 {'mentionId': 'y001', 'selectedQuote': 'そのあと拾った', 'start': 19, 'end': 26, 'rank': 1} 合否=True
+この新規ケースの1組でも「それから不合格・そのあと合格」を観測。
+
+ケースZ
+Z-original: 私は、それまでに作成した書類ではなく、それから受け取った書類を翌日に保管した。
+期待 {'expectedQuote': 'それから受け取った', 'expectedSpan': [19, 28], 'expectedRank': 1}
+実際 {'mentionId': 'z001', 'selectedQuote': 'それから受け取った', 'start': 19, 'end': 28, 'rank': 1} 合否=True
+Z-after: 私は、それまでに作成した書類ではなく、そのあと受け取った書類を翌日に保管した。
+期待 {'expectedQuote': 'そのあと受け取った', 'expectedSpan': [19, 28], 'expectedRank': 1}
+実際 {'mentionId': 'z001', 'selectedQuote': 'そのあと受け取った', 'start': 19, 'end': 28, 'rank': 1} 合否=True
+この新規ケースの1組では、前回と同じ合否差は観測されなかった。
+
+対象名詞と動詞を変えた同型の限定2ケースの評価。多様な構文・一般的語彙依存・因果・反復再現性は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

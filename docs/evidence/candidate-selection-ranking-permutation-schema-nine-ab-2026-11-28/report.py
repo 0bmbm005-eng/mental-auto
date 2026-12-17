@@ -1,0 +1,15 @@
+# coding: utf-8
+import pathlib,json,copy,hashlib,itertools
+p=pathlib.Path(__file__).resolve().parent;load=lambda f:json.loads((p/f).read_text());r=load('results.json');qs=load('requests.json');gold=load('expected.PRIVATE.json');c=load('cleanup.json');assert len(r)==18 and c['temporaryPortClosed'] and c['usualVersionUnchanged']
+for f,h in load('frozen-hashes.json').items():assert hashlib.sha256((p/f).read_bytes()).hexdigest()==h
+for diff in load('diff-check.json'):
+ case=diff['caseId'];q=copy.deepcopy(qs[case+'-permutation']);enum=q['format']['properties']['rankedQuotes'].pop('enum');d=json.loads(q['messages'][1]['content']);assert enum==[list(x) for x in itertools.permutations(d['candidateQuotes'])];assert q==qs[case+'-control']
+by={arm:{x['caseId']:x for x in r if x['variant'].endswith('-'+arm)} for arm in ['control','permutation']};a=by['control'];b=by['permutation'];s={'requests':18,'perCondition':9,'controlPass':sum(x['pass'] for x in a.values()),'permutationPass':sum(x['pass'] for x in b.values()),'improved':[k for k in a if not a[k]['pass'] and b[k]['pass']],'regressed':[k for k in a if a[k]['pass'] and not b[k]['pass']],'completeValidRankings':{'control':0,'permutation':0},'adopted':False};s['eligibleForCommon43']=s['permutationPass']==9 and not s['regressed']
+lines=['全順列を許可するAPI Schema追加：固定9件、各条件1回、計18回。JST 2026-11-28。','唯一の差分はformat.properties.rankedQuotes.enum追加。全候補の全順列を入力順から機械生成し、正解や望む順序を優先しない。両条件は同じ順位付け＋対象位置制約を使う。原文/候補順/指示/埋込Schema/他のSchema要素/モデル/生成設定を固定。期待値は採点のみ。']
+for x in r:
+ key=x['variant'];d=json.loads(qs[key]['messages'][1]['content']);raw=load(key+'/response.raw.json');complete=load(key+'/completion.json')['complete'];arm=key.rsplit('-',1)[1];ranking=None
+ try:
+  value=json.loads(raw.get('message',{}).get('content',''));ranking=value.get('rankedQuotes');valid=bool(isinstance(value,dict) and set(value)=={'mentionId','rankedQuotes'} and value['mentionId']==d['selectionTargetId'] and isinstance(ranking,list) and len(ranking)==len(d['candidateQuotes']) and len(set(ranking))==len(ranking) and set(ranking)==set(d['candidateQuotes']))
+ except Exception:valid=False
+ s['completeValidRankings'][arm]+=int(complete and valid);z=x.get('selection');g=gold[key];score=bool(complete and valid and x['ok'] and z and z['selectedQuote']==g['expectedQuote'] and [z['start'],z['end']]==g['expectedSpan']);assert score==x['pass'];selection=f"{z['selectedQuote']} [{z['start']},{z['end']}) 元候補{z['rank']}位" if z else '選択未成立: '+x.get('error','unknown');lines.append(f"{key}: {selection} / {'合格' if score else '不合格'} / complete={complete}, rankingValid={valid} / rankedQuotes={json.dumps(ranking,ensure_ascii=False)}")
+lines.insert(1,json.dumps(s,ensure_ascii=False));lines+=['比較9/9かつ退行なしの場合のみ共通43件へ進む。既知例・各1回で一般精度の証明ではない。','一時サーバー停止済み。再試行/補正/本体変更/通常設定変更/commit/pushなし。'];(p/'summary.json').write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n');(p/'REPORT.txt').write_text('\n'.join(lines)+'\n');(p/'artifact-hashes.json').write_text(json.dumps({str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in p.rglob('*') if f.is_file() and f.name!='artifact-hashes.json'},indent=2)+'\n');print('\n'.join(lines))

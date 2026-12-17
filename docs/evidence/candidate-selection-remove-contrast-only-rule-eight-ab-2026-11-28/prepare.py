@@ -1,0 +1,9 @@
+import pathlib,json,copy,hashlib
+b=pathlib.Path('/Users/kei/projects/mental-auto/docs/evidence');src=b/'candidate-selection-target-sentence-eight-ab-2026-11-28';p=b/'candidate-selection-remove-contrast-only-rule-eight-ab-2026-11-28';p.mkdir(exist_ok=False);qs=json.loads((src/'requests.json').read_text());gs=json.loads((src/'expected.PRIVATE.json').read_text());requests={};gold={};sentence='原文に「ではなく」がある場合に限り、その対比で選ぶ対象を区別するために修飾節に含まれる時点や前後関係も引用に残してください。';audit=[]
+for case in ['T8','T1','T2','B3','I','M','F4','H1']:
+ q=copy.deepcopy(qs[case+'-control']);n=copy.deepcopy(q);s=n['messages'][0]['content'];assert s.count(sentence)==1;n['messages'][0]['content']=s.replace(sentence,'');a=copy.deepcopy(q);a['messages'][0]['content']=a['messages'][0]['content'].replace(sentence,'');assert a==n
+ for label,obj in [('control',q),('removed',n)]:requests[case+'-'+label]=obj;gold[case+'-'+label]=copy.deepcopy(gs[case+'-control'])
+ d=json.loads(q['messages'][1]['content']);g=gs[case+'-control'];assert d['quote'][g['expectedSpan'][0]:g['expectedSpan'][1]]==g['expectedQuote'];audit.append({'caseId':case,'onlyRemovedSentence':sentence,'otherFieldsIdentical':True,'codepointsVerified':True})
+for f,v in [('requests.json',requests),('expected.PRIVATE.json',gold),('diff-check.json',audit)]: (p/f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+for f in ['benchmark.mjs','run-temporary.py']:(p/f).write_bytes((src/f).read_bytes())
+(p/'DESIGN.txt').write_text('既存の対比がある場合に限り時点や順序を残す1文だけを削除。後続の対比がなくても対象修飾の時間を保持する指示は維持。矛盾の解消を仮説とするが、原因と断定しない。固定8件各条件1回16回直列。原文/候補順/残り指示/例文/Schema/モデル/生成設定固定。temperature0 seed42 num_predict512 thinkfalse。期待値は採点専用。不正/未完了は不合格、補正/再試行なし。8/8かつ退行なしだけ共通43件へ進む。一時サーバー停止。本体/通常設定/commit/push変更なし。\n');(p/'frozen-hashes.json').write_text(json.dumps({f:hashlib.sha256((p/f).read_bytes()).hexdigest() for f in ['requests.json','expected.PRIVATE.json']},indent=2)+'\n');(p/'prepare.py').write_bytes(pathlib.Path(__file__).read_bytes());print(p)

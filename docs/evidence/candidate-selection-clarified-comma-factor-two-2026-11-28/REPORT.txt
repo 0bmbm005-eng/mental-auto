@@ -1,0 +1,9 @@
+明確化文RGT1/RGT2の読点1要因比較。JST2026-11-28。
+{"plannedCases": 4, "executedCases": 4, "pass": 3, "unrun": 0, "httpRequests": 4, "fallbackCases": [], "failedCases": ["RGT2-comma"], "adopted": false, "eligibleForNextValidation": false, "promptImprovementEstablished": false, "onlyCommaFactorVerified": true, "allSentRequestsAndCompletionVerified": true}
+両条件のsystemを同一に固定し、候補の読点による例文ルーティングを再計算しない。原文と対応候補の時間表現直後の読点1文字だけを削除し、API enumと位置情報を同期。モデル/生成設定/候補相対順/出力構造固定。各条件各1回。期待値は採点のみ。
+RGT1 読点あり: {"mentionId": "rgt1", "selectedQuote": "昨日、台所にあった", "start": 13, "end": 22, "rank": 2} / 合否=True
+RGT1 読点なし: {"mentionId": "rgt1", "selectedQuote": "昨日台所にあった", "start": 13, "end": 21, "rank": 2} / 合否=True
+RGT2 読点あり: {"mentionId": "rgt2", "selectedQuote": "倉庫で使った", "start": 16, "end": 22, "rank": 1} / 合否=False
+RGT2 読点なし: {"mentionId": "rgt2", "selectedQuote": "先週倉庫で使った", "start": 13, "end": 21, "rank": 3} / 合否=True
+今回の2ケース各1組に限る選択結果。読点効果の一般化・元の曖昧さの原因・指示精度改善は未確認。旧試行を置換しない。採用なし。
+一時サーバー停止と通常設定維持を確認。本作業で本体/commit/push変更なし。

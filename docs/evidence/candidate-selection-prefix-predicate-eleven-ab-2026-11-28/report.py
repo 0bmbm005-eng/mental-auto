@@ -1,0 +1,12 @@
+# coding: utf-8
+import pathlib,json,hashlib
+p=pathlib.Path(__file__).resolve().parent;load=lambda f:json.loads((p/f).read_text());r=load('results.json');q=load('requests.json');g=load('expected.PRIVATE.json');ch=load('chains.json');assert len(r)==22;cleanup=load('cleanup.json');assert cleanup['temporaryPortClosed'] and cleanup['usualVersionUnchanged']
+for f,h in load('frozen-hashes.json').items():assert hashlib.sha256((p/f).read_bytes()).hexdigest()==h
+ix={x['variant']:x for x in r};pairs=[]
+for d in load('diff-check.json'):
+ c=d['caseId'];a=q[c+'-control-scope'];b=q[c+'-evidence-scope'];assert a['messages'][1:]==b['messages'][1:] and a['options']==b['options'] and a['model']==b['model'];x=ix[c+'-control-scope'];y=ix[c+'-evidence-scope'];pairs.append({'caseId':c,'control':x,'evidence':y,'improved':not x['pass'] and y['pass'],'regressed':x['pass'] and not y['pass']})
+for x in r:
+ k=x['variant'];z=x.get('selection');e=g[k];assert x['requestsSent']==1 and not x['usedFallback'];assert x['pass']==bool(x['ok'] and z and z['selectedQuote']==e['expectedQuote'] and [z['start'],z['end']]==e['expectedSpan']);assert load(k+'/primary.request.json')==q[k];raw=load(k+'/primary.response.raw.json');assert raw['done'] and raw['done_reason']=='stop' and 0<raw['prompt_eval_count']<32768 and raw['eval_count']<512
+s={'casesPerArm':11,'controlPass':sum(x['control']['pass'] for x in pairs),'evidencePass':sum(x['evidence']['pass'] for x in pairs),'improved':[x['caseId'] for x in pairs if x['improved']],'regressed':[x['caseId'] for x in pairs if x['regressed']],'httpRequests':22,'adopted':False};s['eligibleForFullRegression']=bool(s['improved']) and not s['regressed'];(p/'summary.json').write_text(json.dumps(s,ensure_ascii=False,indent=2)+'\n');(p/'pair-results.json').write_text(json.dumps(pairs,ensure_ascii=False,indent=2)+'\n');lines=['差分役割に述語の原文引用を先行させる1リクエスト方式 JST2026-11-28',json.dumps(s,ensure_ascii=False),'差分は述語引用指示、対応Schemaと原文部分文字列検証。原文/候補/比較データ/モデル/設定/役割から引用を決める規則は固定。述語の意味的正確性には独立goldがなく、連続部分文字列一致は意味の正しさを保証しない。最終引用と範囲の完全一致で採点、期待値をモデルに送らない。']
+for x in r:lines.append(json.dumps({'variant':x['variant'],'selection':x.get('selection'),'pass':x['pass'],'error':x.get('error')},ensure_ascii=False))
+lines+=['新規候補の差し替え・意味不正や形式不正での再送なし。改善あり退行なしの場合のみ全回帰へ。未見20件/速度比較を終えるまで採用しない。','一時サーバー停止、通常設定維持。本体変更/commit/pushなし。'];(p/'REPORT.txt').write_text('\n'.join(lines)+'\n');print(json.dumps(s,ensure_ascii=False))

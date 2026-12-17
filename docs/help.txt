@@ -1,0 +1,91 @@
+mental-auto
+
+JST-based daily memo CLI. Current implementation writes one Markdown log per day.
+
+Usage:
+  mental-auto [options] [memo...]
+  mental-auto --safe-share INPUT
+  mental-auto --monthly-summary [YYYY-MM]
+  mental-auto --weekly-summary [YYYY-Www]
+  mental-auto --import-mobile FILE_OR_DIR [--dry-run]
+  mental-auto --advice
+  mental-auto --advice --advice-provider ollama
+
+Options:
+  --date YYYY-MM-DD   Specify the log date in JST
+  --memo TEXT         Pass the memo body as a single argument
+  --output-dir PATH   Write logs under PATH/logs
+  --import-mobile X   Import mobile inbox Markdown file(s)
+  --dry-run           Show import-mobile actions without changing files
+  --safe-share INPUT  Print AI-share-safe text to stdout
+  --stats             Show log statistics and monthly trend
+  --select-modifiers FILE
+                      Generate positioned candidates and preview requests from JSON sources
+                      Exit 1 on errors; exit 2 when manual review is required
+  --run-selection    Send candidate requests to local Ollama (requires --select-modifiers)
+  --focus-selection  Experimental sentence context and fixed IDs (requires --select-modifiers)
+  --review-selection Blind scope review; abstain on ambiguity/disagreement (requires --select-modifiers)
+  --sync-mirrors      Rebuild derived mirror-logs JSON from primary Markdown
+  --mirror-stats      Read statistics from validated mirrors
+  --mirror-advice     Read recent logs from validated mirrors
+  --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
+  --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
+  --advice            Show the three most recent logs and reflection questions
+  --advice-provider ollama
+                      Generate AI reflections with local Ollama (requires --advice)
+  --experimental-repeated-patterns
+                      Try quote-based repeatedPatterns with --advice --advice-provider ollama
+                      Requires python3 and Janome 0.5.0; incompatible with --preview-advice
+  --sanitize-advice   Mask email, key and path patterns before Ollama submission
+                      Requires --advice --advice-provider ollama; allows --output-dir
+                      Rejects other modes, memo arguments, --memo and --date
+  --preview-advice    Print the Ollama request as JSON without communication
+                      Requires --advice --advice-provider ollama; allows --output-dir
+                      Rejects other modes, memo arguments, --memo and --date
+  --monthly-summary [YYYY-MM]
+                      Combine the month's daily logs into monthly-summary/YYYY-MM.md
+  --weekly-summary [YYYY-Www]
+                      Combine the week's daily logs into weekly-summary/YYYY-Www.md
+  --help, -h          Show this help
+
+
+Examples:
+  mental-auto "今日は少し疲れた"
+  mental-auto --date 2026-03-26 "今日は少し疲れた"
+  mental-auto --memo "今日は気分が重い"
+  mental-auto --output-dir ./tmp "退避メモ"
+  mental-auto --import-mobile mobile-inbox/2026-06-25.md
+  mental-auto --import-mobile mobile-inbox --dry-run
+  mental-auto --safe-share "contact me at foo@example.com"
+  mental-auto --safe-share logs/2026-03-26.md
+  mental-auto --stats
+  mental-auto --monthly-summary
+  mental-auto --monthly-summary 2026-07
+  mental-auto --weekly-summary
+  mental-auto --weekly-summary 2026-W13
+  mental-auto --help
+  mental-auto --advice
+  mental-auto --advice --advice-provider ollama
+
+Behavior:
+  - Default output: ./logs/YYYY-MM-DD.md
+  - --output-dir PATH writes to PATH/logs/YYYY-MM-DD.md
+  - The date is determined in JST unless --date is specified
+  - Re-running on the same date appends a timestamped entry
+  - --import-mobile reads YYYY-MM-DD.md and appends it under "## Mobile notes"
+  - Imported files are moved to mobile-inbox/archive/
+  - --dry-run only reports planned import-mobile actions
+  - --safe-share reads text or a local file and prints sanitized text to stdout
+  - --stats shows log statistics, monthly trend, and a trend summary
+  - --monthly-summary reads logs in ascending date order and overwrites the monthly summary
+  - --weekly-summary reads logs in ascending date order and overwrites the weekly summary
+  - Empty memo writes "_No memo provided_"
+  - --advice prints the three most recent logs and reflection questions without AI
+  - --advice --advice-provider ollama generates reflections using local qwen3.5:9b
+  - Add --sanitize-advice to mask copied log bodies without truncation or whitespace changes
+  - sanitized: true means limited masking applied, not complete anonymization (names remain)
+
+logs / mirror-logs:
+  - logs/: implemented primary output directory
+  - mirror-logs/: derived JSON; rebuild explicitly with --sync-mirrors
+  - Markdown logs remain primary; stale or incomplete mirrors are rejected

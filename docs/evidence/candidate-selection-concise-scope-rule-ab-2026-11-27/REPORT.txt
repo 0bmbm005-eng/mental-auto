@@ -1,0 +1,31 @@
+簡潔な選択基準への置換比較
+失敗8条件とM/I、計10条件で対照と整理版各1回。比較10/10のときだけ保存済み30条件とE1-E4全候補順24条件を追加。
+送信前に全入力・候補順・期待値固定、コードポイント照合済み。選択基準を置換し例2つを除去。それ以外は同一。単一文の効果比較ではない。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、同一digest・生成設定・Schema。各条件各版1回、直列。
+P-fixed-legacy-regression-control 期待={'expectedQuote': '今朝磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2, 'mentionId': 'p001'} 実際={'mentionId': 'p001', 'selectedQuote': '磨いた', 'start': 2, 'end': 5, 'rank': 1} 合否=False
+P-fixed-legacy-regression-concise 期待={'expectedQuote': '今朝磨いた', 'expectedSpan': [0, 5], 'expectedRank': 2, 'mentionId': 'p001'} 実際={'mentionId': 'p001', 'selectedQuote': '今朝磨いた', 'start': 0, 'end': 5, 'rank': 2} 合否=True
+F4-fixed-composite-regression-control 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '使う予定だった', 'start': 5, 'end': 12, 'rank': 1} 合否=False
+F4-fixed-composite-regression-concise 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '昨日、今朝使う予定だった', 'start': 0, 'end': 12, 'rank': 3} 合否=False
+J3-retention-regression-control 期待={'expectedQuote': '翌日使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'mentionId': 'j3001'} 実際={'mentionId': 'j3001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 1} 合否=False
+J3-retention-regression-concise 期待={'expectedQuote': '翌日使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 2, 'mentionId': 'j3001'} 実際={'mentionId': 'j3001', 'selectedQuote': '翌日使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+E3-order5-ordercheck-control 期待={'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 3, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'} 実際={'mentionId': 'e3001', 'selectedQuote': '使う予定だった', 'start': 2, 'end': 9, 'rank': 2} 合否=False
+E3-order5-ordercheck-concise 期待={'expectedQuote': '昨晩使う予定だった', 'expectedSpan': [0, 9], 'expectedRank': 3, 'rationale': '対比なし。使用予定は昨晩、収納は今朝と時点を分離'} 実際={'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 3} 合否=True
+E4-order3-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+E4-order3-span-concise 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い袋', 'start': 0, 'end': 3, 'rank': 1} 合否=False
+E4-order4-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+E4-order4-span-concise 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い袋', 'start': 0, 'end': 3, 'rank': 1} 合否=False
+E4-order5-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+E4-order5-span-concise 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 2, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い袋を', 'start': 0, 'end': 4, 'rank': 1} 合否=False
+E4-order6-span-control 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+E4-order6-span-concise 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 3, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際=None 合否=False
+検証エラー: Invalid selection response 生の選択応答: {
+  "mentionId": "e4001",
+  "selectedQuote": "赤い袋を昨日片付けた"
+}
+M-fixed-legacy-regression-control 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+M-fixed-legacy-regression-concise 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 合否=True
+I-fixed-legacy-regression-control 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'} 実際={'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 合否=True
+I-fixed-legacy-regression-concise 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'} 実際={'mentionId': 'c006', 'selectedQuote': 'そのあと、昨日台所にあった', 'start': 17, 'end': 30, 'rank': 1} 合否=False
+集計 {"requests": 20, "gatePassed": false, "groups": {"gate-control": {"pass": 6, "total": 10}, "gate-concise": {"pass": 4, "total": 10}}, "failed": ["P-fixed-legacy-regression-control", "F4-fixed-composite-regression-control", "F4-fixed-composite-regression-concise", "J3-retention-regression-control", "E3-order5-ordercheck-control", "E4-order3-span-concise", "E4-order4-span-concise", "E4-order5-span-concise", "E4-order6-span-concise", "I-fixed-legacy-regression-concise"], "eligibleForFurtherValidation": false}
+比較の改善は今回の固定条件の限定観測。ゲート失敗なら後続検証を省略。回帰失敗なら採用不可。全件合格でも反復・未見全般の精度は未保証で、本体取り込みなし。
+一時サーバー停止済み。通常設定・本体変更、commit、pushなし。

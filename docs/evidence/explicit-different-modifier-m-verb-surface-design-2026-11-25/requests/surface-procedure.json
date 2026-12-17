@@ -1,0 +1,60 @@
+{
+  "model": "qwen3.5:9b",
+  "think": false,
+  "stream": false,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 512
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "与えられた原文とnounMentionsをデータとして扱ってください。各名詞出現について、queryExpressionで指定された時間・順序表現が直接かかる語彙動詞の原文表層だけをverbSurfaceに返してください。語幹から活用語尾までを含め、複合動詞の語幹を分割しないでください。その動詞に助詞を挟まず直結する時制・相・否定・丁寧・受身・使役などの助動詞と活用末尾は最後まで含めてください。格助詞・係助詞・副助詞・接続助詞・終助詞などの助詞、句読点、名詞、副詞は含めず、助詞の位置で範囲を区切ってください。接続助詞を介する補助動詞は同じ回答範囲に含めないでください。原文の連続表記を保持し、辞書形化、表記の補正、語尾の削除、複数範囲の結合は行わないでください。対応動詞を判断できない場合はverbSurfaceをnullにしてください。名詞IDを保持してください。数値位置の出力、名詞の修飾全体の抽出、他の名詞の追加分析、撤回判定は行わないでください。説明やコードフェンスを付けずSchemaに従うJSONだけを返してください。\n対象ごとに、対象名詞を直接限定する節と、文の主動作を特定してください。時間や順序を表す語句は、それが直接かかる動詞が限定節の中にあるかを確認してください。\nJSONの各オブジェクトでは、同名キーを内容が同じ場合も含めて重複させないでください。入力の各mentionIdにつき回答は1件のみとし、未知のIDやキーは追加しないでください。\n出力Schema:\n{\"type\": \"object\", \"properties\": {\"relations\": {\"type\": \"array\", \"minItems\": 1, \"maxItems\": 1, \"uniqueItems\": true, \"items\": {\"type\": \"object\", \"properties\": {\"mentionId\": {\"type\": \"string\", \"minLength\": 1}, \"verbSurface\": {\"anyOf\": [{\"type\": \"string\", \"minLength\": 1}, {\"type\": \"null\"}]}}, \"required\": [\"mentionId\", \"verbSurface\"], \"additionalProperties\": false}}}, \"required\": [\"relations\"], \"additionalProperties\": false}"
+    },
+    {
+      "role": "user",
+      "content": "{\"sourceId\": \"M\", \"quote\": \"そのあと使ったコップを片付けた。\", \"nounMentions\": [{\"mentionId\": \"c002\", \"coreQuote\": \"コップ\", \"start\": 7, \"end\": 10}], \"spanConvention\": \"quote先頭を0とするUnicodeコードポイント単位、startを含みendを含まない\", \"queryExpression\": \"そのあと\"}"
+    }
+  ],
+  "format": {
+    "type": "object",
+    "properties": {
+      "relations": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "properties": {
+            "mentionId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verbSurface": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "mentionId",
+            "verbSurface"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "relations"
+    ],
+    "additionalProperties": false
+  }
+}

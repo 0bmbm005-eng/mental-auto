@@ -1,0 +1,44 @@
+3候補：残り3順列の確認と全6順列の保存結果集計
+今回：[0,2,1],[2,1,0],[1,0,2]を各ケース各1回、計12回直列。
+前回：[0,1,2],[1,2,0],[2,0,1]の12件を保存結果として参照。前回条件の再実行なし。
+入力・候補文言・指示・モデル・生成設定・Schema固定。期待値は採点専用。
+Ollama0.40.18/qwen3.5:9b、digest一致。temperature0/seed42/num_predict512/think=false/stream=false。
+一時ポート11435、並列設定2/context32768。ウォームアップ・追加試行なし。速度評価ではない。
+
+E1
+今回 E1-remaining0: {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 3} 合否=True
+今回 E1-remaining1: {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 2} 合否=True
+今回 E1-remaining2: {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 1} 合否=True
+前回保存結果 E1-rotation0: {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 2} 合否=True
+前回保存結果 E1-rotation1: {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 1} 合否=True
+前回保存結果 E1-rotation2: {'mentionId': 'e1001', 'selectedQuote': '昨日玄関にあった', 'start': 6, 'end': 14, 'rank': 3} 合否=True
+
+E2
+今回 E2-remaining0: {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+今回 E2-remaining1: {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 3} 合否=True
+今回 E2-remaining2: {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+前回保存結果 E2-rotation0: {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 1} 合否=True
+前回保存結果 E2-rotation1: {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 3} 合否=True
+前回保存結果 E2-rotation2: {'mentionId': 'e2001', 'selectedQuote': 'それから拾った', 'start': 14, 'end': 21, 'rank': 2} 合否=True
+
+E3
+今回 E3-remaining0: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 3} 合否=True
+今回 E3-remaining1: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+今回 E3-remaining2: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 1} 合否=True
+前回保存結果 E3-rotation0: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 2} 合否=True
+前回保存結果 E3-rotation1: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 1} 合否=True
+前回保存結果 E3-rotation2: {'mentionId': 'e3001', 'selectedQuote': '昨晩使う予定だった', 'start': 0, 'end': 9, 'rank': 3} 合否=True
+
+E4
+今回 E4-remaining0: {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+今回 E4-remaining1: {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+今回 E4-remaining2: {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+前回保存結果 E4-rotation0: {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 合否=True
+前回保存結果 E4-rotation1: {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 3} 合否=True
+前回保存結果 E4-rotation2: {'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 2} 合否=True
+
+今回 12/12合格。前回保存結果と合わせて 24/24合格。
+全4ケースで全6順列合格。
+前回と今回を合わせた保存結果の集計であり、単一セッションの24試行ではない。各順列1回のみ。
+別入力・候補数・モデル・seedへの一般化、反復再現性は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

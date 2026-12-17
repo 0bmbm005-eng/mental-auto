@@ -1,0 +1,51 @@
+位置・読点フィルターのオフライン安全性監査（JST 2026-11-28）
+{
+  "common43": {
+    "adjacency": {
+      "total": 43,
+      "goldRetained": 43,
+      "empty": 0,
+      "singleton": 2,
+      "correctSingleton": 2,
+      "excludedGoldCases": []
+    },
+    "adjacency-and-no-comma": {
+      "total": 43,
+      "goldRetained": 43,
+      "empty": 0,
+      "singleton": 6,
+      "correctSingleton": 6,
+      "excludedGoldCases": []
+    }
+  },
+  "commaCounterexamples": {
+    "adjacency": {
+      "total": 4,
+      "goldRetained": 4,
+      "empty": 0,
+      "singleton": 0,
+      "correctSingleton": 0,
+      "excludedGoldCases": []
+    },
+    "adjacency-and-no-comma": {
+      "total": 4,
+      "goldRetained": 0,
+      "empty": 0,
+      "singleton": 4,
+      "correctSingleton": 0,
+      "excludedGoldCases": [
+        "J1",
+        "J2",
+        "J3",
+        "J4"
+      ]
+    }
+  }
+}
+共通43件は既知保存入力。正解保持はモデルの選択精度ではなく、候補除外の必要条件だけを調べた結果。候補が複数なら未決定のまま。モデルへの送信は0回。
+J1: 赤くて、軽い箱を運んだ。 / 期待 赤くて、軽い [0, 6] / 読点除外で前半の性質が欠落。
+J2: 広くて、静かな部屋を選んだ。 / 期待 広くて、静かな [0, 7] / 読点除外で前半の性質が欠落。
+J3: 丸くて、丈夫な容器を使った。 / 期待 丸くて、丈夫な [0, 7] / 読点除外で前半の性質が欠落。
+J4: 冷たくて、甘い飲み物を飲んだ。 / 期待 冷たくて、甘い [0, 7] / 読点除外で前半の性質が欠落。
+読点は主節と修飾節の境界とは限らず、並列修飾の内部にも現れる。正解候補を除外する反例があるため、読点なしという一律の条件は採用しない。既知ケースへの適合を精度改善とみなさない。
+本体変更・通常設定変更・commit・pushなし。

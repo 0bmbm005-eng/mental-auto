@@ -1,0 +1,13 @@
+# coding: utf-8
+import pathlib,json,copy,itertools,hashlib
+p=pathlib.Path(__file__).resolve().parent;b=p.parent;prior=b/'candidate-selection-comma-routed-example-challenge-ten-2026-11-28';qs=json.loads((prior/'requests.json').read_text());plain=qs['A1'];comma=qs['RGT1'];out={};fallback={};gold={};checks=[]
+cases=[('DHT1','昨夜から冷蔵庫に入れていた薬を昼に取り出した。','薬',['冷蔵庫に入れていた','昨夜から冷蔵庫に入れていた','入れていた'],'昨夜から冷蔵庫に入れていた'),('DHT2','来週まで展示する予定だった絵を昨日倉庫に戻した。','絵',['来週まで展示する予定だった','展示する予定だった','する予定だった'],'来週まで展示する予定だった'),('DHT3','先月、翌週渡す予定だった書類を金庫にしまった。','書類',['先月、翌週渡す予定だった','渡す予定だった','翌週渡す予定だった'],'翌週渡す予定だった'),('DHT4','昨日玄関にあった鞄を磨き、今朝寝室にあった鞄を夕方運んだ。','鞄',['寝室にあった','昨日玄関にあった','今朝寝室にあった'],'今朝寝室にあった')]
+for k,text,noun,candidates,e in cases:
+ template=comma if any('、' in c for c in candidates) else plain;q=copy.deepcopy(template);start=text.rindex(noun);d={'sourceId':k,'quote':text,'nounMentions':[{'mentionId':k.lower(),'coreQuote':noun,'start':start,'end':start+len(noun)}],'selectionTargetId':k.lower(),'spanConvention':'quote先頭0のUnicodeコードポイント単位、start含むend含まない','candidateQuotes':candidates};q['messages'][1]['content']=json.dumps(d,ensure_ascii=False,separators=(',',':'));q['format']['properties']['rankedQuotes']['items']['enum']=candidates;out[k]=q;st=text.index(e);assert st+len(e)==start
+ for c in candidates:assert text.count(c)==1
+ gold[k]={'expectedQuote':e,'expectedSpan':[st,st+len(e)],'expectedRank':candidates.index(e)+1};f=copy.deepcopy(q);f['format']['properties']['rankedQuotes']['enum']=[list(x) for x in itertools.permutations(candidates)];fallback[k]=f;checks.append({'caseId':k,'candidateSpans':[[c,text.index(c),text.index(c)+len(c)] for c in candidates],'systemSource':'RGT1' if template is comma else 'A1','codepointsVerified':True})
+for f,v in [('requests.json',out),('fallback-requests.json',fallback),('expected.PRIVATE.json',gold),('preflight.json',checks)]: (p/f).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+base=b/'candidate-selection-structural-fallback-nine-2026-11-28'
+for f in ['benchmark.mjs','run-temporary.py','report.py','selection-guard.mjs']:(p/f).write_bytes((base/f).read_bytes())
+(p/'DESIGN.txt').write_text('未見4文を各1処理。期間始点/期限の保持、主動作時間除外、同名詞別出現を確認。既存読点ルーティングと2段処理を固定。入力/候補/期待値は送信前固定・コードポイント照合。期待値は採点専用、結果差替えなし。全件実行、追加試行なし、ウォームアップなし、最大8HTTP。形式不正の場合だけ固定第2段を1回。新規語彙でも既知構造を用いた設計で一般精度の証明ではない。旧方式は今回比較しないため改善比較とはしない。1件でも不合格なら採用しない。本体・通常設定変更/commit/pushなし。一時サーバー停止。\n')
+(p/'frozen-hashes.json').write_text(json.dumps({f:hashlib.sha256((p/f).read_bytes()).hexdigest() for f in ['requests.json','fallback-requests.json','expected.PRIVATE.json','preflight.json','selection-guard.mjs','DESIGN.txt']},indent=2)+'\n');print('4 inputs frozen')

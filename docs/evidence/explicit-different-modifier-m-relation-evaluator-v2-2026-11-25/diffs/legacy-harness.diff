@@ -1,0 +1,12 @@
+--- v1-harness
++++ v2-raw-fixture-harness
+@@ -1,6 +1,8 @@
+ import copy,json
+ from pathlib import Path
+-from evaluator import evaluate_relation,evaluate_modifier,G
++from evaluator import evaluate_relation as evaluate_raw_relation,evaluate_modifier,G
++def evaluate_relation(value):
++ return evaluate_raw_relation(json.dumps(value,ensure_ascii=False) if isinstance(value,dict) else value)
+ O=Path(__file__).resolve().parent
+ valid={'relations':[{k:G[k] for k in ['mentionId','nounSpan','temporalSpan','verbSpan']}]}
+ tests=[]

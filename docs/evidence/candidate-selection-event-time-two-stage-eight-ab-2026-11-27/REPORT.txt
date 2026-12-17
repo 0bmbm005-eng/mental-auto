@@ -1,0 +1,48 @@
+修飾動作・時点の構造化→固定候補選択: 2段階比較
+準備フォルダ日付は2026-11-27、実行日は結果のsendUtc/completeUtcを正とする。
+{"controlPass": 5, "twoStagePass": 3, "casesPerMethod": 8, "improved": [], "regressed": ["M", "B1"], "controlTotalSeconds": 37.52961191700001, "twoStageTotalSeconds": 96.20508612499998, "controlMedianCaseSeconds": 4.544711500000001, "twoStageMedianCaseSeconds": 11.973371937499993, "requestsSent": 24, "adopted": false, "timing": {"control": {"totalSeconds": 37.52961191700001, "medianCaseSeconds": 4.544711500000001}, "two-stage": {"totalSeconds": 96.20508612499998, "medianCaseSeconds": 11.973371937499993}}}
+各ケース各方式1回。第1段階の意味的誤判定は補正せずそのまま第2段階へ渡した。型・原文内引用・対象ID・完了条件を検証し、不正時は失敗として次段階を送らない。期待値は採点のみ。
+
+T1
+control: {'mentionId': 't1001', 'selectedQuote': '箱に入れた', 'start': 2, 'end': 7, 'rank': 2} / 不合格 / 5.766秒 / error=None
+two-stage: {'mentionId': 't1001', 'selectedQuote': '箱に入れた', 'start': 2, 'end': 7, 'rank': 2} / 不合格 / 12.222秒 / error=None
+第1段階出力: {"mentionId": "t1001", "modifierEvents": [{"eventQuote": "箱に入れた", "timeQuotes": ["昨日"]}, {"eventQuote": "取り出した", "timeQuotes": ["今朝"]}], "mainClauseTimeQuotes": []}
+
+T2
+control: {'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} / 不合格 / 4.657秒 / error=None
+two-stage: {'mentionId': 't2001', 'selectedQuote': '辞書に挟まっていた', 'start': 5, 'end': 14, 'rank': 2} / 不合格 / 12.322秒 / error=None
+第1段階出力: {"mentionId": "t2001", "modifierEvents": [{"eventQuote": "先週借りた辞書に挟まっていた手紙を今朝読んだ", "timeQuotes": ["先週", "今朝"]}], "mainClauseTimeQuotes": []}
+
+B3
+control: {'mentionId': 'b3001', 'selectedQuote': '庭で使った', 'start': 2, 'end': 7, 'rank': 2} / 不合格 / 4.529秒 / error=None
+two-stage: {'mentionId': 'b3001', 'selectedQuote': '庭で使った', 'start': 2, 'end': 7, 'rank': 2} / 不合格 / 11.321秒 / error=None
+第1段階出力: {"mentionId": "b3001", "modifierEvents": [{"eventQuote": "磨いた", "timeQuotes": ["今日"]}], "mainClauseTimeQuotes": ["先週"]}
+
+I
+control: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} / 合格 / 4.576秒 / error=None
+two-stage: {'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} / 合格 / 11.699秒 / error=None
+第1段階出力: {"mentionId": "c006", "modifierEvents": [{"eventQuote": "昨日台所にあったコップも片付けた", "timeQuotes": ["昨日"]}], "mainClauseTimeQuotes": []}
+
+M
+control: {'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} / 合格 / 4.457秒 / error=None
+two-stage: {'mentionId': 'c002', 'selectedQuote': '使った', 'start': 4, 'end': 7, 'rank': 2} / 不合格 / 11.966秒 / error=None
+第1段階出力: {"mentionId": "c002", "modifierEvents": [{"eventQuote": "使った", "timeQuotes": []}, {"eventQuote": "片付けた", "timeQuotes": ["そのあと"]}], "mainClauseTimeQuotes": []}
+
+F4
+control: {'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} / 合格 / 4.494秒 / error=None
+two-stage: {'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} / 合格 / 11.981秒 / error=None
+第1段階出力: {"mentionId": "f4001", "modifierEvents": [{"eventQuote": "昨日、今朝使う予定だった傘を玄関に置いた。", "timeQuotes": ["昨日", "今朝"]}], "mainClauseTimeQuotes": []}
+
+H1
+control: {'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 2} / 合格 / 4.560秒 / error=None
+two-stage: {'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 2} / 合格 / 11.789秒 / error=None
+第1段階出力: {"mentionId": "h1001", "modifierEvents": [{"eventQuote": "用意した", "timeQuotes": ["昨夜"]}], "mainClauseTimeQuotes": ["翌朝着る予定だった"]}
+
+B1
+control: {'mentionId': 'b1001', 'selectedQuote': '昨日棚に置いた', 'start': 0, 'end': 7, 'rank': 1} / 合格 / 4.490秒 / error=None
+two-stage: {'mentionId': 'b1001', 'selectedQuote': '棚に置いた', 'start': 2, 'end': 7, 'rank': 2} / 不合格 / 12.907秒 / error=None
+第1段階出力: {"mentionId": "b1001", "modifierEvents": [{"eventQuote": "昨日棚に置いた", "timeQuotes": ["昨日"]}, {"eventQuote": "今朝洗った", "timeQuotes": ["今朝"]}], "mainClauseTimeQuotes": []}
+
+時間はケースごとに最初の送信から最終受信まで。対照8件と2段階8件の合計・ケース中央値を併記するが、ウォームアップを分離せず各1回のため厳密な速度比較ではない。
+8/8未達または退行があれば本体採用は保留、後続43件は実行しない。各段階の意味判定を独立に正解ラベルで採点したものではなく、最終引用と範囲を採点した。
+全試行の入力・リクエスト・生応答・第1段階解析・採点・時刻・ログを保存。一時サーバー停止済み。通常設定・本体変更、追加試行、commit、pushなし。

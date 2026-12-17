@@ -1,0 +1,21 @@
+出力Schemaのproperties順序のみ変更する比較（固定8件、各1回）
+{"controlPass": 7, "quoteFirstPass": 7, "casesPerCondition": 8, "improved": [], "regressed": [], "adopted": false}
+指示本文・入力・候補順・型・required順・enum・モデル・生成設定を固定。APIと埋込Schemaのproperties順を引用→対象IDへ変更。期待値は採点のみ。JSONオブジェクトとしてのSchema同値とその他の全文一致を事後確認。
+T1-control: 昨日箱に入れた [0,7) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+T1-quote-first: 昨日箱に入れた [0,7) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+T2-control: 先週借りた辞書に挟まっていた [0,14) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+T2-quote-first: 先週借りた辞書に挟まっていた [0,14) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+B3-control: 先週庭で使った [0,7) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+B3-quote-first: 先週庭で使った [0,7) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+I-control: 昨日台所にあった [22,30) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+I-quote-first: 昨日台所にあった [22,30) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+M-control: そのあと使った [0,7) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+M-quote-first: そのあと使った [0,7) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+F4-control: 昨日、今朝使う予定だった [0,12) / 不合格 / 応答項目順 ['mentionId', 'selectedQuote']
+F4-quote-first: 昨日、今朝使う予定だった [0,12) / 不合格 / 応答項目順 ['selectedQuote', 'mentionId']
+H1-control: 翌朝着る予定だった [3,12) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+H1-quote-first: 翌朝着る予定だった [3,12) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+B1-control: 昨日棚に置いた [0,7) / 合格 / 応答項目順 ['mentionId', 'selectedQuote']
+B1-quote-first: 昨日棚に置いた [0,7) / 合格 / 応答項目順 ['selectedQuote', 'mentionId']
+Schemaの項目順はJSONの意味的制約ではないため、生応答の実際の項目順も記録。8/8かつ退行なしを満たす案のみ43件へ進む。既知例・各1回で一般精度の証明ではない。
+一時サーバー停止済み。通常設定・本体変更、追加試行、commit、pushなし。

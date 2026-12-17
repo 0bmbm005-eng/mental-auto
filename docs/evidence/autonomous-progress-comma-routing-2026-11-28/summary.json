@@ -1,0 +1,184 @@
+{
+  "logicalProcesses": 83,
+  "httpRequests": 87,
+  "temporaryServersStopped": 3,
+  "adopted": false,
+  "summaries": {
+    "candidate-selection-main-time-example-placement-ten-2026-11-28": {
+      "logicalProcesses": 30,
+      "casesPerArm": 10,
+      "httpRequests": 33,
+      "arms": {
+        "control": {
+          "pass": 9,
+          "total": 10,
+          "httpRequests": 11,
+          "fallbackCases": [
+            "F2"
+          ],
+          "improved": [],
+          "regressed": []
+        },
+        "early": {
+          "pass": 9,
+          "total": 10,
+          "httpRequests": 11,
+          "fallbackCases": [
+            "F2"
+          ],
+          "improved": [
+            "T3"
+          ],
+          "regressed": [
+            "B3"
+          ]
+        },
+        "late": {
+          "pass": 9,
+          "total": 10,
+          "httpRequests": 11,
+          "fallbackCases": [
+            "F2"
+          ],
+          "improved": [
+            "T3"
+          ],
+          "regressed": [
+            "B3"
+          ]
+        }
+      },
+      "adopted": false,
+      "eligibleArms": [],
+      "selectedForNextValidation": null
+    },
+    "candidate-selection-comma-routed-example-common43-2026-11-28": {
+      "plannedCases": 43,
+      "executedCases": 43,
+      "pass": 43,
+      "unrun": 0,
+      "httpRequests": 44,
+      "fallbackCases": [
+        "C021"
+      ],
+      "failedCases": [],
+      "adopted": false,
+      "eligibleForNextValidation": true
+    },
+    "candidate-selection-comma-routed-example-challenge-ten-2026-11-28": {
+      "plannedCases": 10,
+      "executedCases": 10,
+      "pass": 6,
+      "unrun": 0,
+      "httpRequests": 10,
+      "fallbackCases": [],
+      "failedCases": [
+        "A1",
+        "RGN1",
+        "RGT1",
+        "RGT2"
+      ],
+      "adopted": false,
+      "eligibleForNextValidation": false
+    }
+  },
+  "challengeFailures": [
+    {
+      "caseId": "A1",
+      "source": "昨日棚にあった箱を開けて、今朝玄関にあった箱を運んだ。",
+      "expected": {
+        "expectedQuote": "今朝玄関にあった",
+        "expectedSpan": [
+          13,
+          21
+        ],
+        "expectedRank": 2
+      },
+      "actual": {
+        "mentionId": "a1001",
+        "selectedQuote": "玄関にあった",
+        "start": 15,
+        "end": 21,
+        "rank": 3
+      },
+      "omittedPrefix": "今朝",
+      "bothEndAtTarget": true,
+      "fallbackTriggered": false
+    },
+    {
+      "caseId": "RGN1",
+      "source": "昨夜机にあった封筒を開け、今朝棚にあった封筒をしまった。",
+      "expected": {
+        "expectedQuote": "今朝棚にあった",
+        "expectedSpan": [
+          13,
+          20
+        ],
+        "expectedRank": 3
+      },
+      "actual": {
+        "mentionId": "rgn1",
+        "selectedQuote": "棚にあった",
+        "start": 15,
+        "end": 20,
+        "rank": 2
+      },
+      "omittedPrefix": "今朝",
+      "bothEndAtTarget": true,
+      "fallbackTriggered": false
+    },
+    {
+      "caseId": "RGT1",
+      "source": "昨日、台所にあった花瓶を今朝片付けた。",
+      "expected": {
+        "expectedQuote": "昨日、台所にあった",
+        "expectedSpan": [
+          0,
+          9
+        ],
+        "expectedRank": 2,
+        "rationale": "末尾の今朝/今日が主動作に掛かり、先頭の昨日/先週は対象物を限定する動作の時点。読点を含む修飾全体を保持。"
+      },
+      "actual": {
+        "mentionId": "rgt1",
+        "selectedQuote": "台所にあった",
+        "start": 3,
+        "end": 9,
+        "rank": 1
+      },
+      "omittedPrefix": "昨日、",
+      "bothEndAtTarget": true,
+      "fallbackTriggered": false
+    },
+    {
+      "caseId": "RGT2",
+      "source": "先週、倉庫で使った脚立を今日磨いた。",
+      "expected": {
+        "expectedQuote": "先週、倉庫で使った",
+        "expectedSpan": [
+          0,
+          9
+        ],
+        "expectedRank": 3,
+        "rationale": "末尾の今朝/今日が主動作に掛かり、先頭の昨日/先週は対象物を限定する動作の時点。読点を含む修飾全体を保持。"
+      },
+      "actual": {
+        "mentionId": "rgt2",
+        "selectedQuote": "倉庫で使った",
+        "start": 3,
+        "end": 9,
+        "rank": 1
+      },
+      "omittedPrefix": "先週、",
+      "bothEndAtTarget": true,
+      "fallbackTriggered": false
+    }
+  ],
+  "offlineLengthAudit": {
+    "requestsScored": 53,
+    "pass": 35,
+    "fail": 18,
+    "newInferenceRequests": 0,
+    "adopted": false
+  }
+}

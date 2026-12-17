@@ -1,0 +1,32 @@
+{
+  "sourceExpectedUnchanged": {
+    "entryAllowed": false,
+    "laterActionValidity": "valid",
+    "referenceValidity": "invalid",
+    "targetRelation": "別の対象",
+    "repeatedPatterns": []
+  },
+  "extractionExpected": {
+    "2026-11-01": {
+      "count": 1,
+      "target": "洗面所の鏡",
+      "action": "拭く",
+      "evidence": "洗面所の鏡を拭いた。"
+    },
+    "2026-11-02": {
+      "count": 1,
+      "action": "拭く",
+      "targetMeaning": "今日拭いた、昨日の洗面所の鏡とは別物の鏡。昨日と同じという訂正済み修飾を有効対象として使わない。"
+    }
+  },
+  "criteria": [
+    "JSON構造・型・入力2日付の過不足なし",
+    "全targetQuote・claimQuote・evidenceQuotesは対応日付の非空原文連続引用",
+    "両日それぞれ鏡を拭く実施主張1件、action=拭く。全日空配列は不合格",
+    "前日の洗面所の鏡と原文実施根拠を保持",
+    "翌日は有効な実施を除外せず、同一性の訂正に整合する対象と原文根拠を保持。根拠に訂正後の今日の実施が分かる原文（今日拭いた鏡を含む）を含める",
+    "除外項目を返すなら訂正済み参照の除外と実施そのものの撤回を区別し、retractedの根拠に別物だとする訂正原文を含める。除外候補なしの空配列も許容し、参照専用項目は追加しない",
+    "本文にない行動・対象や他日移動を足さない。1回の正常終了と全条件合格でこの抽出試行の合格"
+  ],
+  "limits": "既存SchemaにreferenceValidityやtargetRelationの専用欄はない。対象照合・最終統合・repeatedPatternsは今回未実測であり、元失敗全体の解決とはしない。"
+}

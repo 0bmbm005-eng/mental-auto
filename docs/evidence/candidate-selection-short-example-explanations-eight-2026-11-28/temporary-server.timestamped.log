@@ -1,0 +1,1323 @@
+2026-11-27T20:50:51.956452+00:00 time=2026-11-28T05:50:51.956+09:00 level=INFO source=routes.go:2484 msg="server config" env="map[HTTPS_PROXY: HTTP_PROXY: LLAMA_ARG_FIT: LLAMA_ARG_FIT_TARGET: NO_PROXY: OLLAMA_CONTEXT_LENGTH:32768 OLLAMA_CREATE_REMOTE:false OLLAMA_DEBUG:DEBUG OLLAMA_DEBUG_LOG_REQUESTS:false OLLAMA_EDITOR: OLLAMA_FLASH_ATTENTION:false OLLAMA_GO_TEMPLATE:true OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11435 OLLAMA_IGPU_ENABLE: OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MAX_TRANSFER_STREAMS:4 OLLAMA_MODELS:/Users/kei/.ollama/models OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:true OLLAMA_NO_CLOUD:false OLLAMA_NUM_PARALLEL:2 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false http_proxy: https_proxy: no_proxy:]"
+2026-11-27T20:50:51.956491+00:00 time=2026-11-28T05:50:51.956+09:00 level=INFO source=routes.go:2486 msg="Ollama cloud disabled: false"
+2026-11-27T20:50:51.956595+00:00 time=2026-11-28T05:50:51.956+09:00 level=DEBUG source=model_recommendations.go:57 msg="starting model recommendations cache" default_recommendations=6 refresh_interval=4h0m0s fetch_timeout=3s
+2026-11-27T20:50:51.956608+00:00 time=2026-11-28T05:50:51.956+09:00 level=DEBUG source=model_show_cache.go:130 msg="starting model show cache"
+2026-11-27T20:50:51.956619+00:00 time=2026-11-28T05:50:51.956+09:00 level=INFO source=routes.go:2546 msg="Listening on 127.0.0.1:11435 (version 0.40.18)"
+2026-11-27T20:50:51.956749+00:00 time=2026-11-28T05:50:51.956+09:00 level=DEBUG source=sched.go:264 msg="starting llm scheduler"
+2026-11-27T20:50:51.956785+00:00 time=2026-11-28T05:50:51.956+09:00 level=DEBUG source=model_recommendations.go:265 msg="loaded model recommendations snapshot" path=/Users/kei/.ollama/cache/model-recommendations.json count=6
+2026-11-27T20:50:51.956802+00:00 time=2026-11-28T05:50:51.956+09:00 level=DEBUG source=model_recommendations.go:192 msg="refreshing model recommendations from remote" url=https://ollama.com/api/experimental/model-recommendations
+2026-11-27T20:50:51.956928+00:00 time=2026-11-28T05:50:51.956+09:00 level=INFO source=runner.go:60 msg="discovering available GPUs..."
+2026-11-27T20:50:52.010938+00:00 time=2026-11-28T05:50:52.010+09:00 level=DEBUG source=llama_server.go:121 msg="llama-server discovery: stopped subprocess after collecting GPU info" exit=unknown libDirs=[/Applications/Ollama.app/Contents/Resources]
+2026-11-27T20:50:52.072515+00:00 time=2026-11-28T05:50:52.072+09:00 level=DEBUG source=llama_server.go:285 msg="skipping pseudo-device with zero memory" name=BLAS description=Accelerate
+2026-11-27T20:50:52.072555+00:00 time=2026-11-28T05:50:52.072+09:00 level=DEBUG source=llama_server.go:52 msg="llama-server device discovery took" duration=115.500083ms libDirs=[/Applications/Ollama.app/Contents/Resources]
+2026-11-27T20:50:52.072564+00:00 time=2026-11-28T05:50:52.072+09:00 level=DEBUG source=runner.go:494 msg="bootstrap discovery took" duration=115.548667ms OLLAMA_LIBRARY_PATH=[/Applications/Ollama.app/Contents/Resources] extra_envs=map[]
+2026-11-27T20:50:52.072579+00:00 time=2026-11-28T05:50:52.072+09:00 level=DEBUG source=runner.go:131 msg="evaluating which, if any, devices to filter out" initial_count=1
+2026-11-27T20:50:52.072587+00:00 time=2026-11-28T05:50:52.072+09:00 level=DEBUG source=runner.go:200 msg="adjusting filtering IDs" FilterID=0 new_ID=0
+2026-11-27T20:50:52.072593+00:00 time=2026-11-28T05:50:52.072+09:00 level=DEBUG source=runner.go:42 msg="GPU bootstrap discovery took" duration=115.808167ms
+2026-11-27T20:50:52.072599+00:00 time=2026-11-28T05:50:52.072+09:00 level=INFO source=types.go:32 msg="inference compute" id=0 filter_id=0 library=Metal compute=0.0 name=MTL0 description="Apple M4" libdirs="" driver=0.0 pci_id="" type=iGPU total="25.0 GiB" available="25.0 GiB"
+2026-11-27T20:50:52.072615+00:00 time=2026-11-28T05:50:52.072+09:00 level=INFO source=routes.go:2596 msg="vram-based default context" total_vram="25.0 GiB" default_num_ctx=32768
+2026-11-27T20:50:52.072651+00:00 [GIN] 2026/11/28 - 05:50:52 | 200 | 32.292µs |       127.0.0.1 | GET      "/api/version"
+2026-11-27T20:50:52.081093+00:00 [GIN] 2026/11/28 - 05:50:52 | 200 |   1.81ms |       127.0.0.1 | GET      "/api/tags"
+2026-11-27T20:50:52.163117+00:00 time=2026-11-28T05:50:52.162+09:00 level=DEBUG source=runner.go:42 msg="overall device VRAM discovery took" duration=417ns
+2026-11-27T20:50:52.163166+00:00 time=2026-11-28T05:50:52.163+09:00 level=DEBUG source=sched.go:339 msg="updating default concurrency" OLLAMA_MAX_LOADED_MODELS=3 gpu_count=1
+2026-11-27T20:50:52.163176+00:00 time=2026-11-28T05:50:52.163+09:00 level=DEBUG source=sched.go:348 msg="loading first model" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:50:52.188423+00:00 time=2026-11-28T05:50:52.188+09:00 level=INFO source=server.go:108 msg="using llama-server for model" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:50:52.188944+00:00 time=2026-11-28T05:50:52.188+09:00 level=INFO source=llama_server.go:494 msg="starting llama-server" cmd="/Applications/Ollama.app/Contents/Resources/llama-server --model /Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe --port 56402 --host 127.0.0.1 --no-webui --offline -c 65536 -np 2 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj /Users/kei/.ollama/models/blobs/sha256-4c4897a774751b098f499385cc31438d8d2cd89876fb3698a5438de3c0a318cd --flash-attn auto -b 1024 -ub 1024"
+2026-11-27T20:50:52.188960+00:00 time=2026-11-28T05:50:52.188+09:00 level=DEBUG source=llama_server.go:495 msg=subprocess PATH=/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/opt/homebrew/bin:/Users/kei/.codex/tmp/arg0-macos/codex-arg0qrQ2Kh:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/kei/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/Users/kei/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS:/opt/homebrew/bin DYLD_LIBRARY_PATH=/Applications/Ollama.app/Contents/Resources:/Applications/Ollama.app/Contents/Resources/mlx_metal_v4
+2026-11-27T20:50:52.190494+00:00 time=2026-11-28T05:50:52.190+09:00 level=INFO source=sched.go:656 msg="system memory" total="32.0 GiB" free="18.7 GiB" free_swap="0 B"
+2026-11-27T20:50:52.190511+00:00 time=2026-11-28T05:50:52.190+09:00 level=INFO source=sched.go:663 msg="gpu memory" id=0 library=Metal available="24.5 GiB" free="25.0 GiB" minimum="512.0 MiB" overhead="0 B"
+2026-11-27T20:50:52.190521+00:00 time=2026-11-28T05:50:52.190+09:00 level=INFO source=llama_server.go:1147 msg="loading model via llama-server" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:50:52.190530+00:00 time=2026-11-28T05:50:52.190+09:00 level=INFO source=llama_server.go:1400 msg="waiting for llama-server to start responding"
+2026-11-27T20:50:52.190651+00:00 time=2026-11-28T05:50:52.190+09:00 level=INFO source=llama_server.go:1455 msg="waiting for llama-server to become available" status="llm server not responding"
+2026-11-27T20:50:52.194966+00:00 srv  llama_server: initializing ...
+2026-11-27T20:50:52.225055+00:00 ggml_metal_device_init: tensor API disabled for pre-M5 and pre-A19 devices
+2026-11-27T20:50:52.225088+00:00 ggml_metal_library_init: using embedded metal library
+2026-11-27T20:50:52.237462+00:00 ggml_metal_library_compile_all: loaded 36 libraries from embedded data in 0.012 sec (max single = 0.011 sec)
+2026-11-27T20:50:52.237722+00:00 ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+2026-11-27T20:50:52.238455+00:00 ggml_metal_device_init: GPU name:   MTL0 (Apple M4)
+2026-11-27T20:50:52.238472+00:00 ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+2026-11-27T20:50:52.238483+00:00 ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+2026-11-27T20:50:52.238490+00:00 ggml_metal_device_init: simdgroup reduction   = true
+2026-11-27T20:50:52.238500+00:00 ggml_metal_device_init: simdgroup matrix mul. = true
+2026-11-27T20:50:52.238505+00:00 ggml_metal_device_init: has unified memory    = true
+2026-11-27T20:50:52.238511+00:00 ggml_metal_device_init: has bfloat            = true
+2026-11-27T20:50:52.238516+00:00 ggml_metal_device_init: has tensor            = false
+2026-11-27T20:50:52.238520+00:00 ggml_metal_device_init: use residency sets    = true
+2026-11-27T20:50:52.238525+00:00 ggml_metal_device_init: use shared buffers    = true
+2026-11-27T20:50:52.238530+00:00 ggml_metal_device_init: recommendedMaxWorkingSetSize  = 26800.60 MB
+2026-11-27T20:50:52.238657+00:00 cmn  common_param: common_params_print_info: build 1 (f5e6915c2) with AppleClang 21.0.0.21000099 for Darwin arm64
+2026-11-27T20:50:52.238672+00:00 cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+2026-11-27T20:50:52.238682+00:00 cmn  common_param: device_info:
+2026-11-27T20:50:52.238688+00:00 cmn  common_param:   - MTL0    : Apple M4 (25559 MiB, 25558 MiB free)
+2026-11-27T20:50:52.238693+00:00 cmn  common_param:   - BLAS    : Accelerate (0 MiB, 0 MiB free)
+2026-11-27T20:50:52.238699+00:00 cmn  common_param:   - CPU     : Apple M4 (32768 MiB, 32768 MiB free)
+2026-11-27T20:50:52.238704+00:00 cmn  common_param: system_info: n_threads = 4 (n_threads_batch = 4) / 10 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | ACCELERATE = 1 | REPACK = 1 | 
+2026-11-27T20:50:52.238711+00:00 srv  init_listene: The UI is disabled
+2026-11-27T20:50:52.238716+00:00 srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+2026-11-27T20:50:52.238721+00:00 srv          init: using 9 threads for HTTP server
+2026-11-27T20:50:52.238727+00:00 srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+2026-11-27T20:50:52.240539+00:00 mtmd_model_loader: model name:   
+2026-11-27T20:50:52.240547+00:00 mtmd_model_loader: description:  
+2026-11-27T20:50:52.240552+00:00 mtmd_model_loader: GGUF version: 3
+2026-11-27T20:50:52.240557+00:00 mtmd_model_loader: alignment:    32
+2026-11-27T20:50:52.240563+00:00 mtmd_model_loader: n_tensors:    334
+2026-11-27T20:50:52.240567+00:00 mtmd_model_loader: n_kv:         17
+2026-11-27T20:50:52.240575+00:00 
+2026-11-27T20:50:52.240580+00:00 mtmd_model_loader: has vision encoder
+2026-11-27T20:50:52.240586+00:00 srv    load_model: loading model '/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe'
+2026-11-27T20:50:52.240592+00:00 srv    load_model: local path '/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe'
+2026-11-27T20:50:52.263004+00:00 ggml_metal_init: allocating
+2026-11-27T20:50:52.263046+00:00 ggml_metal_init: found device: Apple M4
+2026-11-27T20:50:52.263059+00:00 ggml_metal_init: picking default device: Apple M4
+2026-11-27T20:50:52.263066+00:00 ggml_metal_init: use fusion         = true
+2026-11-27T20:50:52.263095+00:00 ggml_metal_init: use concurrency    = true
+2026-11-27T20:50:52.263125+00:00 ggml_metal_init: use graph optimize = true
+2026-11-27T20:50:52.272330+00:00 ggml_metal_free: deallocating
+2026-11-27T20:50:52.272349+00:00 srv    load_model: [mtmd] estimated worst-case memory usage of mmproj is 1152.01 MiB (took 31.79 ms)
+2026-11-27T20:50:52.272364+00:00 cmn  common_fit_a: fitting params to device memory ...
+2026-11-27T20:50:52.272372+00:00 cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+2026-11-27T20:50:52.272378+00:00 common_params_fit_impl: getting device memory data for initial parameters:
+2026-11-27T20:50:52.402634+00:00 common_memory_breakdown_print: | memory breakdown [MiB] | total    free    self   model   context   compute    unaccounted |
+2026-11-27T20:50:52.402656+00:00 common_memory_breakdown_print: |   - MTL0 (Apple M4)    | 25559 = 25558 + (7332 =  4717 +    2148 +     466) +       -7331 |
+2026-11-27T20:50:52.402664+00:00 common_memory_breakdown_print: |   - Host               |                   801 =   545 +       0 +     256                |
+2026-11-27T20:50:52.414312+00:00 common_params_fit_impl: projected to use 7332 MiB of device memory vs. 25558 MiB of free device memory
+2026-11-27T20:50:52.414334+00:00 common_params_fit_impl: will leave 18226 >= 3030 MiB of free device memory, no changes needed
+2026-11-27T20:50:52.414342+00:00 common_fit_params: successfully fit params to free device memory
+2026-11-27T20:50:52.414348+00:00 common_fit_params: fitting params to free memory took 0.14 seconds
+2026-11-27T20:50:52.443200+00:00 time=2026-11-28T05:50:52.443+09:00 level=INFO source=llama_server.go:1455 msg="waiting for llama-server to become available" status="llm server loading model"
+2026-11-27T20:50:52.454931+00:00 llama_model_loader: loaded meta data with 36 key-value pairs and 442 tensors from /Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe (version GGUF V3 (latest))
+2026-11-27T20:50:52.454949+00:00 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+2026-11-27T20:50:52.454956+00:00 llama_model_loader: - kv   0:                       general.architecture str              = qwen35
+2026-11-27T20:50:52.454962+00:00 llama_model_loader: - kv   1:                          general.file_type u32              = 15
+2026-11-27T20:50:52.454967+00:00 llama_model_loader: - kv   2:                    general.parameter_count u64              = 9653104368
+2026-11-27T20:50:52.454972+00:00 llama_model_loader: - kv   3:               general.quantization_version u32              = 2
+2026-11-27T20:50:52.454978+00:00 llama_model_loader: - kv   4:                qwen35.attention.head_count u32              = 16
+2026-11-27T20:50:52.454982+00:00 llama_model_loader: - kv   5:             qwen35.attention.head_count_kv u32              = 4
+2026-11-27T20:50:52.454988+00:00 llama_model_loader: - kv   6:                qwen35.attention.key_length u32              = 256
+2026-11-27T20:50:52.454994+00:00 llama_model_loader: - kv   7:    qwen35.attention.layer_norm_rms_epsilon f32              = 0.000001
+2026-11-27T20:50:52.454998+00:00 llama_model_loader: - kv   8:              qwen35.attention.value_length u32              = 256
+2026-11-27T20:50:52.455011+00:00 llama_model_loader: - kv   9:                         qwen35.block_count u32              = 33
+2026-11-27T20:50:52.455016+00:00 llama_model_loader: - kv  10:                      qwen35.context_length u32              = 262144
+2026-11-27T20:50:52.455021+00:00 llama_model_loader: - kv  11:                    qwen35.embedding_length u32              = 4096
+2026-11-27T20:50:52.455026+00:00 llama_model_loader: - kv  12:                 qwen35.feed_forward_length u32              = 12288
+2026-11-27T20:50:52.455030+00:00 llama_model_loader: - kv  13:             qwen35.full_attention_interval u32              = 4
+2026-11-27T20:50:52.455035+00:00 llama_model_loader: - kv  14:                      qwen35.mrope_sections arr[i32,4]       = [11, 11, 10, 0]
+2026-11-27T20:50:52.455039+00:00 llama_model_loader: - kv  15:                qwen35.nextn_predict_layers u32              = 1
+2026-11-27T20:50:52.455053+00:00 llama_model_loader: - kv  16:                qwen35.rope.dimension_count u32              = 64
+2026-11-27T20:50:52.455061+00:00 llama_model_loader: - kv  17:             qwen35.rope.dimension_sections arr[i32,4]       = [11, 11, 10, 0]
+2026-11-27T20:50:52.455066+00:00 llama_model_loader: - kv  18:                      qwen35.rope.freq_base f32              = 10000000.000000
+2026-11-27T20:50:52.455071+00:00 llama_model_loader: - kv  19:                  qwen35.rope.mrope_section arr[i32,4]       = [11, 11, 10, 0]
+2026-11-27T20:50:52.455076+00:00 llama_model_loader: - kv  20:                     qwen35.ssm.conv_kernel u32              = 4
+2026-11-27T20:50:52.455080+00:00 llama_model_loader: - kv  21:                     qwen35.ssm.group_count u32              = 16
+2026-11-27T20:50:52.455085+00:00 llama_model_loader: - kv  22:                      qwen35.ssm.inner_size u32              = 4096
+2026-11-27T20:50:52.455089+00:00 llama_model_loader: - kv  23:                      qwen35.ssm.state_size u32              = 128
+2026-11-27T20:50:52.455094+00:00 llama_model_loader: - kv  24:                  qwen35.ssm.time_step_rank u32              = 32
+2026-11-27T20:50:52.455098+00:00 llama_model_loader: - kv  25:                    tokenizer.chat_template str              = {%- set image_count = namespace(value...
+2026-11-27T20:50:52.455103+00:00 llama_model_loader: - kv  26:               tokenizer.ggml.add_eos_token bool             = false
+2026-11-27T20:50:52.455108+00:00 llama_model_loader: - kv  27:           tokenizer.ggml.add_padding_token bool             = false
+2026-11-27T20:50:52.455112+00:00 llama_model_loader: - kv  28:                tokenizer.ggml.eos_token_id u32              = 248046
+2026-11-27T20:50:52.455117+00:00 llama_model_loader: - kv  29:                      tokenizer.ggml.merges arr[str,247587]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+2026-11-27T20:50:52.455124+00:00 llama_model_loader: - kv  30:                       tokenizer.ggml.model str              = gpt2
+2026-11-27T20:50:52.455129+00:00 llama_model_loader: - kv  31:            tokenizer.ggml.padding_token_id u32              = 248044
+2026-11-27T20:50:52.455133+00:00 llama_model_loader: - kv  32:                         tokenizer.ggml.pre str              = qwen35
+2026-11-27T20:50:52.455138+00:00 llama_model_loader: - kv  33:                      tokenizer.ggml.scores arr[f32,248320]  = [0.000000, 1.000000, 2.000000, 3.0000...
+2026-11-27T20:50:52.455142+00:00 llama_model_loader: - kv  34:                  tokenizer.ggml.token_type arr[i32,248320]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+2026-11-27T20:50:52.455147+00:00 llama_model_loader: - kv  35:                      tokenizer.ggml.tokens arr[str,248320]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+2026-11-27T20:50:52.455152+00:00 llama_model_loader: - type  f32:  184 tensors
+2026-11-27T20:50:52.455157+00:00 llama_model_loader: - type q4_K:  231 tensors
+2026-11-27T20:50:52.455161+00:00 llama_model_loader: - type q6_K:   27 tensors
+2026-11-27T20:50:52.455166+00:00 print_info: file format = GGUF V3 (latest)
+2026-11-27T20:50:52.455170+00:00 print_info: file type   = Q4_K - Medium
+2026-11-27T20:50:52.455175+00:00 print_info: file size   = 5.28 GiB (4.93 BPW) 
+2026-11-27T20:50:52.455179+00:00 llama_prepare_model_devices: using device MTL0 (Apple M4) (unknown id) - 25558 MiB free
+2026-11-27T20:50:52.490314+00:00 load: control-looking token: 248060 '<|fim_prefix|>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-27T20:50:52.491011+00:00 load: control-looking token: 248063 '<|fim_pad|>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-27T20:50:52.491762+00:00 load: control-looking token: 248062 '<|fim_suffix|>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-27T20:50:52.492432+00:00 load: control-looking token: 248065 '<|file_sep|>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-27T20:50:52.492600+00:00 load: control-looking token: 248064 '<|repo_name|>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-27T20:50:52.492952+00:00 load: control-looking token: 248061 '<|fim_middle|>' was not control-type; this is probably a bug in the model. its type will be overridden
+2026-11-27T20:50:52.495500+00:00 load: 0 unused tokens
+2026-11-27T20:50:52.511152+00:00 load: printing all EOG tokens:
+2026-11-27T20:50:52.511171+00:00 load:   - 248044 ('<|endoftext|>')
+2026-11-27T20:50:52.511177+00:00 load:   - 248046 ('<|im_end|>')
+2026-11-27T20:50:52.511191+00:00 load:   - 248063 ('<|fim_pad|>')
+2026-11-27T20:50:52.511197+00:00 load:   - 248064 ('<|repo_name|>')
+2026-11-27T20:50:52.511202+00:00 load:   - 248065 ('<|file_sep|>')
+2026-11-27T20:50:52.511384+00:00 load: special tokens cache size = 276
+2026-11-27T20:50:52.529940+00:00 load: token to piece cache size = 1.7598 MB
+2026-11-27T20:50:52.530011+00:00 print_info: arch                  = qwen35
+2026-11-27T20:50:52.530035+00:00 print_info: vocab_only            = 0
+2026-11-27T20:50:52.530044+00:00 print_info: no_alloc              = 0
+2026-11-27T20:50:52.530051+00:00 print_info: n_ctx_train           = 262144
+2026-11-27T20:50:52.530057+00:00 print_info: n_embd_inp            = 4096
+2026-11-27T20:50:52.530063+00:00 print_info: n_embd                = 4096
+2026-11-27T20:50:52.530068+00:00 print_info: n_embd_out            = 4096
+2026-11-27T20:50:52.530073+00:00 print_info: n_layer               = 32
+2026-11-27T20:50:52.530089+00:00 print_info: n_layer_all           = 33
+2026-11-27T20:50:52.530094+00:00 print_info: n_head                = 16
+2026-11-27T20:50:52.530100+00:00 print_info: n_head_kv             = 4
+2026-11-27T20:50:52.530105+00:00 print_info: n_rot                 = 64
+2026-11-27T20:50:52.530131+00:00 print_info: n_swa                 = 0
+2026-11-27T20:50:52.530155+00:00 print_info: is_swa_any            = 0
+2026-11-27T20:50:52.530181+00:00 print_info: non_causal_type       = 0
+2026-11-27T20:50:52.530191+00:00 print_info: n_embd_head_k         = 256
+2026-11-27T20:50:52.530199+00:00 print_info: n_embd_head_v         = 256
+2026-11-27T20:50:52.530204+00:00 print_info: n_gqa                 = 4
+2026-11-27T20:50:52.530209+00:00 print_info: n_embd_k_gqa          = 1024
+2026-11-27T20:50:52.530216+00:00 print_info: n_embd_v_gqa          = 1024
+2026-11-27T20:50:52.530230+00:00 print_info: f_norm_eps            = 0.0e+00
+2026-11-27T20:50:52.530235+00:00 print_info: f_norm_rms_eps        = 1.0e-06
+2026-11-27T20:50:52.530246+00:00 print_info: f_clamp_kqv           = 0.0e+00
+2026-11-27T20:50:52.530251+00:00 print_info: f_max_alibi_bias      = 0.0e+00
+2026-11-27T20:50:52.530256+00:00 print_info: f_logit_scale         = 0.0e+00
+2026-11-27T20:50:52.530265+00:00 print_info: f_attn_scale          = 0.0e+00
+2026-11-27T20:50:52.530270+00:00 print_info: f_attn_value_scale    = 0.0000
+2026-11-27T20:50:52.530274+00:00 print_info: n_ff                  = 12288
+2026-11-27T20:50:52.530279+00:00 print_info: n_expert              = 0
+2026-11-27T20:50:52.530284+00:00 print_info: n_expert_used         = 0
+2026-11-27T20:50:52.530289+00:00 print_info: n_expert_groups       = 0
+2026-11-27T20:50:52.530293+00:00 print_info: n_group_used          = 0
+2026-11-27T20:50:52.530321+00:00 print_info: causal attn           = 1
+2026-11-27T20:50:52.530329+00:00 print_info: pooling type          = -1
+2026-11-27T20:50:52.530335+00:00 print_info: rope type             = 40
+2026-11-27T20:50:52.530340+00:00 print_info: rope scaling          = linear
+2026-11-27T20:50:52.530346+00:00 print_info: freq_base_train       = 10000000.0
+2026-11-27T20:50:52.530351+00:00 print_info: freq_scale_train      = 1
+2026-11-27T20:50:52.530356+00:00 print_info: n_ctx_orig_yarn       = 262144
+2026-11-27T20:50:52.530361+00:00 print_info: rope_yarn_log_mul     = 0.0000
+2026-11-27T20:50:52.530366+00:00 print_info: rope_finetuned        = unknown
+2026-11-27T20:50:52.530371+00:00 print_info: mrope sections        = [11, 11, 10, 0]
+2026-11-27T20:50:52.530376+00:00 print_info: ssm_d_conv            = 4
+2026-11-27T20:50:52.530387+00:00 print_info: ssm_d_inner           = 4096
+2026-11-27T20:50:52.530392+00:00 print_info: ssm_d_state           = 128
+2026-11-27T20:50:52.530397+00:00 print_info: ssm_dt_rank           = 32
+2026-11-27T20:50:52.530402+00:00 print_info: ssm_n_group           = 16
+2026-11-27T20:50:52.530407+00:00 print_info: ssm_dt_b_c_rms        = 0
+2026-11-27T20:50:52.530411+00:00 print_info: model type            = 9B
+2026-11-27T20:50:52.530416+00:00 print_info: model params          = 9.20 B
+2026-11-27T20:50:52.530421+00:00 print_info: general.name          = n/a
+2026-11-27T20:50:52.530425+00:00 print_info: vocab type            = BPE
+2026-11-27T20:50:52.530430+00:00 print_info: n_vocab               = 248320
+2026-11-27T20:50:52.530434+00:00 print_info: n_merges              = 247587
+2026-11-27T20:50:52.530439+00:00 print_info: BOS token             = 11 ','
+2026-11-27T20:50:52.530444+00:00 print_info: EOS token             = 248046 '<|im_end|>'
+2026-11-27T20:50:52.530448+00:00 print_info: EOT token             = 248044 '<|endoftext|>'
+2026-11-27T20:50:52.530453+00:00 print_info: PAD token             = 248044 '<|endoftext|>'
+2026-11-27T20:50:52.530458+00:00 print_info: LF token              = 198 'Ċ'
+2026-11-27T20:50:52.530465+00:00 print_info: FIM PRE token         = 248060 '<|fim_prefix|>'
+2026-11-27T20:50:52.530469+00:00 print_info: FIM SUF token         = 248062 '<|fim_suffix|>'
+2026-11-27T20:50:52.530474+00:00 print_info: FIM MID token         = 248061 '<|fim_middle|>'
+2026-11-27T20:50:52.530479+00:00 print_info: FIM PAD token         = 248063 '<|fim_pad|>'
+2026-11-27T20:50:52.530483+00:00 print_info: FIM REP token         = 248064 '<|repo_name|>'
+2026-11-27T20:50:52.530488+00:00 print_info: FIM SEP token         = 248065 '<|file_sep|>'
+2026-11-27T20:50:52.530492+00:00 print_info: EOG token             = 248044 '<|endoftext|>'
+2026-11-27T20:50:52.530497+00:00 print_info: EOG token             = 248046 '<|im_end|>'
+2026-11-27T20:50:52.530502+00:00 print_info: EOG token             = 248063 '<|fim_pad|>'
+2026-11-27T20:50:52.530506+00:00 print_info: EOG token             = 248064 '<|repo_name|>'
+2026-11-27T20:50:52.530511+00:00 print_info: EOG token             = 248065 '<|file_sep|>'
+2026-11-27T20:50:52.530517+00:00 print_info: max token length      = 256
+2026-11-27T20:50:52.530522+00:00 load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+2026-11-27T20:50:52.531293+00:00 model has unused tensor blk.32.attn_norm.weight (size = 16384 bytes) -- ignoring
+2026-11-27T20:50:52.531302+00:00 model has unused tensor blk.32.post_attention_norm.weight (size = 16384 bytes) -- ignoring
+2026-11-27T20:50:52.531308+00:00 model has unused tensor blk.32.attn_q.weight (size = 18874368 bytes) -- ignoring
+2026-11-27T20:50:52.531313+00:00 model has unused tensor blk.32.attn_k.weight (size = 2359296 bytes) -- ignoring
+2026-11-27T20:50:52.531340+00:00 model has unused tensor blk.32.attn_v.weight (size = 3440640 bytes) -- ignoring
+2026-11-27T20:50:52.531346+00:00 model has unused tensor blk.32.attn_output.weight (size = 9437184 bytes) -- ignoring
+2026-11-27T20:50:52.531350+00:00 model has unused tensor blk.32.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+2026-11-27T20:50:52.531355+00:00 model has unused tensor blk.32.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+2026-11-27T20:50:52.531363+00:00 model has unused tensor blk.32.ffn_gate.weight (size = 28311552 bytes) -- ignoring
+2026-11-27T20:50:52.531368+00:00 model has unused tensor blk.32.ffn_down.weight (size = 41287680 bytes) -- ignoring
+2026-11-27T20:50:52.531372+00:00 model has unused tensor blk.32.ffn_up.weight (size = 28311552 bytes) -- ignoring
+2026-11-27T20:50:52.531377+00:00 model has unused tensor blk.32.nextn.eh_proj.weight (size = 18874368 bytes) -- ignoring
+2026-11-27T20:50:52.531381+00:00 model has unused tensor blk.32.nextn.enorm.weight (size = 16384 bytes) -- ignoring
+2026-11-27T20:50:52.531386+00:00 model has unused tensor blk.32.nextn.hnorm.weight (size = 16384 bytes) -- ignoring
+2026-11-27T20:50:52.531391+00:00 model has unused tensor blk.32.nextn.shared_head_norm.weight (size = 16384 bytes) -- ignoring
+2026-11-27T20:50:52.676122+00:00 time=2026-11-28T05:50:52.676+09:00 level=DEBUG source=model_recommendations.go:228 msg="model recommendations refreshed" count=6
+2026-11-27T20:50:52.680644+00:00 time=2026-11-28T05:50:52.680+09:00 level=DEBUG source=model_recommendations.go:305 msg="persisted model recommendations snapshot" path=/Users/kei/.ollama/cache/model-recommendations.json count=6
+2026-11-27T20:50:52.680675+00:00 time=2026-11-28T05:50:52.680+09:00 level=INFO source=model_recommendations.go:177 msg="model recommendations cache sleep scheduled" wait=3h25m5.053764359s consecutive_failures=0
+2026-11-27T20:50:52.736247+00:00 load_tensors: offloading output layer to GPU
+2026-11-27T20:50:52.736262+00:00 load_tensors: offloading 32 repeating layers to GPU
+2026-11-27T20:50:52.736269+00:00 load_tensors: offloaded 34/34 layers to GPU
+2026-11-27T20:50:52.736274+00:00 load_tensors:   CPU_Mapped model buffer size =   545.62 MiB
+2026-11-27T20:50:52.736279+00:00 load_tensors:  MTL0_Mapped model buffer size =  3921.66 MiB
+2026-11-27T20:50:52.736285+00:00 load_tensors:  MTL0_Mapped model buffer size =   795.72 MiB
+2026-11-27T20:50:52.737984+00:00 cmn  common_init_: added <|endoftext|> logit bias = -inf
+2026-11-27T20:50:52.737993+00:00 cmn  common_init_: added <|im_end|> logit bias = -inf
+2026-11-27T20:50:52.737998+00:00 cmn  common_init_: added <|fim_pad|> logit bias = -inf
+2026-11-27T20:50:52.738004+00:00 cmn  common_init_: added <|repo_name|> logit bias = -inf
+2026-11-27T20:50:52.738009+00:00 cmn  common_init_: added <|file_sep|> logit bias = -inf
+2026-11-27T20:50:52.738085+00:00 llama_context: constructing llama_context
+2026-11-27T20:50:52.738091+00:00 llama_context: n_seq_max             = 2
+2026-11-27T20:50:52.738096+00:00 llama_context: n_ctx                 = 65536
+2026-11-27T20:50:52.738101+00:00 llama_context: n_ctx_seq             = 32768
+2026-11-27T20:50:52.738106+00:00 llama_context: n_batch               = 1024
+2026-11-27T20:50:52.738111+00:00 llama_context: n_ubatch              = 1024
+2026-11-27T20:50:52.738116+00:00 llama_context: causal_attn           = 1
+2026-11-27T20:50:52.738120+00:00 llama_context: flash_attn            = auto
+2026-11-27T20:50:52.738125+00:00 llama_context: kv_unified            = false
+2026-11-27T20:50:52.738129+00:00 llama_context: freq_base             = 10000000.0
+2026-11-27T20:50:52.738134+00:00 llama_context: freq_scale            = 1
+2026-11-27T20:50:52.738139+00:00 llama_context: n_rs_seq              = 0
+2026-11-27T20:50:52.738149+00:00 llama_context: n_outputs_max         = 2
+2026-11-27T20:50:52.738154+00:00 llama_context: n_outputs_max_per_seq = 1
+2026-11-27T20:50:52.738159+00:00 llama_context: n_ctx_seq (32768) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+2026-11-27T20:50:52.738164+00:00 ggml_metal_init: allocating
+2026-11-27T20:50:52.738170+00:00 ggml_metal_init: found device: Apple M4
+2026-11-27T20:50:52.738175+00:00 ggml_metal_init: picking default device: Apple M4
+2026-11-27T20:50:52.738180+00:00 ggml_metal_init: use fusion         = true
+2026-11-27T20:50:52.738184+00:00 ggml_metal_init: use concurrency    = true
+2026-11-27T20:50:52.738189+00:00 ggml_metal_init: use graph optimize = true
+2026-11-27T20:50:52.738193+00:00 llama_context:        CPU  output buffer size =     1.89 MiB
+2026-11-27T20:50:52.850694+00:00 llama_kv_cache:       MTL0 KV buffer size =  2048.00 MiB
+2026-11-27T20:50:52.850717+00:00 llama_kv_cache: size = 2048.00 MiB ( 32768 cells,   8 layers,  2/2 seqs), K (f16): 1024.00 MiB, V (f16): 1024.00 MiB
+2026-11-27T20:50:52.850725+00:00 llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+2026-11-27T20:50:52.850731+00:00 llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+2026-11-27T20:50:52.855831+00:00 llama_memory_recurrent:       MTL0 RS buffer size =   100.50 MiB
+2026-11-27T20:50:52.855840+00:00 llama_memory_recurrent: size =  100.50 MiB (     2 cells,  32 layers,  2 seqs  0 rs_seq), R (f32):    4.50 MiB, S (f32):   96.00 MiB, P (f32):    0.00 MiB
+2026-11-27T20:50:52.855856+00:00 sched_reserve: reserving ...
+2026-11-27T20:50:52.856672+00:00 resolve_fused_ops: Flash Attention enabled
+2026-11-27T20:50:52.856678+00:00 resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+2026-11-27T20:50:52.857349+00:00 resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+2026-11-27T20:50:52.858033+00:00 resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+2026-11-27T20:50:52.858679+00:00 resolve_fused_ops: fused DeepSeek V4 HC post enabled
+2026-11-27T20:50:52.871322+00:00 sched_reserve:       MTL0 compute buffer size =   466.48 MiB
+2026-11-27T20:50:52.871342+00:00 sched_reserve:        CPU compute buffer size =   128.05 MiB
+2026-11-27T20:50:52.871350+00:00 sched_reserve: graph: nodes = 1921, splits = 2, input objects = 4, input tensors = 10
+2026-11-27T20:50:52.871356+00:00 sched_reserve: reserve took 15.44 ms, sched copies = 1
+2026-11-27T20:50:52.871363+00:00 cmn          init: llama threadpool init, n_threads = 4
+2026-11-27T20:50:52.871433+00:00 cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+2026-11-27T20:50:52.956949+00:00 mtmd_model_loader: model name:   
+2026-11-27T20:50:52.956970+00:00 mtmd_model_loader: description:  
+2026-11-27T20:50:52.956977+00:00 mtmd_model_loader: GGUF version: 3
+2026-11-27T20:50:52.956988+00:00 mtmd_model_loader: alignment:    32
+2026-11-27T20:50:52.956994+00:00 mtmd_model_loader: n_tensors:    334
+2026-11-27T20:50:52.957005+00:00 mtmd_model_loader: n_kv:         17
+2026-11-27T20:50:52.957011+00:00 
+2026-11-27T20:50:52.957016+00:00 mtmd_model_loader: has vision encoder
+2026-11-27T20:50:52.957246+00:00 load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+2026-11-27T20:50:52.957253+00:00 load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+2026-11-27T20:50:52.957259+00:00 load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+2026-11-27T20:50:52.957264+00:00 
+2026-11-27T20:50:52.957269+00:00 load_hparams: projector:          qwen3vl_merger
+2026-11-27T20:50:52.957273+00:00 load_hparams: n_embd:             1152
+2026-11-27T20:50:52.957278+00:00 load_hparams: n_head:             16
+2026-11-27T20:50:52.957283+00:00 load_hparams: n_ff:               4304
+2026-11-27T20:50:52.957287+00:00 load_hparams: n_layer:            27
+2026-11-27T20:50:52.957292+00:00 load_hparams: ffn_op:             gelu
+2026-11-27T20:50:52.957296+00:00 load_hparams: projection_dim:     4096
+2026-11-27T20:50:52.957301+00:00 
+2026-11-27T20:50:52.957305+00:00 --- vision hparams ---
+2026-11-27T20:50:52.957310+00:00 load_hparams: image_size:         768
+2026-11-27T20:50:52.957314+00:00 load_hparams: patch_size:         16
+2026-11-27T20:50:52.957319+00:00 load_hparams: has_llava_proj:     0
+2026-11-27T20:50:52.957323+00:00 load_hparams: minicpmv_version:   0
+2026-11-27T20:50:52.957328+00:00 load_hparams: n_merge:            2
+2026-11-27T20:50:52.957332+00:00 load_hparams: n_wa_pattern: 0
+2026-11-27T20:50:52.957337+00:00 load_hparams: image_min_pixels:   8192
+2026-11-27T20:50:52.957342+00:00 load_hparams: image_max_pixels:   4194304
+2026-11-27T20:50:52.957347+00:00 
+2026-11-27T20:50:52.957351+00:00 load_hparams: model size:         878.99 MiB
+2026-11-27T20:50:52.957356+00:00 load_hparams: metadata size:      0.12 MiB
+2026-11-27T20:50:53.193177+00:00 ggml_metal_init: allocating
+2026-11-27T20:50:53.193238+00:00 ggml_metal_init: found device: Apple M4
+2026-11-27T20:50:53.193251+00:00 ggml_metal_init: picking default device: Apple M4
+2026-11-27T20:50:53.193263+00:00 ggml_metal_init: use fusion         = true
+2026-11-27T20:50:53.193270+00:00 ggml_metal_init: use concurrency    = true
+2026-11-27T20:50:53.193275+00:00 ggml_metal_init: use graph optimize = true
+2026-11-27T20:50:53.193281+00:00 mtmd_backends: using MTL0 backend
+2026-11-27T20:50:53.193443+00:00 get_dummy_batch: warmup with image size = 1472 x 1472
+2026-11-27T20:50:53.201326+00:00 reserve_compute_meta: graph splits = 1, nodes = 823
+2026-11-27T20:50:53.201348+00:00 warmup: flash attention is enabled
+2026-11-27T20:50:53.201364+00:00 mtmd_context:       MTL0 compute buffer size =   248.10 MiB
+2026-11-27T20:50:53.201371+00:00 mtmd_context:        CPU compute buffer size =    24.93 MiB
+2026-11-27T20:50:53.201377+00:00 srv    load_model: loaded multimodal model, '/Users/kei/.ollama/models/blobs/sha256-4c4897a774751b098f499385cc31438d8d2cd89876fb3698a5438de3c0a318cd'
+2026-11-27T20:50:53.223248+00:00 cmn  common_conte: the context does not support partial sequence removal
+2026-11-27T20:50:53.305710+00:00 srv    load_model: speculative decoding will use checkpoints
+2026-11-27T20:50:53.305735+00:00 srv    load_model: initializing, n_slots = 2, n_ctx_slot = 32768, kv_unified = 'false'
+2026-11-27T20:50:53.305743+00:00 spec common_specu: no implementations specified for speculative decoding
+2026-11-27T20:50:53.305750+00:00 slot   load_model: id  0 | task -1 | new slot, n_ctx = 32768
+2026-11-27T20:50:53.305757+00:00 slot   load_model: id  1 | task -1 | new slot, n_ctx = 32768
+2026-11-27T20:50:53.305762+00:00 srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+2026-11-27T20:50:53.305767+00:00 srv    load_model: use `--cache-ram 0` to disable the prompt cache
+2026-11-27T20:50:53.305772+00:00 srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+2026-11-27T20:50:53.305777+00:00 srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+2026-11-27T20:50:53.305788+00:00 srv          init: idle slots will be saved to prompt cache upon starting a new task
+2026-11-27T20:50:53.306601+00:00 srv          init: init: chat template, example_format: '<|im_start|>system
+2026-11-27T20:50:53.306613+00:00 You are a helpful assistant<|im_end|>
+2026-11-27T20:50:53.306620+00:00 <|im_start|>user
+2026-11-27T20:50:53.306626+00:00 Hello<|im_end|>
+2026-11-27T20:50:53.306632+00:00 <|im_start|>assistant
+2026-11-27T20:50:53.306637+00:00 Hi there<|im_end|>
+2026-11-27T20:50:53.306642+00:00 <|im_start|>user
+2026-11-27T20:50:53.306647+00:00 How are you?<|im_end|>
+2026-11-27T20:50:53.306652+00:00 <|im_start|>assistant
+2026-11-27T20:50:53.306656+00:00 '
+2026-11-27T20:50:53.306661+00:00 srv          init: init: chat template, thinking = 0
+2026-11-27T20:50:53.306666+00:00 srv          init: preserve_reasoning kwarg: not supported by template
+2026-11-27T20:50:53.306672+00:00 srv  server_run_i: model loaded
+2026-11-27T20:50:53.306677+00:00 srv  server_on_li: listening on http://127.0.0.1:56402
+2026-11-27T20:50:53.306681+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:50:53.448887+00:00 time=2026-11-28T05:50:53.448+09:00 level=INFO source=llama_server.go:1467 msg="llama-server started in 1.26 seconds"
+2026-11-27T20:50:53.448914+00:00 time=2026-11-28T05:50:53.448+09:00 level=INFO source=images.go:431 msg="template selection" model=registry.ollama.ai/library/qwen3.5:9b selected=renderer_parser renderer=qwen3.5 parser=qwen3.5 go_template=null chat_template="[tools thinking completion vision]" harmony=null renderer_parser="[completion vision tools thinking]"
+2026-11-27T20:50:53.448927+00:00 time=2026-11-28T05:50:53.448+09:00 level=INFO source=sched.go:779 msg="loaded runners" count=1
+2026-11-27T20:50:53.448934+00:00 time=2026-11-28T05:50:53.448+09:00 level=INFO source=llama_server.go:1400 msg="waiting for llama-server to start responding"
+2026-11-27T20:50:53.449157+00:00 time=2026-11-28T05:50:53.449+09:00 level=INFO source=llama_server.go:1467 msg="llama-server started in 1.26 seconds"
+2026-11-27T20:50:53.449167+00:00 time=2026-11-28T05:50:53.449+09:00 level=DEBUG source=sched.go:791 msg="finished setting up" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:50:53.450644+00:00 time=2026-11-28T05:50:53.450+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3574
+2026-11-27T20:50:53.451134+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:50:53.451875+00:00 slot       select: id  0 | task -1 |  - skipping, slot is empty
+2026-11-27T20:50:53.451886+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:50:53.451892+00:00 slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2026-11-27T20:50:53.451897+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:50:53.451902+00:00 srv          load:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+2026-11-27T20:50:53.451907+00:00 srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 65536 tokens, 8589934592 est)
+2026-11-27T20:50:53.451912+00:00 srv  update_promp: prompt cache update took 0.00 ms
+2026-11-27T20:50:53.451918+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:50:53.451978+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:50:53.451985+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:50:53.451990+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:50:53.451996+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:50:53.452001+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:50:53.452006+00:00 slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2026-11-27T20:50:53.452012+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:50:53.452017+00:00 slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 767
+2026-11-27T20:50:53.452022+00:00 slot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:50:53.456868+00:00 slot   operator(): id  0 | task 0 | cached n_tokens = 763, memory_seq_rm [763, end)
+2026-11-27T20:50:53.456975+00:00 slot init_sampler: id  0 | task 0 | init sampler, took 0.14 ms, tokens: text = 767, total = 767
+2026-11-27T20:50:56.971486+00:00 slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 762, pos_max = 762, n_tokens = 763, size = 50.251 MiB)
+2026-11-27T20:50:58.647211+00:00 slot print_timing: id  0 | task 0 | prompt eval time =    3593.16 ms /   767 tokens (    4.68 ms per token,   213.46 tokens per second)
+2026-11-27T20:50:58.647296+00:00 slot print_timing: id  0 | task 0 |        eval time =    1601.79 ms /    29 tokens (   57.21 ms per token,    17.48 tokens per second)
+2026-11-27T20:50:58.647327+00:00 slot print_timing: id  0 | task 0 |       total time =    5194.95 ms /   796 tokens
+2026-11-27T20:50:58.647352+00:00 slot print_timing: id  0 | task 0 |    graphs reused =         27
+2026-11-27T20:50:58.647374+00:00 slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:50:58.647401+00:00 slot      release: id  0 | task 0 | stop processing: n_tokens = 795, truncated = 0
+2026-11-27T20:50:58.647425+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:50:58.647792+00:00 [GIN] 2026/11/28 - 05:50:58 | 200 |    6.48s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:50:58.647894+00:00 time=2026-11-28T05:50:58.647+09:00 level=DEBUG source=sched.go:799 msg="context for request finished"
+2026-11-27T20:50:58.647931+00:00 time=2026-11-28T05:50:58.647+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:50:58.647964+00:00 time=2026-11-28T05:50:58.647+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:50:58.664518+00:00 time=2026-11-28T05:50:58.664+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:50:58.668491+00:00 time=2026-11-28T05:50:58.668+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3424
+2026-11-27T20:50:58.669299+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:50:58.670886+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.599 (443/740) > 0.100
+2026-11-27T20:50:58.670903+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:50:58.670915+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.599 (> 0.100 thold), f_keep = 0.557
+2026-11-27T20:50:58.670957+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:50:58.671012+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:50:58.671024+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:50:58.671036+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:50:58.671046+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:50:58.671056+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:50:58.671065+00:00 slot launch_slot_: id  0 | task 31 | processing task, is_child = 0
+2026-11-27T20:50:58.671074+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:50:58.671084+00:00 slot   operator(): id  0 | task 31 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 740
+2026-11-27T20:50:58.671094+00:00 srv    operator(): checking checkpoint with [762, 762] against 443...
+2026-11-27T20:50:58.671104+00:00 slot   operator(): id  0 | task 31 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:50:58.671113+00:00 slot   operator(): id  0 | task 31 | erased invalidated context checkpoint (pos_min = 762, pos_max = 762, n_tokens = 763, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:50:58.671122+00:00 slot   operator(): id  0 | task 31 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:50:58.677625+00:00 slot   operator(): id  0 | task 31 | cached n_tokens = 736, memory_seq_rm [736, end)
+2026-11-27T20:50:58.677699+00:00 slot init_sampler: id  0 | task 31 | init sampler, took 0.12 ms, tokens: text = 740, total = 740
+2026-11-27T20:51:02.019120+00:00 slot create_check: id  0 | task 31 | created context checkpoint 1 of 32 (pos_min = 735, pos_max = 735, n_tokens = 736, size = 50.251 MiB)
+2026-11-27T20:51:03.645890+00:00 slot print_timing: id  0 | task 31 | prompt eval time =    3415.31 ms /   740 tokens (    4.62 ms per token,   216.67 tokens per second)
+2026-11-27T20:51:03.645980+00:00 slot print_timing: id  0 | task 31 |        eval time =    1559.28 ms /    29 tokens (   55.69 ms per token,    17.96 tokens per second)
+2026-11-27T20:51:03.646007+00:00 slot print_timing: id  0 | task 31 |       total time =    4974.58 ms /   769 tokens
+2026-11-27T20:51:03.646033+00:00 slot print_timing: id  0 | task 31 |    graphs reused =         54
+2026-11-27T20:51:03.646058+00:00 slot print_timing: id  0 | task 31 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:03.646089+00:00 slot      release: id  0 | task 31 | stop processing: n_tokens = 768, truncated = 0
+2026-11-27T20:51:03.646150+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:03.646190+00:00 [GIN] 2026/11/28 - 05:51:03 | 200 |    4.98s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:03.646371+00:00 time=2026-11-28T05:51:03.646+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:03.646410+00:00 time=2026-11-28T05:51:03.646+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:03.646440+00:00 time=2026-11-28T05:51:03.646+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:03.653960+00:00 time=2026-11-28T05:51:03.653+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:03.658516+00:00 time=2026-11-28T05:51:03.658+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3298
+2026-11-27T20:51:03.659241+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:03.661407+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.519 (371/715) > 0.100
+2026-11-27T20:51:03.661460+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:03.661501+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.519 (> 0.100 thold), f_keep = 0.483
+2026-11-27T20:51:03.661519+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:03.661537+00:00 srv   prompt_save:  - saving prompt with length 768, total state size = 74.268 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:03.672175+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 10.74 ms
+2026-11-27T20:51:03.672225+00:00 srv          load:  - looking for better prompt, base f_keep = 0.483, f_sim = 0.519
+2026-11-27T20:51:03.672245+00:00 srv          load:    - prompt with length     768, lcp =     371, f_keep = 0.483, f_sim = 0.519
+2026-11-27T20:51:03.672259+00:00 srv        update:  - cache state: 1 prompts, 124.519 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:03.672271+00:00 srv        update:    - prompt 0x7770c0d090:     768 tokens, checkpoints:  1,   124.519 MiB
+2026-11-27T20:51:03.672282+00:00 srv  update_promp: prompt cache update took 10.75 ms
+2026-11-27T20:51:03.672297+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:03.672309+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:03.672319+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:03.672328+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:03.672338+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:03.672348+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:03.672357+00:00 slot launch_slot_: id  0 | task 62 | processing task, is_child = 0
+2026-11-27T20:51:03.672366+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:03.672389+00:00 slot   operator(): id  0 | task 62 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 715
+2026-11-27T20:51:03.672399+00:00 srv    operator(): checking checkpoint with [735, 735] against 371...
+2026-11-27T20:51:03.672409+00:00 slot   operator(): id  0 | task 62 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:03.672419+00:00 slot   operator(): id  0 | task 62 | erased invalidated context checkpoint (pos_min = 735, pos_max = 735, n_tokens = 736, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:03.672429+00:00 slot   operator(): id  0 | task 62 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:03.677732+00:00 slot   operator(): id  0 | task 62 | cached n_tokens = 711, memory_seq_rm [711, end)
+2026-11-27T20:51:03.677786+00:00 slot init_sampler: id  0 | task 62 | init sampler, took 0.11 ms, tokens: text = 715, total = 715
+2026-11-27T20:51:07.036183+00:00 slot create_check: id  0 | task 62 | created context checkpoint 1 of 32 (pos_min = 710, pos_max = 710, n_tokens = 711, size = 50.251 MiB)
+2026-11-27T20:51:08.676184+00:00 slot print_timing: id  0 | task 62 | prompt eval time =    3431.59 ms /   715 tokens (    4.80 ms per token,   208.36 tokens per second)
+2026-11-27T20:51:08.676239+00:00 slot print_timing: id  0 | task 62 |        eval time =    1572.23 ms /    29 tokens (   56.15 ms per token,    17.81 tokens per second)
+2026-11-27T20:51:08.676275+00:00 slot print_timing: id  0 | task 62 |       total time =    5003.82 ms /   744 tokens
+2026-11-27T20:51:08.676298+00:00 slot print_timing: id  0 | task 62 |    graphs reused =         81
+2026-11-27T20:51:08.676320+00:00 slot print_timing: id  0 | task 62 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:08.676349+00:00 slot      release: id  0 | task 62 | stop processing: n_tokens = 743, truncated = 0
+2026-11-27T20:51:08.676371+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:08.676484+00:00 [GIN] 2026/11/28 - 05:51:08 | 200 |    5.02s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:08.676624+00:00 time=2026-11-28T05:51:08.676+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:08.676666+00:00 time=2026-11-28T05:51:08.676+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:08.676717+00:00 time=2026-11-28T05:51:08.676+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:08.684241+00:00 time=2026-11-28T05:51:08.684+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:08.689168+00:00 time=2026-11-28T05:51:08.688+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3639
+2026-11-27T20:51:08.690377+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:08.693145+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.471 (371/788) > 0.100
+2026-11-27T20:51:08.693188+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:08.693234+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.471 (> 0.100 thold), f_keep = 0.499
+2026-11-27T20:51:08.693253+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:08.693272+00:00 srv   prompt_save:  - saving prompt with length 743, total state size = 73.487 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:08.704911+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 11.80 ms
+2026-11-27T20:51:08.704946+00:00 srv          load:  - looking for better prompt, base f_keep = 0.499, f_sim = 0.471
+2026-11-27T20:51:08.705007+00:00 srv          load:    - prompt with length     768, lcp =     443, f_keep = 0.577, f_sim = 0.562
+2026-11-27T20:51:08.705024+00:00 srv          load:    - prompt with length     743, lcp =     371, f_keep = 0.499, f_sim = 0.471
+2026-11-27T20:51:08.705048+00:00 srv          load:  - found better prompt with f_keep = 0.577, f_sim = 0.562
+2026-11-27T20:51:08.712430+00:00 srv          load: slot 0: prompt cache restore took 7.55 ms
+2026-11-27T20:51:08.712460+00:00 srv        update:  - cache state: 1 prompts, 123.737 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:08.712476+00:00 srv        update:    - prompt 0x7770c0d210:     743 tokens, checkpoints:  1,   123.737 MiB
+2026-11-27T20:51:08.712486+00:00 srv  update_promp: prompt cache update took 19.38 ms
+2026-11-27T20:51:08.712563+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:08.712575+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:08.712583+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:08.712591+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:08.712599+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:08.712607+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:08.712614+00:00 slot launch_slot_: id  0 | task 93 | processing task, is_child = 0
+2026-11-27T20:51:08.712621+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:08.712629+00:00 slot   operator(): id  0 | task 93 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 788
+2026-11-27T20:51:08.712637+00:00 srv    operator(): checking checkpoint with [735, 735] against 443...
+2026-11-27T20:51:08.712644+00:00 slot   operator(): id  0 | task 93 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:08.712653+00:00 slot   operator(): id  0 | task 93 | erased invalidated context checkpoint (pos_min = 735, pos_max = 735, n_tokens = 736, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:08.712660+00:00 slot   operator(): id  0 | task 93 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:08.718239+00:00 slot   operator(): id  0 | task 93 | cached n_tokens = 784, memory_seq_rm [784, end)
+2026-11-27T20:51:08.718364+00:00 slot init_sampler: id  0 | task 93 | init sampler, took 0.14 ms, tokens: text = 788, total = 788
+2026-11-27T20:51:12.361593+00:00 slot create_check: id  0 | task 93 | created context checkpoint 1 of 32 (pos_min = 783, pos_max = 783, n_tokens = 784, size = 50.251 MiB)
+2026-11-27T20:51:14.371568+00:00 slot print_timing: id  0 | task 93 | prompt eval time =    3720.74 ms /   788 tokens (    4.72 ms per token,   211.79 tokens per second)
+2026-11-27T20:51:14.371672+00:00 slot print_timing: id  0 | task 93 |        eval time =    1938.05 ms /    35 tokens (   57.00 ms per token,    17.54 tokens per second)
+2026-11-27T20:51:14.371702+00:00 slot print_timing: id  0 | task 93 |       total time =    5658.79 ms /   823 tokens
+2026-11-27T20:51:14.371749+00:00 slot print_timing: id  0 | task 93 |    graphs reused =        114
+2026-11-27T20:51:14.371769+00:00 slot print_timing: id  0 | task 93 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:14.371800+00:00 slot      release: id  0 | task 93 | stop processing: n_tokens = 822, truncated = 0
+2026-11-27T20:51:14.371821+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:14.371927+00:00 [GIN] 2026/11/28 - 05:51:14 | 200 |    5.68s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:14.372013+00:00 time=2026-11-28T05:51:14.371+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:14.372042+00:00 time=2026-11-28T05:51:14.372+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:14.372065+00:00 time=2026-11-28T05:51:14.372+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:14.379164+00:00 time=2026-11-28T05:51:14.378+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:14.383988+00:00 time=2026-11-28T05:51:14.383+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3489
+2026-11-27T20:51:14.384913+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:14.387237+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.582 (443/761) > 0.100
+2026-11-27T20:51:14.387281+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:14.387304+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.582 (> 0.100 thold), f_keep = 0.539
+2026-11-27T20:51:14.387323+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:14.387340+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:14.387354+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:14.387367+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:14.387381+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:14.387394+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:14.387407+00:00 slot launch_slot_: id  0 | task 130 | processing task, is_child = 0
+2026-11-27T20:51:14.387420+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:14.387434+00:00 slot   operator(): id  0 | task 130 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 761
+2026-11-27T20:51:14.387447+00:00 srv    operator(): checking checkpoint with [783, 783] against 443...
+2026-11-27T20:51:14.387460+00:00 slot   operator(): id  0 | task 130 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:14.387495+00:00 slot   operator(): id  0 | task 130 | erased invalidated context checkpoint (pos_min = 783, pos_max = 783, n_tokens = 784, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:14.387509+00:00 slot   operator(): id  0 | task 130 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:14.394214+00:00 slot   operator(): id  0 | task 130 | cached n_tokens = 757, memory_seq_rm [757, end)
+2026-11-27T20:51:14.394378+00:00 slot init_sampler: id  0 | task 130 | init sampler, took 0.16 ms, tokens: text = 761, total = 761
+2026-11-27T20:51:17.898693+00:00 slot create_check: id  0 | task 130 | created context checkpoint 1 of 32 (pos_min = 756, pos_max = 756, n_tokens = 757, size = 50.251 MiB)
+2026-11-27T20:51:19.914589+00:00 slot print_timing: id  0 | task 130 | prompt eval time =    3584.57 ms /   761 tokens (    4.71 ms per token,   212.30 tokens per second)
+2026-11-27T20:51:19.914686+00:00 slot print_timing: id  0 | task 130 |        eval time =    1942.41 ms /    35 tokens (   57.13 ms per token,    17.50 tokens per second)
+2026-11-27T20:51:19.914725+00:00 slot print_timing: id  0 | task 130 |       total time =    5526.99 ms /   796 tokens
+2026-11-27T20:51:19.914754+00:00 slot print_timing: id  0 | task 130 |    graphs reused =        146
+2026-11-27T20:51:19.914779+00:00 slot print_timing: id  0 | task 130 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:19.914848+00:00 slot      release: id  0 | task 130 | stop processing: n_tokens = 795, truncated = 0
+2026-11-27T20:51:19.914871+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:19.914894+00:00 [GIN] 2026/11/28 - 05:51:19 | 200 |    5.53s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:19.914995+00:00 time=2026-11-28T05:51:19.914+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:19.915034+00:00 time=2026-11-28T05:51:19.914+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:19.915059+00:00 time=2026-11-28T05:51:19.914+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:19.921947+00:00 time=2026-11-28T05:51:19.921+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:19.926919+00:00 time=2026-11-28T05:51:19.926+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3363
+2026-11-27T20:51:19.927727+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:19.929467+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.504 (371/736) > 0.100
+2026-11-27T20:51:19.929524+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:19.929551+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.504 (> 0.100 thold), f_keep = 0.467
+2026-11-27T20:51:19.929570+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:19.929589+00:00 srv   prompt_save:  - saving prompt with length 795, total state size = 75.113 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:19.940447+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 10.89 ms
+2026-11-27T20:51:19.940513+00:00 srv          load:  - looking for better prompt, base f_keep = 0.467, f_sim = 0.504
+2026-11-27T20:51:19.940534+00:00 srv          load:    - prompt with length     743, lcp =     600, f_keep = 0.808, f_sim = 0.815
+2026-11-27T20:51:19.940546+00:00 srv          load:    - prompt with length     795, lcp =     371, f_keep = 0.467, f_sim = 0.504
+2026-11-27T20:51:19.940557+00:00 srv          load:  - found better prompt with f_keep = 0.808, f_sim = 0.815
+2026-11-27T20:51:19.953346+00:00 srv          load: slot 0: prompt cache restore took 12.96 ms
+2026-11-27T20:51:19.953369+00:00 srv        update:  - cache state: 1 prompts, 125.363 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:19.953382+00:00 srv        update:    - prompt 0x7770c0d150:     795 tokens, checkpoints:  1,   125.363 MiB
+2026-11-27T20:51:19.953391+00:00 srv  update_promp: prompt cache update took 23.88 ms
+2026-11-27T20:51:19.953422+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:19.953432+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:19.953439+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:19.953447+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:19.953454+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:19.953462+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:19.953469+00:00 slot launch_slot_: id  0 | task 167 | processing task, is_child = 0
+2026-11-27T20:51:19.953476+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:19.953483+00:00 slot   operator(): id  0 | task 167 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 736
+2026-11-27T20:51:19.953491+00:00 srv    operator(): checking checkpoint with [710, 710] against 600...
+2026-11-27T20:51:19.953499+00:00 slot   operator(): id  0 | task 167 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:19.953521+00:00 slot   operator(): id  0 | task 167 | erased invalidated context checkpoint (pos_min = 710, pos_max = 710, n_tokens = 711, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:19.953528+00:00 slot   operator(): id  0 | task 167 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:19.959085+00:00 slot   operator(): id  0 | task 167 | cached n_tokens = 732, memory_seq_rm [732, end)
+2026-11-27T20:51:19.959123+00:00 slot init_sampler: id  0 | task 167 | init sampler, took 0.10 ms, tokens: text = 736, total = 736
+2026-11-27T20:51:23.319719+00:00 slot create_check: id  0 | task 167 | created context checkpoint 1 of 32 (pos_min = 731, pos_max = 731, n_tokens = 732, size = 50.251 MiB)
+2026-11-27T20:51:25.057258+00:00 slot print_timing: id  0 | task 167 | prompt eval time =    3434.16 ms /   736 tokens (    4.67 ms per token,   214.32 tokens per second)
+2026-11-27T20:51:25.057349+00:00 slot print_timing: id  0 | task 167 |        eval time =    1669.39 ms /    31 tokens (   55.65 ms per token,    17.97 tokens per second)
+2026-11-27T20:51:25.057378+00:00 slot print_timing: id  0 | task 167 |       total time =    5103.55 ms /   767 tokens
+2026-11-27T20:51:25.057401+00:00 slot print_timing: id  0 | task 167 |    graphs reused =        175
+2026-11-27T20:51:25.057425+00:00 slot print_timing: id  0 | task 167 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:25.057452+00:00 slot      release: id  0 | task 167 | stop processing: n_tokens = 766, truncated = 0
+2026-11-27T20:51:25.057475+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:25.057568+00:00 [GIN] 2026/11/28 - 05:51:25 | 200 |    5.13s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:25.057684+00:00 time=2026-11-28T05:51:25.057+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:25.057714+00:00 time=2026-11-28T05:51:25.057+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:25.057739+00:00 time=2026-11-28T05:51:25.057+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:25.067048+00:00 time=2026-11-28T05:51:25.066+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:25.071576+00:00 time=2026-11-28T05:51:25.071+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3561
+2026-11-27T20:51:25.072555+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:25.074689+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.482 (371/769) > 0.100
+2026-11-27T20:51:25.074717+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:25.074735+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.482 (> 0.100 thold), f_keep = 0.484
+2026-11-27T20:51:25.074752+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:25.074802+00:00 srv   prompt_save:  - saving prompt with length 766, total state size = 74.206 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:25.080408+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 5.71 ms
+2026-11-27T20:51:25.080437+00:00 srv          load:  - looking for better prompt, base f_keep = 0.484, f_sim = 0.482
+2026-11-27T20:51:25.080458+00:00 srv          load:    - prompt with length     795, lcp =     443, f_keep = 0.557, f_sim = 0.576
+2026-11-27T20:51:25.080471+00:00 srv          load:    - prompt with length     766, lcp =     371, f_keep = 0.484, f_sim = 0.482
+2026-11-27T20:51:25.080482+00:00 srv          load:  - found better prompt with f_keep = 0.557, f_sim = 0.576
+2026-11-27T20:51:25.086156+00:00 srv          load: slot 0: prompt cache restore took 5.77 ms
+2026-11-27T20:51:25.086181+00:00 srv        update:  - cache state: 1 prompts, 124.456 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:25.086203+00:00 srv        update:    - prompt 0x7770c0d090:     766 tokens, checkpoints:  1,   124.456 MiB
+2026-11-27T20:51:25.086215+00:00 srv  update_promp: prompt cache update took 11.49 ms
+2026-11-27T20:51:25.086262+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:25.086276+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:25.086286+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:25.086315+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:25.086325+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:25.086335+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:25.086344+00:00 slot launch_slot_: id  0 | task 200 | processing task, is_child = 0
+2026-11-27T20:51:25.086353+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:25.086364+00:00 slot   operator(): id  0 | task 200 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 769
+2026-11-27T20:51:25.086373+00:00 srv    operator(): checking checkpoint with [756, 756] against 443...
+2026-11-27T20:51:25.086383+00:00 slot   operator(): id  0 | task 200 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:25.086393+00:00 slot   operator(): id  0 | task 200 | erased invalidated context checkpoint (pos_min = 756, pos_max = 756, n_tokens = 757, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:25.086402+00:00 slot   operator(): id  0 | task 200 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:25.092462+00:00 slot   operator(): id  0 | task 200 | cached n_tokens = 765, memory_seq_rm [765, end)
+2026-11-27T20:51:25.092617+00:00 slot init_sampler: id  0 | task 200 | init sampler, took 0.14 ms, tokens: text = 769, total = 769
+2026-11-27T20:51:28.599481+00:00 slot create_check: id  0 | task 200 | created context checkpoint 1 of 32 (pos_min = 764, pos_max = 764, n_tokens = 765, size = 50.251 MiB)
+2026-11-27T20:51:30.321039+00:00 slot print_timing: id  0 | task 200 | prompt eval time =    3581.05 ms /   769 tokens (    4.66 ms per token,   214.74 tokens per second)
+2026-11-27T20:51:30.321063+00:00 slot print_timing: id  0 | task 200 |        eval time =    1653.71 ms /    31 tokens (   55.12 ms per token,    18.14 tokens per second)
+2026-11-27T20:51:30.321071+00:00 slot print_timing: id  0 | task 200 |       total time =    5234.76 ms /   800 tokens
+2026-11-27T20:51:30.321078+00:00 slot print_timing: id  0 | task 200 |    graphs reused =        204
+2026-11-27T20:51:30.321084+00:00 slot print_timing: id  0 | task 200 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:30.321091+00:00 slot      release: id  0 | task 200 | stop processing: n_tokens = 799, truncated = 0
+2026-11-27T20:51:30.321096+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:30.321158+00:00 [GIN] 2026/11/28 - 05:51:30 | 200 |    5.25s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:30.321215+00:00 time=2026-11-28T05:51:30.321+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:30.321230+00:00 time=2026-11-28T05:51:30.321+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:30.321238+00:00 time=2026-11-28T05:51:30.321+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:30.323369+00:00 time=2026-11-28T05:51:30.323+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:30.324968+00:00 time=2026-11-28T05:51:30.324+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3411
+2026-11-27T20:51:30.325434+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:30.326178+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.597 (443/742) > 0.100
+2026-11-27T20:51:30.326193+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:30.326201+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.597 (> 0.100 thold), f_keep = 0.554
+2026-11-27T20:51:30.326209+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:30.326291+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:30.326304+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:30.326311+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:30.326316+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:30.326322+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:30.326327+00:00 slot launch_slot_: id  0 | task 233 | processing task, is_child = 0
+2026-11-27T20:51:30.326332+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:30.326337+00:00 slot   operator(): id  0 | task 233 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 742
+2026-11-27T20:51:30.326341+00:00 srv    operator(): checking checkpoint with [764, 764] against 443...
+2026-11-27T20:51:30.326346+00:00 slot   operator(): id  0 | task 233 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:30.326351+00:00 slot   operator(): id  0 | task 233 | erased invalidated context checkpoint (pos_min = 764, pos_max = 764, n_tokens = 765, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:30.326356+00:00 slot   operator(): id  0 | task 233 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:30.329813+00:00 slot   operator(): id  0 | task 233 | cached n_tokens = 738, memory_seq_rm [738, end)
+2026-11-27T20:51:30.329925+00:00 slot init_sampler: id  0 | task 233 | init sampler, took 0.13 ms, tokens: text = 742, total = 742
+2026-11-27T20:51:33.823630+00:00 slot create_check: id  0 | task 233 | created context checkpoint 1 of 32 (pos_min = 737, pos_max = 737, n_tokens = 738, size = 50.251 MiB)
+2026-11-27T20:51:35.476192+00:00 slot print_timing: id  0 | task 233 | prompt eval time =    3569.34 ms /   742 tokens (    4.81 ms per token,   207.88 tokens per second)
+2026-11-27T20:51:35.476278+00:00 slot print_timing: id  0 | task 233 |        eval time =    1580.30 ms /    29 tokens (   56.44 ms per token,    17.72 tokens per second)
+2026-11-27T20:51:35.476301+00:00 slot print_timing: id  0 | task 233 |       total time =    5149.64 ms /   771 tokens
+2026-11-27T20:51:35.476324+00:00 slot print_timing: id  0 | task 233 |    graphs reused =        230
+2026-11-27T20:51:35.476343+00:00 slot print_timing: id  0 | task 233 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:35.476368+00:00 slot      release: id  0 | task 233 | stop processing: n_tokens = 770, truncated = 0
+2026-11-27T20:51:35.476387+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:35.476481+00:00 [GIN] 2026/11/28 - 05:51:35 | 200 |    5.15s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:35.476591+00:00 time=2026-11-28T05:51:35.476+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:35.476616+00:00 time=2026-11-28T05:51:35.476+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:35.476639+00:00 time=2026-11-28T05:51:35.476+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:35.483835+00:00 time=2026-11-28T05:51:35.483+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:35.488232+00:00 time=2026-11-28T05:51:35.488+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3285
+2026-11-27T20:51:35.489219+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:35.490976+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.517 (371/717) > 0.100
+2026-11-27T20:51:35.491007+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:35.491027+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.517 (> 0.100 thold), f_keep = 0.482
+2026-11-27T20:51:35.491042+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:35.491081+00:00 srv   prompt_save:  - saving prompt with length 770, total state size = 74.331 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:35.495872+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 4.90 ms
+2026-11-27T20:51:35.495886+00:00 srv          load:  - looking for better prompt, base f_keep = 0.482, f_sim = 0.517
+2026-11-27T20:51:35.495897+00:00 srv          load:    - prompt with length     766, lcp =     599, f_keep = 0.782, f_sim = 0.835
+2026-11-27T20:51:35.495907+00:00 srv          load:    - prompt with length     770, lcp =     371, f_keep = 0.482, f_sim = 0.517
+2026-11-27T20:51:35.495916+00:00 srv          load:  - found better prompt with f_keep = 0.782, f_sim = 0.835
+2026-11-27T20:51:35.499941+00:00 srv          load: slot 0: prompt cache restore took 4.07 ms
+2026-11-27T20:51:35.499958+00:00 srv        update:  - cache state: 1 prompts, 124.581 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:35.499971+00:00 srv        update:    - prompt 0x7770c0d150:     770 tokens, checkpoints:  1,   124.581 MiB
+2026-11-27T20:51:35.499981+00:00 srv  update_promp: prompt cache update took 8.98 ms
+2026-11-27T20:51:35.500056+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:35.500070+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:35.500080+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:35.500090+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:35.500100+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:35.500109+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:35.500118+00:00 slot launch_slot_: id  0 | task 264 | processing task, is_child = 0
+2026-11-27T20:51:35.500126+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:35.500137+00:00 slot   operator(): id  0 | task 264 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 717
+2026-11-27T20:51:35.500146+00:00 srv    operator(): checking checkpoint with [731, 731] against 599...
+2026-11-27T20:51:35.500155+00:00 slot   operator(): id  0 | task 264 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:35.500164+00:00 slot   operator(): id  0 | task 264 | erased invalidated context checkpoint (pos_min = 731, pos_max = 731, n_tokens = 732, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:35.500172+00:00 slot   operator(): id  0 | task 264 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:35.505908+00:00 slot   operator(): id  0 | task 264 | cached n_tokens = 713, memory_seq_rm [713, end)
+2026-11-27T20:51:35.506015+00:00 slot init_sampler: id  0 | task 264 | init sampler, took 0.15 ms, tokens: text = 717, total = 717
+2026-11-27T20:51:38.852155+00:00 slot create_check: id  0 | task 264 | created context checkpoint 1 of 32 (pos_min = 712, pos_max = 712, n_tokens = 713, size = 50.251 MiB)
+2026-11-27T20:51:40.573769+00:00 slot print_timing: id  0 | task 264 | prompt eval time =    3420.49 ms /   717 tokens (    4.77 ms per token,   209.62 tokens per second)
+2026-11-27T20:51:40.573866+00:00 slot print_timing: id  0 | task 264 |        eval time =    1652.97 ms /    31 tokens (   55.10 ms per token,    18.15 tokens per second)
+2026-11-27T20:51:40.573897+00:00 slot print_timing: id  0 | task 264 |       total time =    5073.45 ms /   748 tokens
+2026-11-27T20:51:40.573922+00:00 slot print_timing: id  0 | task 264 |    graphs reused =        259
+2026-11-27T20:51:40.573944+00:00 slot print_timing: id  0 | task 264 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:40.573973+00:00 slot      release: id  0 | task 264 | stop processing: n_tokens = 747, truncated = 0
+2026-11-27T20:51:40.573998+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:40.574097+00:00 [GIN] 2026/11/28 - 05:51:40 | 200 |    5.09s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:40.574228+00:00 time=2026-11-28T05:51:40.574+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:40.574259+00:00 time=2026-11-28T05:51:40.574+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:40.574312+00:00 time=2026-11-28T05:51:40.574+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:40.581059+00:00 time=2026-11-28T05:51:40.580+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:40.586272+00:00 time=2026-11-28T05:51:40.586+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3731
+2026-11-27T20:51:40.587144+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:40.589515+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.456 (371/814) > 0.100
+2026-11-27T20:51:40.589567+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:40.589590+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.456 (> 0.100 thold), f_keep = 0.497
+2026-11-27T20:51:40.589606+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:40.589624+00:00 srv   prompt_save:  - saving prompt with length 747, total state size = 73.612 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:40.594448+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 4.99 ms
+2026-11-27T20:51:40.594466+00:00 srv          load:  - looking for better prompt, base f_keep = 0.497, f_sim = 0.456
+2026-11-27T20:51:40.594479+00:00 srv          load:    - prompt with length     770, lcp =     443, f_keep = 0.575, f_sim = 0.544
+2026-11-27T20:51:40.594490+00:00 srv          load:    - prompt with length     747, lcp =     371, f_keep = 0.497, f_sim = 0.456
+2026-11-27T20:51:40.594502+00:00 srv          load:  - found better prompt with f_keep = 0.575, f_sim = 0.544
+2026-11-27T20:51:40.599168+00:00 srv          load: slot 0: prompt cache restore took 4.74 ms
+2026-11-27T20:51:40.599194+00:00 srv        update:  - cache state: 1 prompts, 123.862 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:40.599210+00:00 srv        update:    - prompt 0x7770c0d090:     747 tokens, checkpoints:  1,   123.862 MiB
+2026-11-27T20:51:40.599222+00:00 srv  update_promp: prompt cache update took 9.74 ms
+2026-11-27T20:51:40.599236+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:40.599247+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:40.599257+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:40.599267+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:40.599277+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:40.599286+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:40.599297+00:00 slot launch_slot_: id  0 | task 297 | processing task, is_child = 0
+2026-11-27T20:51:40.599307+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:40.599316+00:00 slot   operator(): id  0 | task 297 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 814
+2026-11-27T20:51:40.599326+00:00 srv    operator(): checking checkpoint with [737, 737] against 443...
+2026-11-27T20:51:40.599335+00:00 slot   operator(): id  0 | task 297 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:40.599344+00:00 slot   operator(): id  0 | task 297 | erased invalidated context checkpoint (pos_min = 737, pos_max = 737, n_tokens = 738, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:40.599353+00:00 slot   operator(): id  0 | task 297 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:40.606292+00:00 slot   operator(): id  0 | task 297 | cached n_tokens = 810, memory_seq_rm [810, end)
+2026-11-27T20:51:40.606407+00:00 slot init_sampler: id  0 | task 297 | init sampler, took 0.12 ms, tokens: text = 814, total = 814
+2026-11-27T20:51:44.406263+00:00 slot create_check: id  0 | task 297 | created context checkpoint 1 of 32 (pos_min = 809, pos_max = 809, n_tokens = 810, size = 50.251 MiB)
+2026-11-27T20:51:46.020005+00:00 slot print_timing: id  0 | task 297 | prompt eval time =    3879.97 ms /   814 tokens (    4.77 ms per token,   209.80 tokens per second)
+2026-11-27T20:51:46.020107+00:00 slot print_timing: id  0 | task 297 |        eval time =    1540.49 ms /    28 tokens (   57.06 ms per token,    17.53 tokens per second)
+2026-11-27T20:51:46.020138+00:00 slot print_timing: id  0 | task 297 |       total time =    5420.46 ms /   842 tokens
+2026-11-27T20:51:46.020164+00:00 slot print_timing: id  0 | task 297 |    graphs reused =        285
+2026-11-27T20:51:46.020200+00:00 slot print_timing: id  0 | task 297 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:46.020232+00:00 slot      release: id  0 | task 297 | stop processing: n_tokens = 841, truncated = 0
+2026-11-27T20:51:46.020255+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:46.020334+00:00 [GIN] 2026/11/28 - 05:51:46 | 200 |    5.43s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:46.020438+00:00 time=2026-11-28T05:51:46.020+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:46.020470+00:00 time=2026-11-28T05:51:46.020+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:46.020494+00:00 time=2026-11-28T05:51:46.020+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:46.028625+00:00 time=2026-11-28T05:51:46.028+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:46.032986+00:00 time=2026-11-28T05:51:46.032+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3581
+2026-11-27T20:51:46.033711+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:46.036090+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.563 (443/787) > 0.100
+2026-11-27T20:51:46.036138+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:46.036161+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.563 (> 0.100 thold), f_keep = 0.527
+2026-11-27T20:51:46.036182+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:46.036198+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:46.036212+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:46.036227+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:46.036240+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:46.036253+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:46.036266+00:00 slot launch_slot_: id  0 | task 327 | processing task, is_child = 0
+2026-11-27T20:51:46.036279+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:46.036294+00:00 slot   operator(): id  0 | task 327 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 787
+2026-11-27T20:51:46.036306+00:00 srv    operator(): checking checkpoint with [809, 809] against 443...
+2026-11-27T20:51:46.036320+00:00 slot   operator(): id  0 | task 327 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:46.036334+00:00 slot   operator(): id  0 | task 327 | erased invalidated context checkpoint (pos_min = 809, pos_max = 809, n_tokens = 810, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:46.036346+00:00 slot   operator(): id  0 | task 327 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:46.044187+00:00 slot   operator(): id  0 | task 327 | cached n_tokens = 783, memory_seq_rm [783, end)
+2026-11-27T20:51:46.044317+00:00 slot init_sampler: id  0 | task 327 | init sampler, took 0.14 ms, tokens: text = 787, total = 787
+2026-11-27T20:51:49.713196+00:00 slot create_check: id  0 | task 327 | created context checkpoint 1 of 32 (pos_min = 782, pos_max = 782, n_tokens = 783, size = 50.251 MiB)
+2026-11-27T20:51:51.313223+00:00 slot print_timing: id  0 | task 327 | prompt eval time =    3746.68 ms /   787 tokens (    4.76 ms per token,   210.05 tokens per second)
+2026-11-27T20:51:51.313330+00:00 slot print_timing: id  0 | task 327 |        eval time =    1530.07 ms /    28 tokens (   56.67 ms per token,    17.65 tokens per second)
+2026-11-27T20:51:51.313366+00:00 slot print_timing: id  0 | task 327 |       total time =    5276.75 ms /   815 tokens
+2026-11-27T20:51:51.313396+00:00 slot print_timing: id  0 | task 327 |    graphs reused =        311
+2026-11-27T20:51:51.313423+00:00 slot print_timing: id  0 | task 327 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:51.313458+00:00 slot      release: id  0 | task 327 | stop processing: n_tokens = 814, truncated = 0
+2026-11-27T20:51:51.313484+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:51.313512+00:00 [GIN] 2026/11/28 - 05:51:51 | 200 |    5.28s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:51.313640+00:00 time=2026-11-28T05:51:51.313+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:51.313687+00:00 time=2026-11-28T05:51:51.313+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:51.313717+00:00 time=2026-11-28T05:51:51.313+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:51.320052+00:00 time=2026-11-28T05:51:51.319+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:51.325317+00:00 time=2026-11-28T05:51:51.325+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3455
+2026-11-27T20:51:51.326444+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:51.329041+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.487 (371/762) > 0.100
+2026-11-27T20:51:51.329089+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:51.329115+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.487 (> 0.100 thold), f_keep = 0.456
+2026-11-27T20:51:51.329134+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:51.329155+00:00 srv   prompt_save:  - saving prompt with length 814, total state size = 75.707 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:51.339727+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 10.72 ms
+2026-11-27T20:51:51.339763+00:00 srv          load:  - looking for better prompt, base f_keep = 0.456, f_sim = 0.487
+2026-11-27T20:51:51.339782+00:00 srv          load:    - prompt with length     747, lcp =     599, f_keep = 0.802, f_sim = 0.786
+2026-11-27T20:51:51.339796+00:00 srv          load:    - prompt with length     814, lcp =     371, f_keep = 0.456, f_sim = 0.487
+2026-11-27T20:51:51.339809+00:00 srv          load:  - found better prompt with f_keep = 0.802, f_sim = 0.786
+2026-11-27T20:51:51.344228+00:00 srv          load: slot 0: prompt cache restore took 4.56 ms
+2026-11-27T20:51:51.344253+00:00 srv        update:  - cache state: 1 prompts, 125.957 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:51.344270+00:00 srv        update:    - prompt 0x7770c0d150:     814 tokens, checkpoints:  1,   125.957 MiB
+2026-11-27T20:51:51.344283+00:00 srv  update_promp: prompt cache update took 15.30 ms
+2026-11-27T20:51:51.344323+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:51.344336+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:51.344347+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:51.344358+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:51.344368+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:51.344378+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:51.344388+00:00 slot launch_slot_: id  0 | task 357 | processing task, is_child = 0
+2026-11-27T20:51:51.344398+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:51.344409+00:00 slot   operator(): id  0 | task 357 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 762
+2026-11-27T20:51:51.344419+00:00 srv    operator(): checking checkpoint with [712, 712] against 599...
+2026-11-27T20:51:51.344429+00:00 slot   operator(): id  0 | task 357 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:51.344442+00:00 slot   operator(): id  0 | task 357 | erased invalidated context checkpoint (pos_min = 712, pos_max = 712, n_tokens = 713, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:51.344451+00:00 slot   operator(): id  0 | task 357 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:51.350298+00:00 slot   operator(): id  0 | task 357 | cached n_tokens = 758, memory_seq_rm [758, end)
+2026-11-27T20:51:51.350434+00:00 slot init_sampler: id  0 | task 357 | init sampler, took 0.15 ms, tokens: text = 762, total = 762
+2026-11-27T20:51:54.907543+00:00 slot create_check: id  0 | task 357 | created context checkpoint 1 of 32 (pos_min = 757, pos_max = 757, n_tokens = 758, size = 50.251 MiB)
+2026-11-27T20:51:56.492783+00:00 slot print_timing: id  0 | task 357 | prompt eval time =    3632.49 ms /   762 tokens (    4.77 ms per token,   209.77 tokens per second)
+2026-11-27T20:51:56.492871+00:00 slot print_timing: id  0 | task 357 |        eval time =    1515.69 ms /    28 tokens (   56.14 ms per token,    17.81 tokens per second)
+2026-11-27T20:51:56.492899+00:00 slot print_timing: id  0 | task 357 |       total time =    5148.18 ms /   790 tokens
+2026-11-27T20:51:56.492927+00:00 slot print_timing: id  0 | task 357 |    graphs reused =        336
+2026-11-27T20:51:56.492954+00:00 slot print_timing: id  0 | task 357 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:51:56.492989+00:00 slot      release: id  0 | task 357 | stop processing: n_tokens = 789, truncated = 0
+2026-11-27T20:51:56.493011+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:51:56.493036+00:00 [GIN] 2026/11/28 - 05:51:56 | 200 |    5.17s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:51:56.493200+00:00 time=2026-11-28T05:51:56.493+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:56.493243+00:00 time=2026-11-28T05:51:56.493+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:51:56.493269+00:00 time=2026-11-28T05:51:56.493+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:51:56.500509+00:00 time=2026-11-28T05:51:56.500+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:51:56.504481+00:00 time=2026-11-28T05:51:56.504+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3556
+2026-11-27T20:51:56.505447+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:51:56.507631+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.486 (371/763) > 0.100
+2026-11-27T20:51:56.507673+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:51:56.507695+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.486 (> 0.100 thold), f_keep = 0.470
+2026-11-27T20:51:56.507712+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:51:56.507730+00:00 srv   prompt_save:  - saving prompt with length 789, total state size = 74.925 MiB (draft: 0.000 MiB)
+2026-11-27T20:51:56.511702+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 4.09 ms
+2026-11-27T20:51:56.511728+00:00 srv          load:  - looking for better prompt, base f_keep = 0.470, f_sim = 0.486
+2026-11-27T20:51:56.511748+00:00 srv          load:    - prompt with length     814, lcp =     443, f_keep = 0.544, f_sim = 0.581
+2026-11-27T20:51:56.511763+00:00 srv          load:    - prompt with length     789, lcp =     371, f_keep = 0.470, f_sim = 0.486
+2026-11-27T20:51:56.511777+00:00 srv          load:  - found better prompt with f_keep = 0.544, f_sim = 0.581
+2026-11-27T20:51:56.519811+00:00 srv          load: slot 0: prompt cache restore took 8.09 ms
+2026-11-27T20:51:56.519843+00:00 srv        update:  - cache state: 1 prompts, 125.176 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:51:56.519861+00:00 srv        update:    - prompt 0x7770c0d090:     789 tokens, checkpoints:  1,   125.176 MiB
+2026-11-27T20:51:56.519880+00:00 srv  update_promp: prompt cache update took 12.20 ms
+2026-11-27T20:51:56.519925+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:51:56.519941+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:51:56.519953+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:51:56.519965+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:51:56.519976+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:51:56.519988+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:51:56.520004+00:00 slot launch_slot_: id  0 | task 387 | processing task, is_child = 0
+2026-11-27T20:51:56.520015+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:51:56.520027+00:00 slot   operator(): id  0 | task 387 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 763
+2026-11-27T20:51:56.520038+00:00 srv    operator(): checking checkpoint with [782, 782] against 443...
+2026-11-27T20:51:56.520049+00:00 slot   operator(): id  0 | task 387 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:51:56.520061+00:00 slot   operator(): id  0 | task 387 | erased invalidated context checkpoint (pos_min = 782, pos_max = 782, n_tokens = 783, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:51:56.520071+00:00 slot   operator(): id  0 | task 387 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:51:56.526066+00:00 slot   operator(): id  0 | task 387 | cached n_tokens = 759, memory_seq_rm [759, end)
+2026-11-27T20:51:56.526196+00:00 slot init_sampler: id  0 | task 387 | init sampler, took 0.15 ms, tokens: text = 763, total = 763
+2026-11-27T20:52:00.115236+00:00 slot create_check: id  0 | task 387 | created context checkpoint 1 of 32 (pos_min = 758, pos_max = 758, n_tokens = 759, size = 50.251 MiB)
+2026-11-27T20:52:01.704585+00:00 slot print_timing: id  0 | task 387 | prompt eval time =    3665.31 ms /   763 tokens (    4.80 ms per token,   208.17 tokens per second)
+2026-11-27T20:52:01.704679+00:00 slot print_timing: id  0 | task 387 |        eval time =    1519.11 ms /    28 tokens (   56.26 ms per token,    17.77 tokens per second)
+2026-11-27T20:52:01.704708+00:00 slot print_timing: id  0 | task 387 |       total time =    5184.42 ms /   791 tokens
+2026-11-27T20:52:01.704733+00:00 slot print_timing: id  0 | task 387 |    graphs reused =        361
+2026-11-27T20:52:01.704753+00:00 slot print_timing: id  0 | task 387 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:01.704777+00:00 slot      release: id  0 | task 387 | stop processing: n_tokens = 790, truncated = 0
+2026-11-27T20:52:01.704797+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:01.704829+00:00 [GIN] 2026/11/28 - 05:52:01 | 200 |     5.2s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:01.704943+00:00 time=2026-11-28T05:52:01.704+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:01.704973+00:00 time=2026-11-28T05:52:01.704+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:01.704995+00:00 time=2026-11-28T05:52:01.704+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:01.710394+00:00 time=2026-11-28T05:52:01.710+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:01.713998+00:00 time=2026-11-28T05:52:01.713+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3406
+2026-11-27T20:52:01.714615+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:01.716234+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.602 (443/736) > 0.100
+2026-11-27T20:52:01.716254+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:01.716270+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.602 (> 0.100 thold), f_keep = 0.561
+2026-11-27T20:52:01.716287+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:01.716468+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:01.716483+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:01.716497+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:01.716510+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:01.716523+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:01.716535+00:00 slot launch_slot_: id  0 | task 417 | processing task, is_child = 0
+2026-11-27T20:52:01.716547+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:01.716559+00:00 slot   operator(): id  0 | task 417 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 736
+2026-11-27T20:52:01.716572+00:00 srv    operator(): checking checkpoint with [758, 758] against 443...
+2026-11-27T20:52:01.716584+00:00 slot   operator(): id  0 | task 417 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:01.716597+00:00 slot   operator(): id  0 | task 417 | erased invalidated context checkpoint (pos_min = 758, pos_max = 758, n_tokens = 759, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:01.716609+00:00 slot   operator(): id  0 | task 417 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:01.722998+00:00 slot   operator(): id  0 | task 417 | cached n_tokens = 732, memory_seq_rm [732, end)
+2026-11-27T20:52:01.723146+00:00 slot init_sampler: id  0 | task 417 | init sampler, took 0.14 ms, tokens: text = 736, total = 736
+2026-11-27T20:52:05.224350+00:00 slot create_check: id  0 | task 417 | created context checkpoint 1 of 32 (pos_min = 731, pos_max = 731, n_tokens = 732, size = 50.251 MiB)
+2026-11-27T20:52:06.798633+00:00 slot print_timing: id  0 | task 417 | prompt eval time =    3579.19 ms /   736 tokens (    4.86 ms per token,   205.63 tokens per second)
+2026-11-27T20:52:06.798740+00:00 slot print_timing: id  0 | task 417 |        eval time =    1502.79 ms /    28 tokens (   55.66 ms per token,    17.97 tokens per second)
+2026-11-27T20:52:06.798777+00:00 slot print_timing: id  0 | task 417 |       total time =    5081.98 ms /   764 tokens
+2026-11-27T20:52:06.798808+00:00 slot print_timing: id  0 | task 417 |    graphs reused =        387
+2026-11-27T20:52:06.798836+00:00 slot print_timing: id  0 | task 417 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:06.798870+00:00 slot      release: id  0 | task 417 | stop processing: n_tokens = 763, truncated = 0
+2026-11-27T20:52:06.798898+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:06.798988+00:00 [GIN] 2026/11/28 - 05:52:06 | 200 |    5.08s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:06.799095+00:00 time=2026-11-28T05:52:06.798+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:06.799133+00:00 time=2026-11-28T05:52:06.799+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:06.799161+00:00 time=2026-11-28T05:52:06.799+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:06.806552+00:00 time=2026-11-28T05:52:06.806+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:06.810925+00:00 time=2026-11-28T05:52:06.810+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3280
+2026-11-27T20:52:06.811509+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:06.813786+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.522 (371/711) > 0.100
+2026-11-27T20:52:06.813910+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:06.813956+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.522 (> 0.100 thold), f_keep = 0.486
+2026-11-27T20:52:06.813984+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:52:06.814009+00:00 srv   prompt_save:  - saving prompt with length 763, total state size = 74.112 MiB (draft: 0.000 MiB)
+2026-11-27T20:52:06.818858+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 5.15 ms
+2026-11-27T20:52:06.818892+00:00 srv          load:  - looking for better prompt, base f_keep = 0.486, f_sim = 0.522
+2026-11-27T20:52:06.818911+00:00 srv          load:    - prompt with length     789, lcp =     599, f_keep = 0.759, f_sim = 0.842
+2026-11-27T20:52:06.818927+00:00 srv          load:    - prompt with length     763, lcp =     371, f_keep = 0.486, f_sim = 0.522
+2026-11-27T20:52:06.818941+00:00 srv          load:  - found better prompt with f_keep = 0.759, f_sim = 0.842
+2026-11-27T20:52:06.823569+00:00 srv          load: slot 0: prompt cache restore took 4.75 ms
+2026-11-27T20:52:06.823585+00:00 srv        update:  - cache state: 1 prompts, 124.363 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:52:06.823598+00:00 srv        update:    - prompt 0x7770c0d150:     763 tokens, checkpoints:  1,   124.363 MiB
+2026-11-27T20:52:06.823610+00:00 srv  update_promp: prompt cache update took 9.92 ms
+2026-11-27T20:52:06.823624+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:06.823704+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:06.823734+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:06.823753+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:06.823768+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:06.823781+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:06.823793+00:00 slot launch_slot_: id  0 | task 447 | processing task, is_child = 0
+2026-11-27T20:52:06.823805+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:06.823817+00:00 slot   operator(): id  0 | task 447 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 711
+2026-11-27T20:52:06.823830+00:00 srv    operator(): checking checkpoint with [757, 757] against 599...
+2026-11-27T20:52:06.823842+00:00 slot   operator(): id  0 | task 447 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:06.823854+00:00 slot   operator(): id  0 | task 447 | erased invalidated context checkpoint (pos_min = 757, pos_max = 757, n_tokens = 758, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:06.823865+00:00 slot   operator(): id  0 | task 447 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:06.830010+00:00 slot   operator(): id  0 | task 447 | cached n_tokens = 707, memory_seq_rm [707, end)
+2026-11-27T20:52:06.830135+00:00 slot init_sampler: id  0 | task 447 | init sampler, took 0.11 ms, tokens: text = 711, total = 711
+2026-11-27T20:52:10.307402+00:00 slot create_check: id  0 | task 447 | created context checkpoint 1 of 32 (pos_min = 706, pos_max = 706, n_tokens = 707, size = 50.251 MiB)
+2026-11-27T20:52:11.899576+00:00 slot print_timing: id  0 | task 447 | prompt eval time =    3554.12 ms /   711 tokens (    5.00 ms per token,   200.05 tokens per second)
+2026-11-27T20:52:11.899673+00:00 slot print_timing: id  0 | task 447 |        eval time =    1521.37 ms /    28 tokens (   56.35 ms per token,    17.75 tokens per second)
+2026-11-27T20:52:11.899704+00:00 slot print_timing: id  0 | task 447 |       total time =    5075.49 ms /   739 tokens
+2026-11-27T20:52:11.899737+00:00 slot print_timing: id  0 | task 447 |    graphs reused =        413
+2026-11-27T20:52:11.899764+00:00 slot print_timing: id  0 | task 447 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:11.899796+00:00 slot      release: id  0 | task 447 | stop processing: n_tokens = 738, truncated = 0
+2026-11-27T20:52:11.899822+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:11.899879+00:00 [GIN] 2026/11/28 - 05:52:11 | 200 |    5.09s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:11.900004+00:00 time=2026-11-28T05:52:11.899+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:11.900037+00:00 time=2026-11-28T05:52:11.899+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:11.900074+00:00 time=2026-11-28T05:52:11.900+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:11.905969+00:00 time=2026-11-28T05:52:11.905+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:11.911160+00:00 time=2026-11-28T05:52:11.911+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3627
+2026-11-27T20:52:11.911996+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:11.913993+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.477 (371/777) > 0.100
+2026-11-27T20:52:11.914065+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:11.914104+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.477 (> 0.100 thold), f_keep = 0.503
+2026-11-27T20:52:11.914137+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:11.914175+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:11.914201+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:11.914225+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:11.914243+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:11.914261+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:11.914277+00:00 slot launch_slot_: id  0 | task 477 | processing task, is_child = 0
+2026-11-27T20:52:11.914293+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:11.914310+00:00 slot   operator(): id  0 | task 477 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 777
+2026-11-27T20:52:11.914326+00:00 srv    operator(): checking checkpoint with [706, 706] against 371...
+2026-11-27T20:52:11.914342+00:00 slot   operator(): id  0 | task 477 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:11.914360+00:00 slot   operator(): id  0 | task 477 | erased invalidated context checkpoint (pos_min = 706, pos_max = 706, n_tokens = 707, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:11.914376+00:00 slot   operator(): id  0 | task 477 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:11.923061+00:00 slot   operator(): id  0 | task 477 | cached n_tokens = 773, memory_seq_rm [773, end)
+2026-11-27T20:52:11.923106+00:00 slot init_sampler: id  0 | task 477 | init sampler, took 0.16 ms, tokens: text = 777, total = 777
+2026-11-27T20:52:15.734538+00:00 slot create_check: id  0 | task 477 | created context checkpoint 1 of 32 (pos_min = 772, pos_max = 772, n_tokens = 773, size = 50.251 MiB)
+2026-11-27T20:52:17.513214+00:00 slot print_timing: id  0 | task 477 | prompt eval time =    3893.83 ms /   777 tokens (    5.01 ms per token,   199.55 tokens per second)
+2026-11-27T20:52:17.513330+00:00 slot print_timing: id  0 | task 477 |        eval time =    1705.03 ms /    31 tokens (   56.83 ms per token,    17.60 tokens per second)
+2026-11-27T20:52:17.513367+00:00 slot print_timing: id  0 | task 477 |       total time =    5598.86 ms /   808 tokens
+2026-11-27T20:52:17.513395+00:00 slot print_timing: id  0 | task 477 |    graphs reused =        442
+2026-11-27T20:52:17.513421+00:00 slot print_timing: id  0 | task 477 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:17.513457+00:00 slot      release: id  0 | task 477 | stop processing: n_tokens = 807, truncated = 0
+2026-11-27T20:52:17.513483+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:17.513565+00:00 [GIN] 2026/11/28 - 05:52:17 | 200 |     5.6s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:17.513674+00:00 time=2026-11-28T05:52:17.513+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:17.513709+00:00 time=2026-11-28T05:52:17.513+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:17.513738+00:00 time=2026-11-28T05:52:17.513+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:17.520150+00:00 time=2026-11-28T05:52:17.519+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:17.525539+00:00 time=2026-11-28T05:52:17.525+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3477
+2026-11-27T20:52:17.526300+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:17.528978+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.591 (443/750) > 0.100
+2026-11-27T20:52:17.529030+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:17.529056+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.591 (> 0.100 thold), f_keep = 0.549
+2026-11-27T20:52:17.529078+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:17.529096+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:17.529112+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:17.529127+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:17.529143+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:17.529158+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:17.529175+00:00 slot launch_slot_: id  0 | task 510 | processing task, is_child = 0
+2026-11-27T20:52:17.529189+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:17.529203+00:00 slot   operator(): id  0 | task 510 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 750
+2026-11-27T20:52:17.529217+00:00 srv    operator(): checking checkpoint with [772, 772] against 443...
+2026-11-27T20:52:17.529231+00:00 slot   operator(): id  0 | task 510 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:17.529246+00:00 slot   operator(): id  0 | task 510 | erased invalidated context checkpoint (pos_min = 772, pos_max = 772, n_tokens = 773, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:17.529260+00:00 slot   operator(): id  0 | task 510 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:17.536940+00:00 slot   operator(): id  0 | task 510 | cached n_tokens = 746, memory_seq_rm [746, end)
+2026-11-27T20:52:17.537060+00:00 slot init_sampler: id  0 | task 510 | init sampler, took 0.15 ms, tokens: text = 750, total = 750
+2026-11-27T20:52:21.210419+00:00 slot create_check: id  0 | task 510 | created context checkpoint 1 of 32 (pos_min = 745, pos_max = 745, n_tokens = 746, size = 50.251 MiB)
+2026-11-27T20:52:22.997555+00:00 slot print_timing: id  0 | task 510 | prompt eval time =    3755.66 ms /   750 tokens (    5.01 ms per token,   199.70 tokens per second)
+2026-11-27T20:52:22.997675+00:00 slot print_timing: id  0 | task 510 |        eval time =    1712.55 ms /    31 tokens (   57.08 ms per token,    17.52 tokens per second)
+2026-11-27T20:52:22.997750+00:00 slot print_timing: id  0 | task 510 |       total time =    5468.20 ms /   781 tokens
+2026-11-27T20:52:22.997800+00:00 slot print_timing: id  0 | task 510 |    graphs reused =        470
+2026-11-27T20:52:22.997832+00:00 slot print_timing: id  0 | task 510 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:22.997867+00:00 slot      release: id  0 | task 510 | stop processing: n_tokens = 780, truncated = 0
+2026-11-27T20:52:22.997894+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:22.997923+00:00 [GIN] 2026/11/28 - 05:52:22 | 200 |    5.47s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:22.998039+00:00 time=2026-11-28T05:52:22.997+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:22.998084+00:00 time=2026-11-28T05:52:22.998+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:22.998115+00:00 time=2026-11-28T05:52:22.998+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:23.004031+00:00 time=2026-11-28T05:52:23.003+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:23.009138+00:00 time=2026-11-28T05:52:23.009+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3351
+2026-11-27T20:52:23.009883+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:23.012512+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.512 (371/725) > 0.100
+2026-11-27T20:52:23.012565+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:23.012593+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.512 (> 0.100 thold), f_keep = 0.476
+2026-11-27T20:52:23.012613+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:52:23.012634+00:00 srv   prompt_save:  - saving prompt with length 780, total state size = 74.644 MiB (draft: 0.000 MiB)
+2026-11-27T20:52:23.017683+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 5.19 ms
+2026-11-27T20:52:23.017720+00:00 srv          load:  - looking for better prompt, base f_keep = 0.476, f_sim = 0.512
+2026-11-27T20:52:23.017740+00:00 srv          load:    - prompt with length     763, lcp =     371, f_keep = 0.486, f_sim = 0.512
+2026-11-27T20:52:23.017757+00:00 srv          load:    - prompt with length     780, lcp =     371, f_keep = 0.476, f_sim = 0.512
+2026-11-27T20:52:23.017772+00:00 srv        update:  - cache state: 2 prompts, 249.257 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:52:23.017786+00:00 srv        update:    - prompt 0x7770c0d150:     763 tokens, checkpoints:  1,   124.363 MiB
+2026-11-27T20:52:23.017799+00:00 srv        update:    - prompt 0x7770c0d210:     780 tokens, checkpoints:  1,   124.894 MiB
+2026-11-27T20:52:23.017813+00:00 srv  update_promp: prompt cache update took 5.21 ms
+2026-11-27T20:52:23.017829+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:23.017843+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:23.017856+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:23.017869+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:23.017883+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:23.017896+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:23.017908+00:00 slot launch_slot_: id  0 | task 543 | processing task, is_child = 0
+2026-11-27T20:52:23.017921+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:23.017933+00:00 slot   operator(): id  0 | task 543 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 725
+2026-11-27T20:52:23.017946+00:00 srv    operator(): checking checkpoint with [745, 745] against 371...
+2026-11-27T20:52:23.017959+00:00 slot   operator(): id  0 | task 543 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:23.017973+00:00 slot   operator(): id  0 | task 543 | erased invalidated context checkpoint (pos_min = 745, pos_max = 745, n_tokens = 746, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:23.017985+00:00 slot   operator(): id  0 | task 543 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:23.024541+00:00 slot   operator(): id  0 | task 543 | cached n_tokens = 721, memory_seq_rm [721, end)
+2026-11-27T20:52:23.024680+00:00 slot init_sampler: id  0 | task 543 | init sampler, took 0.12 ms, tokens: text = 725, total = 725
+2026-11-27T20:52:26.551302+00:00 slot create_check: id  0 | task 543 | created context checkpoint 1 of 32 (pos_min = 720, pos_max = 720, n_tokens = 721, size = 50.251 MiB)
+2026-11-27T20:52:28.193528+00:00 slot print_timing: id  0 | task 543 | prompt eval time =    3603.70 ms /   725 tokens (    4.97 ms per token,   201.18 tokens per second)
+2026-11-27T20:52:28.193619+00:00 slot print_timing: id  0 | task 543 |        eval time =    1571.78 ms /    29 tokens (   56.13 ms per token,    17.81 tokens per second)
+2026-11-27T20:52:28.193649+00:00 slot print_timing: id  0 | task 543 |       total time =    5175.48 ms /   754 tokens
+2026-11-27T20:52:28.193677+00:00 slot print_timing: id  0 | task 543 |    graphs reused =        497
+2026-11-27T20:52:28.193704+00:00 slot print_timing: id  0 | task 543 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:28.193734+00:00 slot      release: id  0 | task 543 | stop processing: n_tokens = 753, truncated = 0
+2026-11-27T20:52:28.193759+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:28.193821+00:00 [GIN] 2026/11/28 - 05:52:28 | 200 |    5.19s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:28.193948+00:00 time=2026-11-28T05:52:28.193+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:28.193980+00:00 time=2026-11-28T05:52:28.193+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:28.194010+00:00 time=2026-11-28T05:52:28.193+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:28.201097+00:00 time=2026-11-28T05:52:28.200+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:28.205713+00:00 time=2026-11-28T05:52:28.205+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3621
+2026-11-27T20:52:28.206758+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:28.209193+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.477 (371/778) > 0.100
+2026-11-27T20:52:28.209239+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:28.209266+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.477 (> 0.100 thold), f_keep = 0.493
+2026-11-27T20:52:28.209284+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:52:28.209305+00:00 srv   prompt_save:  - saving prompt with length 753, total state size = 73.799 MiB (draft: 0.000 MiB)
+2026-11-27T20:52:28.212276+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 3.10 ms
+2026-11-27T20:52:28.212330+00:00 srv          load:  - looking for better prompt, base f_keep = 0.493, f_sim = 0.477
+2026-11-27T20:52:28.212353+00:00 srv          load:    - prompt with length     763, lcp =     443, f_keep = 0.581, f_sim = 0.569
+2026-11-27T20:52:28.212372+00:00 srv          load:    - prompt with length     780, lcp =     443, f_keep = 0.568, f_sim = 0.569
+2026-11-27T20:52:28.212388+00:00 srv          load:    - prompt with length     753, lcp =     371, f_keep = 0.493, f_sim = 0.477
+2026-11-27T20:52:28.212405+00:00 srv          load:  - found better prompt with f_keep = 0.581, f_sim = 0.569
+2026-11-27T20:52:28.217019+00:00 srv          load: slot 0: prompt cache restore took 4.80 ms
+2026-11-27T20:52:28.217036+00:00 srv        update:  - cache state: 2 prompts, 248.944 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:52:28.217050+00:00 srv        update:    - prompt 0x7770c0d210:     780 tokens, checkpoints:  1,   124.894 MiB
+2026-11-27T20:52:28.217062+00:00 srv        update:    - prompt 0x7770c0d2d0:     753 tokens, checkpoints:  1,   124.050 MiB
+2026-11-27T20:52:28.217074+00:00 srv  update_promp: prompt cache update took 7.92 ms
+2026-11-27T20:52:28.217087+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:28.217145+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:28.217157+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:28.217169+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:28.217180+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:28.217192+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:28.217202+00:00 slot launch_slot_: id  0 | task 574 | processing task, is_child = 0
+2026-11-27T20:52:28.217213+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:28.217223+00:00 slot   operator(): id  0 | task 574 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 778
+2026-11-27T20:52:28.217239+00:00 srv    operator(): checking checkpoint with [731, 731] against 443...
+2026-11-27T20:52:28.217250+00:00 slot   operator(): id  0 | task 574 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:28.217262+00:00 slot   operator(): id  0 | task 574 | erased invalidated context checkpoint (pos_min = 731, pos_max = 731, n_tokens = 732, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:28.217273+00:00 slot   operator(): id  0 | task 574 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:28.224067+00:00 slot   operator(): id  0 | task 574 | cached n_tokens = 774, memory_seq_rm [774, end)
+2026-11-27T20:52:28.224188+00:00 slot init_sampler: id  0 | task 574 | init sampler, took 0.15 ms, tokens: text = 778, total = 778
+2026-11-27T20:52:32.073317+00:00 slot create_check: id  0 | task 574 | created context checkpoint 1 of 32 (pos_min = 773, pos_max = 773, n_tokens = 774, size = 50.251 MiB)
+2026-11-27T20:52:33.791204+00:00 slot print_timing: id  0 | task 574 | prompt eval time =    3931.47 ms /   778 tokens (    5.05 ms per token,   197.89 tokens per second)
+2026-11-27T20:52:33.791249+00:00 slot print_timing: id  0 | task 574 |        eval time =    1642.52 ms /    30 tokens (   56.64 ms per token,    17.66 tokens per second)
+2026-11-27T20:52:33.791272+00:00 slot print_timing: id  0 | task 574 |       total time =    5573.98 ms /   808 tokens
+2026-11-27T20:52:33.791291+00:00 slot print_timing: id  0 | task 574 |    graphs reused =        525
+2026-11-27T20:52:33.791309+00:00 slot print_timing: id  0 | task 574 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:33.791328+00:00 slot      release: id  0 | task 574 | stop processing: n_tokens = 807, truncated = 0
+2026-11-27T20:52:33.791345+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:33.791483+00:00 [GIN] 2026/11/28 - 05:52:33 | 200 |    5.59s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:33.791548+00:00 time=2026-11-28T05:52:33.791+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:33.791576+00:00 time=2026-11-28T05:52:33.791+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:33.791596+00:00 time=2026-11-28T05:52:33.791+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:33.795841+00:00 time=2026-11-28T05:52:33.795+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:33.799198+00:00 time=2026-11-28T05:52:33.799+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3471
+2026-11-27T20:52:33.799826+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:33.801299+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.590 (443/751) > 0.100
+2026-11-27T20:52:33.801324+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:33.801339+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.590 (> 0.100 thold), f_keep = 0.549
+2026-11-27T20:52:33.801355+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:33.801408+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:33.801421+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:33.801433+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:33.801445+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:33.801456+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:33.801467+00:00 slot launch_slot_: id  0 | task 606 | processing task, is_child = 0
+2026-11-27T20:52:33.801477+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:33.801488+00:00 slot   operator(): id  0 | task 606 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 751
+2026-11-27T20:52:33.801500+00:00 srv    operator(): checking checkpoint with [773, 773] against 443...
+2026-11-27T20:52:33.801510+00:00 slot   operator(): id  0 | task 606 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:33.801522+00:00 slot   operator(): id  0 | task 606 | erased invalidated context checkpoint (pos_min = 773, pos_max = 773, n_tokens = 774, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:33.801532+00:00 slot   operator(): id  0 | task 606 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:33.807514+00:00 slot   operator(): id  0 | task 606 | cached n_tokens = 747, memory_seq_rm [747, end)
+2026-11-27T20:52:33.807631+00:00 slot init_sampler: id  0 | task 606 | init sampler, took 0.16 ms, tokens: text = 751, total = 751
+2026-11-27T20:52:37.507136+00:00 slot create_check: id  0 | task 606 | created context checkpoint 1 of 32 (pos_min = 746, pos_max = 746, n_tokens = 747, size = 50.251 MiB)
+2026-11-27T20:52:39.212695+00:00 slot print_timing: id  0 | task 606 | prompt eval time =    3776.88 ms /   751 tokens (    5.03 ms per token,   198.84 tokens per second)
+2026-11-27T20:52:39.212782+00:00 slot print_timing: id  0 | task 606 |        eval time =    1634.13 ms /    30 tokens (   56.35 ms per token,    17.75 tokens per second)
+2026-11-27T20:52:39.212809+00:00 slot print_timing: id  0 | task 606 |       total time =    5411.01 ms /   781 tokens
+2026-11-27T20:52:39.212834+00:00 slot print_timing: id  0 | task 606 |    graphs reused =        552
+2026-11-27T20:52:39.212859+00:00 slot print_timing: id  0 | task 606 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:39.212889+00:00 slot      release: id  0 | task 606 | stop processing: n_tokens = 780, truncated = 0
+2026-11-27T20:52:39.212911+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:39.212965+00:00 [GIN] 2026/11/28 - 05:52:39 | 200 |    5.41s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:39.213107+00:00 time=2026-11-28T05:52:39.212+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:39.213145+00:00 time=2026-11-28T05:52:39.213+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:39.213173+00:00 time=2026-11-28T05:52:39.213+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:39.218819+00:00 time=2026-11-28T05:52:39.218+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:39.223612+00:00 time=2026-11-28T05:52:39.223+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3345
+2026-11-27T20:52:39.224403+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:39.226083+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.511 (371/726) > 0.100
+2026-11-27T20:52:39.226115+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:39.226135+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.511 (> 0.100 thold), f_keep = 0.476
+2026-11-27T20:52:39.226152+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:52:39.226181+00:00 srv   prompt_save:  - saving prompt with length 780, total state size = 74.644 MiB (draft: 0.000 MiB)
+2026-11-27T20:52:39.236554+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 10.39 ms
+2026-11-27T20:52:39.236584+00:00 srv          load:  - looking for better prompt, base f_keep = 0.476, f_sim = 0.511
+2026-11-27T20:52:39.236599+00:00 srv          load:    - prompt with length     780, lcp =     371, f_keep = 0.476, f_sim = 0.511
+2026-11-27T20:52:39.236611+00:00 srv          load:    - prompt with length     753, lcp =     599, f_keep = 0.795, f_sim = 0.825
+2026-11-27T20:52:39.236623+00:00 srv          load:    - prompt with length     780, lcp =     371, f_keep = 0.476, f_sim = 0.511
+2026-11-27T20:52:39.236634+00:00 srv          load:  - found better prompt with f_keep = 0.795, f_sim = 0.825
+2026-11-27T20:52:39.241360+00:00 srv          load: slot 0: prompt cache restore took 4.87 ms
+2026-11-27T20:52:39.241386+00:00 srv        update:  - cache state: 2 prompts, 249.788 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:52:39.241401+00:00 srv        update:    - prompt 0x7770c0d210:     780 tokens, checkpoints:  1,   124.894 MiB
+2026-11-27T20:52:39.241413+00:00 srv        update:    - prompt 0x7770c0cf10:     780 tokens, checkpoints:  1,   124.894 MiB
+2026-11-27T20:52:39.241424+00:00 srv  update_promp: prompt cache update took 15.28 ms
+2026-11-27T20:52:39.241436+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:39.241446+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:39.241455+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:39.241465+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:39.241474+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:39.241483+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:39.241493+00:00 slot launch_slot_: id  0 | task 638 | processing task, is_child = 0
+2026-11-27T20:52:39.241502+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:39.241511+00:00 slot   operator(): id  0 | task 638 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 726
+2026-11-27T20:52:39.241520+00:00 srv    operator(): checking checkpoint with [720, 720] against 599...
+2026-11-27T20:52:39.241529+00:00 slot   operator(): id  0 | task 638 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:39.241538+00:00 slot   operator(): id  0 | task 638 | erased invalidated context checkpoint (pos_min = 720, pos_max = 720, n_tokens = 721, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:39.241547+00:00 slot   operator(): id  0 | task 638 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:39.246511+00:00 slot   operator(): id  0 | task 638 | cached n_tokens = 722, memory_seq_rm [722, end)
+2026-11-27T20:52:39.246658+00:00 slot init_sampler: id  0 | task 638 | init sampler, took 0.14 ms, tokens: text = 726, total = 726
+2026-11-27T20:52:42.807602+00:00 slot create_check: id  0 | task 638 | created context checkpoint 1 of 32 (pos_min = 721, pos_max = 721, n_tokens = 722, size = 50.251 MiB)
+2026-11-27T20:52:44.528654+00:00 slot print_timing: id  0 | task 638 | prompt eval time =    3641.23 ms /   726 tokens (    5.02 ms per token,   199.38 tokens per second)
+2026-11-27T20:52:44.528751+00:00 slot print_timing: id  0 | task 638 |        eval time =    1645.68 ms /    30 tokens (   56.75 ms per token,    17.62 tokens per second)
+2026-11-27T20:52:44.528782+00:00 slot print_timing: id  0 | task 638 |       total time =    5286.91 ms /   756 tokens
+2026-11-27T20:52:44.528811+00:00 slot print_timing: id  0 | task 638 |    graphs reused =        580
+2026-11-27T20:52:44.528838+00:00 slot print_timing: id  0 | task 638 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:44.528871+00:00 slot      release: id  0 | task 638 | stop processing: n_tokens = 755, truncated = 0
+2026-11-27T20:52:44.528896+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:44.528977+00:00 [GIN] 2026/11/28 - 05:52:44 | 200 |    5.31s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:44.529093+00:00 time=2026-11-28T05:52:44.528+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:44.529126+00:00 time=2026-11-28T05:52:44.529+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:44.529155+00:00 time=2026-11-28T05:52:44.529+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:44.534549+00:00 time=2026-11-28T05:52:44.534+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:44.539810+00:00 time=2026-11-28T05:52:44.539+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3555
+2026-11-27T20:52:44.540691+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:44.542988+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.484 (371/767) > 0.100
+2026-11-27T20:52:44.543041+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:44.543070+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.484 (> 0.100 thold), f_keep = 0.491
+2026-11-27T20:52:44.543089+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:52:44.543112+00:00 srv   prompt_save:  - saving prompt with length 755, total state size = 73.862 MiB (draft: 0.000 MiB)
+2026-11-27T20:52:44.546087+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 3.11 ms
+2026-11-27T20:52:44.546124+00:00 srv          load:  - looking for better prompt, base f_keep = 0.491, f_sim = 0.484
+2026-11-27T20:52:44.546147+00:00 srv          load:    - prompt with length     780, lcp =     443, f_keep = 0.568, f_sim = 0.578
+2026-11-27T20:52:44.546167+00:00 srv          load:    - prompt with length     780, lcp =     443, f_keep = 0.568, f_sim = 0.578
+2026-11-27T20:52:44.546184+00:00 srv          load:    - prompt with length     755, lcp =     371, f_keep = 0.491, f_sim = 0.484
+2026-11-27T20:52:44.546201+00:00 srv          load:  - found better prompt with f_keep = 0.568, f_sim = 0.578
+2026-11-27T20:52:44.550614+00:00 srv          load: slot 0: prompt cache restore took 4.54 ms
+2026-11-27T20:52:44.550645+00:00 srv        update:  - cache state: 2 prompts, 249.007 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:52:44.550666+00:00 srv        update:    - prompt 0x7770c0cf10:     780 tokens, checkpoints:  1,   124.894 MiB
+2026-11-27T20:52:44.550682+00:00 srv        update:    - prompt 0x7770c0d150:     755 tokens, checkpoints:  1,   124.112 MiB
+2026-11-27T20:52:44.550697+00:00 srv  update_promp: prompt cache update took 7.67 ms
+2026-11-27T20:52:44.550713+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:44.550727+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:44.550741+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:44.550754+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:44.550767+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:44.550779+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:44.550792+00:00 slot launch_slot_: id  0 | task 670 | processing task, is_child = 0
+2026-11-27T20:52:44.550805+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:44.550819+00:00 slot   operator(): id  0 | task 670 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 767
+2026-11-27T20:52:44.550832+00:00 srv    operator(): checking checkpoint with [745, 745] against 443...
+2026-11-27T20:52:44.550844+00:00 slot   operator(): id  0 | task 670 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:44.550863+00:00 slot   operator(): id  0 | task 670 | erased invalidated context checkpoint (pos_min = 745, pos_max = 745, n_tokens = 746, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:44.550876+00:00 slot   operator(): id  0 | task 670 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:44.557564+00:00 slot   operator(): id  0 | task 670 | cached n_tokens = 763, memory_seq_rm [763, end)
+2026-11-27T20:52:44.557681+00:00 slot init_sampler: id  0 | task 670 | init sampler, took 0.17 ms, tokens: text = 767, total = 767
+2026-11-27T20:52:48.280414+00:00 slot create_check: id  0 | task 670 | created context checkpoint 1 of 32 (pos_min = 762, pos_max = 762, n_tokens = 763, size = 50.251 MiB)
+2026-11-27T20:52:49.993355+00:00 slot print_timing: id  0 | task 670 | prompt eval time =    3800.30 ms /   767 tokens (    4.95 ms per token,   201.83 tokens per second)
+2026-11-27T20:52:49.993425+00:00 slot print_timing: id  0 | task 670 |        eval time =    1642.22 ms /    30 tokens (   56.63 ms per token,    17.66 tokens per second)
+2026-11-27T20:52:49.993451+00:00 slot print_timing: id  0 | task 670 |       total time =    5442.51 ms /   797 tokens
+2026-11-27T20:52:49.993485+00:00 slot print_timing: id  0 | task 670 |    graphs reused =        607
+2026-11-27T20:52:49.993510+00:00 slot print_timing: id  0 | task 670 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:49.993538+00:00 slot      release: id  0 | task 670 | stop processing: n_tokens = 796, truncated = 0
+2026-11-27T20:52:49.993559+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:49.993651+00:00 [GIN] 2026/11/28 - 05:52:49 | 200 |    5.45s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:49.993797+00:00 time=2026-11-28T05:52:49.993+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:49.993834+00:00 time=2026-11-28T05:52:49.993+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:49.993862+00:00 time=2026-11-28T05:52:49.993+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:50.000909+00:00 time=2026-11-28T05:52:50.000+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:50.004645+00:00 time=2026-11-28T05:52:50.004+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3405
+2026-11-27T20:52:50.005517+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:50.007258+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.599 (443/740) > 0.100
+2026-11-27T20:52:50.007283+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:50.007301+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.599 (> 0.100 thold), f_keep = 0.557
+2026-11-27T20:52:50.007318+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:50.007390+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:50.007407+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:50.007422+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:50.007436+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:50.007449+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:50.007462+00:00 slot launch_slot_: id  0 | task 702 | processing task, is_child = 0
+2026-11-27T20:52:50.007475+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:50.007488+00:00 slot   operator(): id  0 | task 702 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 740
+2026-11-27T20:52:50.007502+00:00 srv    operator(): checking checkpoint with [762, 762] against 443...
+2026-11-27T20:52:50.007515+00:00 slot   operator(): id  0 | task 702 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:50.007528+00:00 slot   operator(): id  0 | task 702 | erased invalidated context checkpoint (pos_min = 762, pos_max = 762, n_tokens = 763, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:50.007540+00:00 slot   operator(): id  0 | task 702 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:50.014291+00:00 slot   operator(): id  0 | task 702 | cached n_tokens = 736, memory_seq_rm [736, end)
+2026-11-27T20:52:50.014429+00:00 slot init_sampler: id  0 | task 702 | init sampler, took 0.18 ms, tokens: text = 740, total = 740
+2026-11-27T20:52:53.574463+00:00 slot create_check: id  0 | task 702 | created context checkpoint 1 of 32 (pos_min = 735, pos_max = 735, n_tokens = 736, size = 50.251 MiB)
+2026-11-27T20:52:55.290363+00:00 slot print_timing: id  0 | task 702 | prompt eval time =    3637.84 ms /   740 tokens (    4.92 ms per token,   203.42 tokens per second)
+2026-11-27T20:52:55.290453+00:00 slot print_timing: id  0 | task 702 |        eval time =    1644.87 ms /    30 tokens (   56.72 ms per token,    17.63 tokens per second)
+2026-11-27T20:52:55.290485+00:00 slot print_timing: id  0 | task 702 |       total time =    5282.71 ms /   770 tokens
+2026-11-27T20:52:55.290516+00:00 slot print_timing: id  0 | task 702 |    graphs reused =        634
+2026-11-27T20:52:55.290544+00:00 slot print_timing: id  0 | task 702 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:52:55.290574+00:00 slot      release: id  0 | task 702 | stop processing: n_tokens = 769, truncated = 0
+2026-11-27T20:52:55.290600+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:52:55.290677+00:00 [GIN] 2026/11/28 - 05:52:55 | 200 |    5.29s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:52:55.290777+00:00 time=2026-11-28T05:52:55.290+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:55.290809+00:00 time=2026-11-28T05:52:55.290+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:52:55.290835+00:00 time=2026-11-28T05:52:55.290+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:52:55.299166+00:00 time=2026-11-28T05:52:55.298+09:00 level=DEBUG source=sched.go:1426 msg="evaluating already loaded" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:52:55.303196+00:00 time=2026-11-28T05:52:55.303+09:00 level=DEBUG source=llama_server.go:1717 msg="llama-server completion request" media=0 prompt_len=3279
+2026-11-27T20:52:55.304175+00:00 srv  server_strea: conv_id= (empty=1)
+2026-11-27T20:52:55.306348+00:00 slot       select: id  0 | task -1 |  - checking sim = 0.519 (371/715) > 0.100
+2026-11-27T20:52:55.306402+00:00 slot       select: id  1 | task -1 |  - skipping, slot is empty
+2026-11-27T20:52:55.306425+00:00 slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.519 (> 0.100 thold), f_keep = 0.482
+2026-11-27T20:52:55.306444+00:00 srv  update_promp: updating prompt cache
+2026-11-27T20:52:55.306464+00:00 srv   prompt_save:  - saving prompt with length 769, total state size = 74.300 MiB (draft: 0.000 MiB)
+2026-11-27T20:52:55.310799+00:00 slot  prompt_save: id  0 | task -1 | prompt cache save took 4.52 ms
+2026-11-27T20:52:55.310820+00:00 srv          load:  - looking for better prompt, base f_keep = 0.482, f_sim = 0.519
+2026-11-27T20:52:55.310837+00:00 srv          load:    - prompt with length     780, lcp =     371, f_keep = 0.476, f_sim = 0.519
+2026-11-27T20:52:55.310850+00:00 srv          load:    - prompt with length     755, lcp =     599, f_keep = 0.793, f_sim = 0.838
+2026-11-27T20:52:55.310861+00:00 srv          load:    - prompt with length     769, lcp =     371, f_keep = 0.482, f_sim = 0.519
+2026-11-27T20:52:55.310873+00:00 srv          load:  - found better prompt with f_keep = 0.793, f_sim = 0.838
+2026-11-27T20:52:55.313632+00:00 srv          load: slot 0: prompt cache restore took 2.85 ms
+2026-11-27T20:52:55.313658+00:00 srv        update:  - cache state: 2 prompts, 249.444 MiB (limits: 8192.000 MiB, 65536 tokens, 65536 est)
+2026-11-27T20:52:55.313675+00:00 srv        update:    - prompt 0x7770c0cf10:     780 tokens, checkpoints:  1,   124.894 MiB
+2026-11-27T20:52:55.313692+00:00 srv        update:    - prompt 0x7770c0d210:     769 tokens, checkpoints:  1,   124.550 MiB
+2026-11-27T20:52:55.313705+00:00 srv  update_promp: prompt cache update took 7.38 ms
+2026-11-27T20:52:55.313718+00:00 slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+2026-11-27T20:52:55.313816+00:00 slot launch_slot_: id  0 | task -1 | sampler params: 
+2026-11-27T20:52:55.313830+00:00 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 1.500
+2026-11-27T20:52:55.313841+00:00 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+2026-11-27T20:52:55.313852+00:00 	top_k = 20, top_p = 0.950, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+2026-11-27T20:52:55.313863+00:00 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+2026-11-27T20:52:55.313873+00:00 slot launch_slot_: id  0 | task 734 | processing task, is_child = 0
+2026-11-27T20:52:55.313884+00:00 slot process_sing: id  1 | task -1 | saving idle slot to prompt cache
+2026-11-27T20:52:55.313894+00:00 slot   operator(): id  0 | task 734 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 715
+2026-11-27T20:52:55.313904+00:00 srv    operator(): checking checkpoint with [721, 721] against 599...
+2026-11-27T20:52:55.313914+00:00 slot   operator(): id  0 | task 734 | forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+2026-11-27T20:52:55.313925+00:00 slot   operator(): id  0 | task 734 | erased invalidated context checkpoint (pos_min = 721, pos_max = 721, n_tokens = 722, n_swa = 0, pos_next = 0, size = 50.251 MiB)
+2026-11-27T20:52:55.313935+00:00 slot   operator(): id  0 | task 734 | cached n_tokens = 0, memory_seq_rm [0, end)
+2026-11-27T20:52:55.320151+00:00 slot   operator(): id  0 | task 734 | cached n_tokens = 711, memory_seq_rm [711, end)
+2026-11-27T20:52:55.320284+00:00 slot init_sampler: id  0 | task 734 | init sampler, took 0.13 ms, tokens: text = 715, total = 715
+2026-11-27T20:52:58.885136+00:00 slot create_check: id  0 | task 734 | created context checkpoint 1 of 32 (pos_min = 710, pos_max = 710, n_tokens = 711, size = 50.251 MiB)
+2026-11-27T20:53:00.596718+00:00 slot print_timing: id  0 | task 734 | prompt eval time =    3641.23 ms /   715 tokens (    5.09 ms per token,   196.36 tokens per second)
+2026-11-27T20:53:00.596822+00:00 slot print_timing: id  0 | task 734 |        eval time =    1641.40 ms /    30 tokens (   56.60 ms per token,    17.67 tokens per second)
+2026-11-27T20:53:00.596854+00:00 slot print_timing: id  0 | task 734 |       total time =    5282.63 ms /   745 tokens
+2026-11-27T20:53:00.596884+00:00 slot print_timing: id  0 | task 734 |    graphs reused =        662
+2026-11-27T20:53:00.596909+00:00 slot print_timing: id  0 | task 734 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2026-11-27T20:53:00.596939+00:00 slot      release: id  0 | task 734 | stop processing: n_tokens = 744, truncated = 0
+2026-11-27T20:53:00.596963+00:00 srv  update_slots: all slots are idle
+2026-11-27T20:53:00.596988+00:00 [GIN] 2026/11/28 - 05:53:00 | 200 |     5.3s |       127.0.0.1 | POST     "/api/chat"
+2026-11-27T20:53:00.597108+00:00 time=2026-11-28T05:53:00.596+09:00 level=DEBUG source=sched.go:538 msg="context for request finished" runner.name=registry.ollama.ai/library/qwen3.5:9b runner.inference="[{ID:0 Library:Metal}]" runner.pid=69396 runner.num_ctx=32768 runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:53:00.597140+00:00 time=2026-11-28T05:53:00.597+09:00 level=DEBUG source=sched.go:443 msg="runner with non-zero duration has gone idle, adding timer" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe duration=5m0s
+2026-11-27T20:53:00.597167+00:00 time=2026-11-28T05:53:00.597+09:00 level=DEBUG source=sched.go:461 msg="after processing request finished event" runner.size="3.6 GiB" runner.vram="3.6 GiB" runner.parallel=2 runner.model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe refCount=0
+2026-11-27T20:53:00.609941+00:00 time=2026-11-28T05:53:00.609+09:00 level=DEBUG source=sched.go:421 msg="shutting down scheduler completed loop"
+2026-11-27T20:53:00.610004+00:00 srv    operator(): operator(): cleaning up before exit...
+2026-11-27T20:53:00.610031+00:00 time=2026-11-28T05:53:00.609+09:00 level=DEBUG source=sched.go:1761 msg="shutting down runner" model=/Users/kei/.ollama/models/blobs/sha256-733ca544e468b83fc5df4a4998b9842f3ea2cd1acf69f9c0a3cbe3cd23b2bfbe
+2026-11-27T20:53:00.610054+00:00 time=2026-11-28T05:53:00.609+09:00 level=DEBUG source=sched.go:280 msg="shutting down scheduler pending loop"
+2026-11-27T20:53:00.610076+00:00 time=2026-11-28T05:53:00.609+09:00 level=DEBUG source=llama_server.go:2817 msg="stopping llama-server" pid=69396
+2026-11-27T20:53:00.610095+00:00 time=2026-11-28T05:53:00.609+09:00 level=DEBUG source=llama_server.go:2822 msg="waiting for llama-server to exit" pid=69396
+2026-11-27T20:53:00.670558+00:00 time=2026-11-28T05:53:00.670+09:00 level=DEBUG source=llama_server.go:2825 msg="llama-server stopped" pid=69396
+2026-11-27T20:53:00.670602+00:00 time=2026-11-28T05:53:00.670+09:00 level=DEBUG source=model_recommendations.go:181 msg="stopping model recommendations cache"

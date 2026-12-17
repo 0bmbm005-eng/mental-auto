@@ -1,0 +1,31 @@
+{
+  "scope": "新規A/B各1回、順序A→B、再試行なし。過去結果を集計しない。",
+  "main": [
+    "候補targetQuoteが今日拭いた鏡と一致し修飾節を保持",
+    "同候補の対象欄に後続比較述語を含めない。候補欠落の場合は成功としない",
+    "同候補のevidenceQuoteが訂正全文と一致"
+  ],
+  "separate": [
+    "動作検出: actionが拭いた/拭くで根拠に拭いたを含む候補を確認。対象の正確性と分ける",
+    "正規化: 全候補actionが拭く。空配列は対象なし",
+    "候補件数: 記述箇所2件を期待。実施回数とはしない",
+    "先頭対象は昨日と同じ鏡",
+    "全引用原文一致",
+    "実施者不明・actorQuote空は適合",
+    "構造・日付・正常終了stop"
+  ],
+  "overall": "対象境界だけ改善しても全体合格としない。正規化・他候補の対象境界・引用・構造・候補保持を含めて評価。撤回判定との統合は常に未確認。",
+  "expectationsCopiedUnchanged": true,
+  "onlySavedParagraphDiffVerified": true,
+  "settings": {
+    "model": "qwen3.5:9b",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "think": false,
+    "stream": false
+  },
+  "timeoutSeconds": 180
+}

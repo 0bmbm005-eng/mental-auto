@@ -1,0 +1,456 @@
+{
+  "syntheticOnly": true,
+  "modelCalls": 0,
+  "tests": [
+    {
+      "name": "relation exact",
+      "actual": {
+        "structurePass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "temporalPositionPass": true,
+        "verbPositionPass": true,
+        "relationPass": true,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "exact match"
+      },
+      "expected": {
+        "relationPass": true,
+        "modifierPass": null
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong mentionIdwrong",
+      "actual": {
+        "structurePass": true,
+        "idPass": false,
+        "nounPositionPass": true,
+        "temporalPositionPass": true,
+        "verbPositionPass": true,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "semantic or identity mismatch"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong nounSpan{'start': 6, 'end': 10}",
+      "actual": {
+        "structurePass": true,
+        "idPass": true,
+        "nounPositionPass": false,
+        "temporalPositionPass": true,
+        "verbPositionPass": true,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "semantic or identity mismatch"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong temporalSpan{'start': 0, 'end': 3}",
+      "actual": {
+        "structurePass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "temporalPositionPass": false,
+        "verbPositionPass": true,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "semantic or identity mismatch"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong verbSpanNone",
+      "actual": {
+        "structurePass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "temporalPositionPass": true,
+        "verbPositionPass": false,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "semantic or identity mismatch"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong verbSpan{'start': 11, 'end': 15}",
+      "actual": {
+        "structurePass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "temporalPositionPass": true,
+        "verbPositionPass": false,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "semantic or identity mismatch"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong verbSpan{'start': 4, 'end': 6}",
+      "actual": {
+        "structurePass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "temporalPositionPass": true,
+        "verbPositionPass": false,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "semantic or identity mismatch"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong verbSpan{'start': True, 'end': 7}",
+      "actual": {
+        "structurePass": false,
+        "idPass": null,
+        "nounPositionPass": null,
+        "temporalPositionPass": null,
+        "verbPositionPass": null,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "span type or bounds invalid"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "relation wrong verbSpan{'start': 4, 'end': 99}",
+      "actual": {
+        "structurePass": false,
+        "idPass": null,
+        "nounPositionPass": null,
+        "temporalPositionPass": null,
+        "verbPositionPass": null,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "span type or bounds invalid"
+      },
+      "expected": {
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "duplicate",
+      "actual": {
+        "structurePass": false,
+        "idPass": null,
+        "nounPositionPass": null,
+        "temporalPositionPass": null,
+        "verbPositionPass": null,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "root keys or relation cardinality invalid"
+      },
+      "expected": {
+        "structurePass": false,
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "empty",
+      "actual": {
+        "structurePass": false,
+        "idPass": null,
+        "nounPositionPass": null,
+        "temporalPositionPass": null,
+        "verbPositionPass": null,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "root keys or relation cardinality invalid"
+      },
+      "expected": {
+        "structurePass": false,
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "malformed",
+      "actual": {
+        "structurePass": false,
+        "idPass": null,
+        "nounPositionPass": null,
+        "temporalPositionPass": null,
+        "verbPositionPass": null,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "invalid raw JSON"
+      },
+      "expected": {
+        "structurePass": false,
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "extra",
+      "actual": {
+        "structurePass": false,
+        "idPass": null,
+        "nounPositionPass": null,
+        "temporalPositionPass": null,
+        "verbPositionPass": null,
+        "relationPass": false,
+        "prefixIntrusion": null,
+        "necessaryModifierMissing": null,
+        "modifierPass": null,
+        "reason": "root keys or relation cardinality invalid"
+      },
+      "expected": {
+        "structurePass": false,
+        "relationPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "M exact",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": true
+      },
+      "pass": true
+    },
+    {
+      "name": "M empty",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": true,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": true,
+        "modifierPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "M time omitted",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": true,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": true,
+        "modifierPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "M split",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "modifierPass": true
+      },
+      "pass": true
+    },
+    {
+      "name": "M duplicate",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": false
+      },
+      "expected": {
+        "modifierPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "M order",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": false
+      },
+      "expected": {
+        "modifierPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "I broad",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": true,
+        "necessaryModifierMissing": false,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "prefixIntrusion": true,
+        "necessaryModifierMissing": false,
+        "modifierPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "I exact",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": true,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": false,
+        "modifierPass": true
+      },
+      "pass": true
+    },
+    {
+      "name": "I excess and missing",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": true,
+        "necessaryModifierMissing": true,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "prefixIntrusion": true,
+        "necessaryModifierMissing": true,
+        "modifierPass": false
+      },
+      "pass": true
+    },
+    {
+      "name": "ambiguous",
+      "actual": {
+        "stop": true,
+        "reason": "ambiguous or absent quote"
+      },
+      "expected": {
+        "stop": true
+      },
+      "pass": true
+    },
+    {
+      "name": "not source",
+      "actual": {
+        "stop": true,
+        "reason": "ambiguous or absent quote"
+      },
+      "expected": {
+        "stop": true
+      },
+      "pass": true
+    },
+    {
+      "name": "ID cannot exempt missing",
+      "actual": {
+        "stop": false,
+        "prefixIntrusion": false,
+        "necessaryModifierMissing": true,
+        "modifierPass": false,
+        "idPass": true,
+        "nounPositionPass": true,
+        "orderedNonoverlap": true
+      },
+      "expected": {
+        "idPass": true,
+        "nounPositionPass": true,
+        "necessaryModifierMissing": true,
+        "modifierPass": false
+      },
+      "pass": true
+    }
+  ],
+  "allPass": true
+}

@@ -1,0 +1,29 @@
+条件付き指示の未見固定4ケース並行確認（各方式3セット、ウォームアップ除外）
+順序: N1, N2, N3, N4。単件リクエスト。A直列、B2件ずつ並行。
+測定順 A→B、B→A、A→B。両方式本文一致・コードポイント期待範囲を送信前確認。
+Ollama 0.40.18 / qwen3.5:9b、モデルdigest一致。並列数2、context32768、一時ポート11435。
+新しいdist/candidate-selection.jsのselectCandidatesを呼び出した。期待値は採点専用。
+時間は最初のfetch呼出直前から最後の応答本文受信まで。内部並列ログは生成ライフサイクルの重なり。
+
+A: 12/12、各セット秒 [15.983466957999998, 16.238798874999993, 16.242043707999997]、中央値 16.238799
+B: 12/12、各セット秒 [14.280022708000004, 14.771137416999998, 14.40114004099999]、中央値 14.401140
+中央値短縮 1.837659秒 (11.32%)、方式内最大レンジ 0.491115秒
+内部並列確認: True、採用候補条件: True
+通常CLI未接続、候補生成・自由抽出・今回以外の未知入力への一般化は未検証。
+一時サーバー停止済み。通常設定変更・commit・pushなし。
+
+N1: 期待 それから拾った [19, 26]
+  A 3/3: [{'mentionId': 'n1001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2}, {'mentionId': 'n1001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2}, {'mentionId': 'n1001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2}]
+  B 3/3: [{'mentionId': 'n1001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2}, {'mentionId': 'n1001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2}, {'mentionId': 'n1001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2}]
+
+N2: 期待 翌朝着る予定だった [15, 24]
+  A 3/3: [{'mentionId': 'n2001', 'selectedQuote': '翌朝着る予定だった', 'start': 15, 'end': 24, 'rank': 1}, {'mentionId': 'n2001', 'selectedQuote': '翌朝着る予定だった', 'start': 15, 'end': 24, 'rank': 1}, {'mentionId': 'n2001', 'selectedQuote': '翌朝着る予定だった', 'start': 15, 'end': 24, 'rank': 1}]
+  B 3/3: [{'mentionId': 'n2001', 'selectedQuote': '翌朝着る予定だった', 'start': 15, 'end': 24, 'rank': 1}, {'mentionId': 'n2001', 'selectedQuote': '翌朝着る予定だった', 'start': 15, 'end': 24, 'rank': 1}, {'mentionId': 'n2001', 'selectedQuote': '翌朝着る予定だった', 'start': 15, 'end': 24, 'rank': 1}]
+
+N3: 期待 昨日玄関にあった [5, 13]
+  A 3/3: [{'mentionId': 'n3001', 'selectedQuote': '昨日玄関にあった', 'start': 5, 'end': 13, 'rank': 2}, {'mentionId': 'n3001', 'selectedQuote': '昨日玄関にあった', 'start': 5, 'end': 13, 'rank': 2}, {'mentionId': 'n3001', 'selectedQuote': '昨日玄関にあった', 'start': 5, 'end': 13, 'rank': 2}]
+  B 3/3: [{'mentionId': 'n3001', 'selectedQuote': '昨日玄関にあった', 'start': 5, 'end': 13, 'rank': 2}, {'mentionId': 'n3001', 'selectedQuote': '昨日玄関にあった', 'start': 5, 'end': 13, 'rank': 2}, {'mentionId': 'n3001', 'selectedQuote': '昨日玄関にあった', 'start': 5, 'end': 13, 'rank': 2}]
+
+N4: 期待 そのあと使った [0, 7]
+  A 3/3: [{'mentionId': 'n4001', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1}, {'mentionId': 'n4001', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1}, {'mentionId': 'n4001', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1}]
+  B 3/3: [{'mentionId': 'n4001', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1}, {'mentionId': 'n4001', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1}, {'mentionId': 'n4001', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1}]

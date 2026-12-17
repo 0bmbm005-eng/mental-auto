@@ -1,0 +1,47 @@
+{
+  "status": "設計のみ・未実施。今回実行しない",
+  "objective": "比較対象・訂正文脈を取り除いた短文でも指定名詞の限定修飾が欠落するか",
+  "scope": "短文1件・指定名詞1出現。将来実行時もモデル最大1回、再試行・指示修正なし",
+  "classification": "短文での限定診断。厳密な単一要素比較・改善実績ではない",
+  "artifacts": {
+    "input": "input.proposed.json",
+    "instructions": "instructions.proposed.txt",
+    "schema": "schema.proposed.json",
+    "request": "request.proposed.json",
+    "expected": "expected-before.proposed.json（送信禁止）",
+    "changes": "changes.json"
+  },
+  "timeoutSeconds": 180,
+  "preconditions": [
+    "AGENTS.mdとgit status、既存変更の保全を確認",
+    "保存ハッシュとrequest/input/instructions/Schemaの一致を確認",
+    "位置[5,6)が唯一の鏡を指し対象句がそのまま保持されていることを確認",
+    "system・Schemaに具体的正解がないこと、期待値を送信しないことを確認",
+    "Ollama版・モデルdigest・実際の送信設定を記録。既知条件との矛盾は実行前に報告し実行しない",
+    "期待値・不合格条件を送信前固定。再試行・条件緩和なし"
+  ],
+  "failureConditions": [
+    "JSON解析不能・Schema構造/型/キー違反・正常終了でない",
+    "n1の欠落・重複・別ID、指定外名詞やmappingの追加",
+    "必要限定修飾の全欠落・部分保持・空配列・言い換え",
+    "名詞自体・後続述語・無関係な語など余分な範囲の混入",
+    "各引用が原文内連続引用でない、原文外の語や接続表現を補う",
+    "分割した修飾が期待範囲を原文順で欠落・重複なく覆わない",
+    "動作抽出・辞書形・撤回・有効性など余分な出力を追加"
+  ],
+  "scoring": [
+    "必要修飾の全範囲保持・原文引用精度・余分な修飾混入を独立採点",
+    "引用0件は保持不合格、引用精度の検査対象なし。空集合の一致を成功扱いしない",
+    "全条件を満たす場合だけ短文・指定名詞について限定合格",
+    "raw応答とJSON解析・採点結果を分離し、補完・削除・救済なし",
+    "元比較文の成功、比較文脈の因果効果、改善実績とは扱わない",
+    "失敗しても名詞修飾節全般を理解できないとは断定しない",
+    "位置は人の足場で名詞検出は未評価。動作抽出・辞書形・撤回・2日条件・有効実施変換・再現性・一般性能は未評価"
+  ],
+  "knownEnvironment": {
+    "version": "0.40.17",
+    "model": "qwen3.5:9b",
+    "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+    "note": "既存証跡の参照。今回は照会・生成なし"
+  }
+}

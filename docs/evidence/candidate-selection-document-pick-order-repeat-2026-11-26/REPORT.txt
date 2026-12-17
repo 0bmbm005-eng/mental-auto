@@ -1,0 +1,21 @@
+書類・拾った：候補順差の各3回再確認
+原文：私は、それまでに見つけた書類ではなく、それから拾った書類を翌日に届けた。
+期待：それから拾った [19,26)。指定順では1位、逆順では2位。期待値は採点専用。
+前回保存済み2版をそのまま使用。差はcandidateQuotes配列順だけ。
+順序：指定順→逆順、逆順→指定順、指定順→逆順。計6回直列。ウォームアップ・追加試行なし。速度比較ではない。
+Ollama0.40.18 / qwen3.5:9b、digest一致、temperature0、seed42、num_predict512、think=false、stream=false。
+同条件の一時ポート11435、並列設定2/context32768。
+
+Y-document-pick-specified: 0/3
+set-1: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+set-2: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+set-3: {'mentionId': 'y001', 'selectedQuote': '拾った', 'start': 23, 'end': 26, 'rank': 2} 合否=False
+
+Y-document-pick-reversed: 3/3
+set-1: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+set-2: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+set-3: {'mentionId': 'y001', 'selectedQuote': 'それから拾った', 'start': 19, 'end': 26, 'rank': 2} 合否=True
+
+前回の指定順不合格・逆順合格が全3組で再現: True
+固定seed・同一設定での反復。独立乱数条件、別文、一般的候補順依存や原因への一般化は未確認。
+一時サーバー停止済み。本体・通常設定変更、commit、pushなし。

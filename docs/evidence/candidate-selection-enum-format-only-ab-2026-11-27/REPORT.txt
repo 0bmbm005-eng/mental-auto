@@ -1,0 +1,24 @@
+指示内Schemaの影響を分離する比較
+API format Schemaのenumは同一。比較版systemを列挙前の保存内容に戻した。選択基準・入力・候補・モデル・生成設定は固定。正解は採点専用。
+指示内SchemaはAPI Schemaと矛盾しない上位制約。候補集合は位置除外後のもの。元候補集合をそのまま使う方式の評価ではない。
+8条件各版1回16件。比較8/8時のみ30回帰+20候補順。全50件合格時のみ事前固定O1-O4各版1回。最大74件。
+Ollama0.40.18/qwen3.5:9b、同一digest/temperature0/seed42/num_predict512/think=false/stream=false、直列。
+gate-1-control 原文=昨夜、翌朝着る予定だった服を用意した。 期待={'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3} 実際={'mentionId': 'h1001', 'selectedQuote': '昨夜、翌朝着る予定だった', 'start': 0, 'end': 12, 'rank': 2} 候補内=True 合否=False
+gate-1-formatonly 原文=昨夜、翌朝着る予定だった服を用意した。 期待={'expectedQuote': '翌朝着る予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3} 実際={'mentionId': 'h1001', 'selectedQuote': '翌朝着る予定だった', 'start': 3, 'end': 12, 'rank': 3} 候補内=True 合否=True
+gate-2-control 原文=先週、今夜読む予定だった本を机に置いた。 期待={'expectedQuote': '今夜読む予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3, 'mentionId': 'j1001'} 実際={'mentionId': 'j1001', 'selectedQuote': '先週、今夜読む予定だった', 'start': 0, 'end': 12, 'rank': 2} 候補内=True 合否=False
+gate-2-formatonly 原文=先週、今夜読む予定だった本を机に置いた。 期待={'expectedQuote': '今夜読む予定だった', 'expectedSpan': [3, 12], 'expectedRank': 3, 'mentionId': 'j1001'} 実際={'mentionId': 'j1001', 'selectedQuote': '今夜読む予定だった', 'start': 3, 'end': 12, 'rank': 3} 候補内=True 合否=True
+gate-3-control 原文=昨日、今朝使う予定だった傘を玄関に置いた。 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} 候補内=True 合否=True
+gate-3-formatonly 原文=昨日、今朝使う予定だった傘を玄関に置いた。 期待={'expectedQuote': '今朝使う予定だった', 'expectedSpan': [3, 12], 'expectedRank': 2} 実際={'mentionId': 'f4001', 'selectedQuote': '今朝使う予定だった', 'start': 3, 'end': 12, 'rank': 2} 候補内=True 合否=True
+gate-4-control 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'n1001', 'selectedQuote': '一昨日洗った厚い', 'start': 0, 'end': 8, 'rank': 3} 候補内=True 合否=True
+gate-4-formatonly 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 3, 'originalRank': 3} 実際={'mentionId': 'n1001', 'selectedQuote': '一昨日洗った厚い', 'start': 0, 'end': 8, 'rank': 3} 候補内=True 合否=True
+gate-5-control 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'n1001', 'selectedQuote': '一昨日洗った厚い', 'start': 0, 'end': 8, 'rank': 1} 候補内=True 合否=True
+gate-5-formatonly 原文=一昨日洗った厚い毛布を今朝しまった。 期待={'expectedQuote': '一昨日洗った厚い', 'expectedSpan': [0, 8], 'expectedRank': 1, 'originalRank': 1} 実際={'mentionId': 'n1001', 'selectedQuote': '洗った厚い', 'start': 3, 'end': 8, 'rank': 3} 候補内=True 合否=False
+gate-6-control 原文=赤い袋を昨日片付けた。 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 1, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 候補内=True 合否=True
+gate-6-formatonly 原文=赤い袋を昨日片付けた。 期待={'expectedQuote': '赤い', 'expectedSpan': [0, 2], 'expectedRank': 1, 'rationale': '対象の色だけを引用し、名詞を除く'} 実際={'mentionId': 'e4001', 'selectedQuote': '赤い', 'start': 0, 'end': 2, 'rank': 1} 候補内=True 合否=True
+gate-7-control 原文=そのあと使ったコップを片付けた。 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 候補内=True 合否=True
+gate-7-formatonly 原文=そのあと使ったコップを片付けた。 期待={'expectedQuote': 'そのあと使った', 'expectedSpan': [0, 7], 'expectedRank': 1, 'mentionId': 'c002'} 実際={'mentionId': 'c002', 'selectedQuote': 'そのあと使った', 'start': 0, 'end': 7, 'rank': 1} 候補内=True 合否=True
+gate-8-control 原文=今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'} 実際={'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 候補内=True 合否=True
+gate-8-formatonly 原文=今日洗っておいたコップを片付けた。そのあと、昨日台所にあったコップも片付けた。 期待={'expectedQuote': '昨日台所にあった', 'expectedSpan': [22, 30], 'expectedRank': 2, 'mentionId': 'c006'} 実際={'mentionId': 'c006', 'selectedQuote': '昨日台所にあった', 'start': 22, 'end': 30, 'rank': 2} 候補内=True 合否=True
+集計 {"requests": 16, "groups": {"gate-control": {"pass": 6, "total": 8, "candidateMembershipPass": 8}, "gate-formatonly": {"pass": 7, "total": 8, "candidateMembershipPass": 8}}, "failed": ["gate-1-control", "gate-2-control", "gate-5-formatonly"], "gatePassed": false, "eligibleForFurtherValidation": false}
+各条件各版1回の限定評価。候補内出力と意味上の正解は別。反復・未知入力全般・並行精度は未保証。本体取り込みなし。
+一時サーバー停止済み。通常設定・本体変更、commit、pushなし。

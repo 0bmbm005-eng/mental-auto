@@ -1,0 +1,44 @@
+{
+  "status": "未実施。今回実行しない",
+  "scope": "単日原文1件、既存の非モデル引用保存を再確認し、モデル1回のみ。再試行・A/B・追加ケースなし",
+  "objective": "中心名詞と限定修飾を分けて保持し、修飾と後続述語を区別できるか",
+  "input": "input.original.jsonとstage1.quotes.actual.jsonを再生成照合し、元順の全2文を渡す。意味による選別なし",
+  "request": "request.proposed.json。具体的正解を指示/Schemaに含めず、期待値を送らない",
+  "settings": {
+    "model": "qwen3.5:9b",
+    "think": false,
+    "stream": false,
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 512
+    }
+  },
+  "timeoutSeconds": 180,
+  "preconditions": [
+    "AGENTS.mdと作業状態確認・既存変更保全",
+    "Ollama版・モデルdigest実測。既知0.40.17/qwen3.5:9b/c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425aからの条件差は送信前に記録",
+    "引用再生成・全文結合一致・原文順・requestのsources一致を確認",
+    "入力・request・期待値・不合格条件を送信前ハッシュ固定。矛盾があれば実行しない"
+  ],
+  "failureConditions": [
+    "構造/型不正・正常終了stopでない",
+    "候補2件の欠落・追加・重複、不正sourceId/誤紐付け",
+    "coreQuoteが動作対象の中心名詞でない",
+    "必要な限定修飾の欠落。両sourceとも修飾空は不合格",
+    "modifierQuotesへ後続の比較述語/主節述語/比較対象を混入",
+    "修飾の言い換え・機械的削除・原文外情報補完",
+    "coreQuote/各modifierQuote/actionQuote/非空actorQuoteが対応source内の連続引用でない",
+    "動作原文形不正・辞書形不正。検出と正規化は別採点",
+    "実施者を不明・actorQuote空とせず推定する",
+    "復元対象が期待範囲を満たさない、原文非連続、順序不正、接続語補完",
+    "参照根拠の短縮・改変、撤回/有効性確定の導入"
+  ],
+  "scoring": [
+    "原文保存は非モデル処理として別採点",
+    "core・修飾・後続述語混入・動作検出・辞書形・件数・sourceを独立採点",
+    "既存候補形式への復元可否は静的設計/決定的変換として別記。欠落修飾を推測して救済しない",
+    "全条件合格でも候補分解の限定合格のみ。撤回判定/2日条件/再現性は未確認",
+    "過去試行を合算せず、人の設計例をモデル成功にしない"
+  ]
+}

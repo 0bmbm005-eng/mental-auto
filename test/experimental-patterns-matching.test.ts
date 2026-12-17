@@ -53,13 +53,13 @@ it("handles multiple candidates independently without combining evidence across 
   const extract = await createExperimentalPatterns(async request => {
     if ("actions" in request.format.properties) return '{"actions":[]}';
     requests.push(request.messages[1].content);
-    return JSON.stringify({ decision: requests.length === 1 ? "同じ対象" : "別の対象" });
+    return JSON.stringify({ decision: requests.length <= 2 ? "同じ対象" : "別の対象" });
   });
   await expect(extract(dates.map(date => ({ date, content: "匿名入力" })), "model"))
     .resolves.toEqual([fixed, {
       summary: candidate.summary, evidenceDates: candidate.evidenceDates,
     }]);
-  expect(requests.map(value => JSON.parse(value))).toEqual([candidate.targets, other.targets]);
+  expect(requests.map(value => JSON.parse(value))).toEqual([candidate.targets, [...candidate.targets].reverse(), other.targets]);
 });
 
 it("extends an existing repeated pattern with an alias on the third day", async () => {
@@ -84,11 +84,9 @@ it.each([true, false])("merges aliases only with all pair matches confirmed (%s)
     evidenceDates: [dates[a], dates[b]],
   }));
   helper.output = JSON.stringify({ patterns: [], candidates: pairs });
-  let index = 0;
   const extract = await createExperimentalPatterns(async request => {
     if ("actions" in request.format.properties) return '{"actions":[]}';
-    const same = allMatch || index !== 2;
-    index++;
+    const same = allMatch || request.messages[1].content !== JSON.stringify(pairs[2].targets);
     return JSON.stringify({ decision: same ? "同じ対象" : "別の対象" });
   });
   const output = await extract([], "model");
@@ -98,7 +96,7 @@ it.each([true, false])("merges aliases only with all pair matches confirmed (%s)
 });
 
 // This checks request wiring only; mocked responses do not establish generation quality.
-it("sends the negation instruction at the end of each daily extraction system prompt", async () => {
+it("sends negation, correction and data handling instructions in each daily prompt", async () => {
   helper.output = JSON.stringify({ patterns: [], candidates: [] });
   const logs = [
     { date: dates[0], content: "階段の手すりを拭いた。" },
@@ -124,7 +122,7 @@ it("sends the negation instruction at the end of each daily extraction system pr
   );
   for (const request of requests) {
     expect(request.messages[0].role).toBe("system");
-    expect(request.messages[0].content.endsWith(
+    expect(request.messages[0].content.includes(
       "否定・未実施として記述された行動は抽出せず、実行済み行動だけをactionsに返してください。",
     )).toBe(true);
   }
@@ -137,9 +135,7 @@ import importlib.util, json, sys
 spec = importlib.util.spec_from_file_location("patterns", "src/experimental_patterns.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
-class Tokenizer:
-    def tokenize(self, value):
-        return []
+exec(open("test/fixtures/experimental-tokenizer.py").read())
 print(json.dumps(module.repeated_patterns(json.load(sys.stdin), Tokenizer(), True)))
 `], { input: JSON.stringify(days), encoding: "utf8" });
 }
@@ -187,5 +183,77 @@ it("does not merge across a deferred pair through another accepted target", asyn
   await expect(extract([], "model")).resolves.toEqual([{
     summary: "物置の収納ケースを拭く", evidenceDates: dates.slice(0, 2),
   }]);
+  expect(post).toHaveBeenCalledTimes(4);
+});
+
+it.each([
+  ["same", async () => '{"decision":"同じ対象"}', true],
+  ["different", async () => '{"decision":"別の対象"}', false],
+  ["undecided", async () => '{"decision":"判定保留"}', false],
+  ["transport", async () => { throw new Error("unavailable"); }, false],
+  ["invalid JSON", async () => "invalid", false],
+  ["extra field", async () => '{"decision":"同じ対象","extra":true}', false],
+  ["invalid type", async () => '{"decision":true}', false],
+] as const)("requires reverse confirmation: %s", async (_label, reverse, accepted) => {
+  const post = vi.fn().mockResolvedValueOnce('{"decision":"同じ対象"}').mockImplementationOnce(reverse);
+  const extract = await createExperimentalPatterns(post);
+  await expect(extract([], "model")).resolves.toEqual(accepted
+    ? [fixed, { summary: candidate.summary, evidenceDates: candidate.evidenceDates }]
+    : [fixed]);
   expect(post).toHaveBeenCalledTimes(2);
+  const forwardRequest = post.mock.calls[0][0];
+  const reverseRequest = post.mock.calls[1][0];
+  expect(JSON.parse(reverseRequest.messages[1].content)).toEqual([...candidate.targets].reverse());
+  expect({ ...reverseRequest, messages: [reverseRequest.messages[0], forwardRequest.messages[1]] })
+    .toEqual(forwardRequest);
+});
+
+it.each([
+  { targetQuote: "鏡を拭いて", action: "拭く" },
+  { targetQuote: "", action: "拭く" },
+  { targetQuote: "鏡", action: " " },
+])("rejects invalid generated evidence instead of silently reporting no patterns: %j", async pair => {
+  const post = vi.fn(async () => JSON.stringify({ actions: [pair] }));
+  const extract = await createExperimentalPatterns(post);
+  await expect(extract([{ date: dates[0], content: "鏡を拭いた。" }], "model"))
+    .rejects.toThrow(`Unmatched experimental target quote for ${dates[0]}`);
+  expect(post).toHaveBeenCalledTimes(1);
+});
+
+it("preserves exact target modifiers, dates and source text before matching", async () => {
+  helper.output = JSON.stringify({ patterns: [], candidates: [] });
+  const content = "夜、階段の手すりを拭いた。";
+  const post = vi.fn(async (_request: { messages: { content: string }[] }) => JSON.stringify({ actions: [{ targetQuote: "階段の手すり", action: "拭く" }] }));
+  const extract = await createExperimentalPatterns(post);
+  await expect(extract([{ date: dates[0], content }], "model")).resolves.toEqual([]);
+  expect(post.mock.calls[0][0].messages[1].content).toBe(content);
+});
+
+// Policy wiring only; generation quality is evaluated with the saved live runs.
+it("sends coverage policies without changing the original log", async () => {
+  helper.output = JSON.stringify({ patterns: [], candidates: [] });
+  const log = { date: dates[0], content: "机と棚を拭いた。" };
+  const post = vi.fn(async (_request: { messages: { content: string }[] }) => '{"actions":[]}');
+  const extract = await createExperimentalPatterns(post);
+  await extract([log], "model");
+  const messages = post.mock.calls[0][0].messages;
+  expect(messages[1].content).toBe(log.content);
+  expect(messages[0].content).toContain("対象ごとに独立した組を返してください。");
+  expect(messages[0].content).toContain("原文の述語の活用から辞書形へ戻してください。");
+  expect(messages[0].content).toContain("同名の対象を一つへまとめず");
+  expect(messages[0].content).toContain("題名・固有名・一つの対象の説明に含まれる「と」は列挙として分割せず");
+});
+
+// Checks request policy and untouched input; saved live runs assess generated actions.
+it("checks sentence-wide unrealized scope while retaining completed clauses", async () => {
+  helper.output = JSON.stringify({ patterns: [], candidates: [] });
+  const content = "鏡を拭き、床を掃く予定だった。";
+  const post = vi.fn(async (_request: { messages: { content: string }[] }) => '{"actions":[]}');
+  const extract = await createExperimentalPatterns(post);
+  await extract([{ date: dates[0], content }], "model");
+  const messages = post.mock.calls[0][0].messages;
+  expect(messages[1].content).toBe(content);
+  expect(messages[0].content).toContain("対象を分割する前に文末まで読み");
+  expect(messages[0].content).toContain("別文で完了した行動は保持");
+  expect(messages[0].content).toContain("「予定表」等の対象名だけで除外しない");
 });

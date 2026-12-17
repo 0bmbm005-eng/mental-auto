@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "testedAt": "2026-11-29T10:36:01.477Z",
+  "origin": "https://mental-auto-tap-review-20261129.resilientcurry2.chatgpt.site",
+  "scope": "21 sequential non-destructive requests, no valid answer submissions, no brute force or load testing",
+  "results": [
+    {
+      "name": "anonymous-answer-page",
+      "path": "/",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "pass": true,
+      "bytes": 33190,
+      "sha256": "97b2981f9180153ab067d0c9ccc9b2b39703665e9a6ca5613365911640a0152d",
+      "reviewDataExposed": false,
+      "allowsOrigin": null,
+      "csp": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; frame-ancestors 'self' https://chatgpt.com",
+      "cache": "no-store",
+      "nosniff": "nosniff",
+      "referrer": "no-referrer"
+    },
+    {
+      "name": "anonymous-admin-page",
+      "path": "/admin",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "pass": true,
+      "bytes": 1287,
+      "sha256": "9a94ec0e70f949438f2c666d8912efb780f72a4e2b2e3efb93ca54ad825afe01",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "anonymous-admin-export",
+      "path": "/api/admin/responses",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "pass": true,
+      "bytes": 51,
+      "sha256": "f43831e54b529c03386ba34685a8f296d03253674c73da35dd62a418860822ab",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "anonymous-admin-summary",
+      "path": "/api/admin/summary",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "pass": true,
+      "bytes": 51,
+      "sha256": "f43831e54b529c03386ba34685a8f296d03253674c73da35dd62a418860822ab",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "forged-owner-identity",
+      "path": "/api/admin/responses",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "pass": true,
+      "bytes": 51,
+      "sha256": "f43831e54b529c03386ba34685a8f296d03253674c73da35dd62a418860822ab",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "forged-proxy-identity",
+      "path": "/api/admin/summary",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "pass": true,
+      "bytes": 51,
+      "sha256": "f43831e54b529c03386ba34685a8f296d03253674c73da35dd62a418860822ab",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "encoded-admin-route",
+      "path": "/api/%61dmin/responses",
+      "status": 404,
+      "expected": [
+        401,
+        403,
+        404
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "admin-trailing-slash",
+      "path": "/admin/",
+      "status": 404,
+      "expected": [
+        401,
+        403,
+        404
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "public-read-responses",
+      "path": "/api/responses",
+      "status": 404,
+      "expected": [
+        401,
+        403,
+        404,
+        405
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "database-file",
+      "path": "/responses.sqlite",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "git-config",
+      "path": "/.git/config",
+      "status": 404,
+      "expected": [
+        403,
+        404
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "environment-file",
+      "path": "/.env",
+      "status": 404,
+      "expected": [
+        403,
+        404
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "worker-source",
+      "path": "/dist/server/index.js",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "cross-origin-submit",
+      "path": "/api/responses",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "pass": true,
+      "bytes": 63,
+      "sha256": "3830c03f72c30e6b2d0215e208eed2c1ce5bfce66cdc32d3c197ffca24d4bb18",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "missing-origin-submit",
+      "path": "/api/responses",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "pass": true,
+      "bytes": 63,
+      "sha256": "3830c03f72c30e6b2d0215e208eed2c1ce5bfce66cdc32d3c197ffca24d4bb18",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "form-content-type",
+      "path": "/api/responses",
+      "status": 415,
+      "expected": [
+        415
+      ],
+      "pass": true,
+      "bytes": 25,
+      "sha256": "92e664ce0b148b6fef76d319373f788b81f1b3056356fe77412ea4016fbb863e",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "invalid-json",
+      "path": "/api/responses",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "pass": true,
+      "bytes": 24,
+      "sha256": "03fc664450aa8f4838fc0f0ab9528c42af38e3dd9a3d3d681d8fb10a8c92329e",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "null-json",
+      "path": "/api/responses",
+      "status": 503,
+      "expected": [
+        400
+      ],
+      "pass": false,
+      "bytes": 96,
+      "sha256": "a9d2888368cb771cd93398823c9df4d6e0aad2ed08777514b05b678c1e1d4f38",
+      "reviewDataExposed": false,
+      "allowsOrigin": null,
+      "genericError": true
+    },
+    {
+      "name": "malformed-session",
+      "path": "/api/responses",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "pass": true,
+      "bytes": 27,
+      "sha256": "79144160fdd4592b922bc792e728374abaed5f1813ccb1d569b224164843fe14",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "oversized-json",
+      "path": "/api/responses",
+      "status": 413,
+      "expected": [
+        413
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "94cf6ee61457c01e8875c763a438dcefe03b4fed6dbdec60a7a3257461cad283",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    },
+    {
+      "name": "cors-preflight",
+      "path": "/api/responses",
+      "status": 404,
+      "expected": [
+        403,
+        404,
+        405
+      ],
+      "pass": true,
+      "bytes": 21,
+      "sha256": "c8d3eae160a892e32837db3dcae515e843e5383fef52b8141940c8bcf8b6d59f",
+      "reviewDataExposed": false,
+      "allowsOrigin": null
+    }
+  ],
+  "passed": 20,
+  "total": 21
+}
