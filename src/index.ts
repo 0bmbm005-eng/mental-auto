@@ -61,6 +61,7 @@ Options:
   --sync-mirrors      Rebuild derived mirror-logs JSON from primary Markdown
   --mirror-stats      Read statistics from validated mirrors
   --mirror-advice     Read recent logs from validated mirrors
+  --diag-stdout       Emit anonymous daily JSONL only (requires --grounded-advice)
   --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
   --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
   --advice            Show the three most recent logs and reflection questions
@@ -1502,6 +1503,7 @@ export function createOllamaDailyExtractionProvider(
   model: string = DAILY_MODEL,
   endpoint = "http://127.0.0.1:11434/api/chat",
   fetchImpl: typeof fetch = fetch,
+  onReading?: (changed: boolean) => void,
 ): (log: AdviceLogInput, sanitize?: boolean) => Promise<AdviceDailyEvidence[]> {
   const send = (request: OllamaDailyExtractionRequest | ReviewRequest) => {
     const options = { ...request.options, num_batch: DAILY_BATCH };
@@ -1536,7 +1538,9 @@ export function createOllamaDailyExtractionProvider(
           for (const item of results) {
             if ((item.kind === 'action' || item.kind === 'observation') && needsReadingReview(item.quote)) {
               const reply = await postOllamaChat(readingRequest(item.quote), endpoint, fetchImpl);
-              item.kind = readingKind(item.quote, item.kind, reply);
+              const kind = readingKind(item.quote, item.kind, reply);
+              onReading?.(kind !== item.kind);
+              item.kind = kind;
             }
           }
         }
@@ -1721,6 +1725,14 @@ export async function runCli(
   adviceContent: string | null;
   advicePreviewContent: string | null;
 }> {
+  if (args.includes('--diag-stdout')) {
+    try {
+      const { runDiagnostics } = await import('./trial-diag.js');
+      await runDiagnostics(args, createOllamaDailyExtractionProvider);
+      return { filePath: null, help: false, safeShareText: null, mobileImportPlans: null,
+        dryRun: false, stats: null, adviceContent: null, advicePreviewContent: null };
+    } catch { throw new Error('DIAGNOSTIC_FAILED'); }
+  }
   const parsed = parseArgs(args);
 
   if (parsed.help) {
@@ -1939,6 +1951,7 @@ if (isDirectExecution) {
       }
     })
     .catch((error: unknown) => {
+      if (process.argv.includes('--diag-stdout')) { process.exitCode = 1; return; }
       const message = error instanceof Error ? error.message : String(error);
       console.error(`mental-auto failed: ${message}`);
       process.exitCode = 1;

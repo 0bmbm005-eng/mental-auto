@@ -19,13 +19,13 @@ export async function atomicText(path: string, text: string) {
   }
   finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
 }
-export async function readDailySources(base: string, mirror = false): Promise<DailySource[]> {
+export async function readDailySources(base: string, mirror = false, recentOnly = false): Promise<DailySource[]> {
   const dir = join(base, mirror ? 'mirror-logs' : 'logs');
   const extension = mirror ? '.json' : '.md';
   const files = (await readdir(dir, { withFileTypes: true })).filter(e => e.isFile() &&
     e.name.endsWith(extension) && isDailyDate(e.name.slice(0, -extension.length))).sort((a, b) => a.name.localeCompare(b.name));
   const rows: DailySource[] = [];
-  for (const file of files) {
+  for (const file of recentOnly && !mirror ? files.slice(-3) : files) {
     const date = file.name.slice(0, -extension.length), raw = await readFile(join(dir, file.name), 'utf8');
     if (!mirror) { rows.push({ date, content: raw }); continue; }
     const v = JSON.parse(raw);
