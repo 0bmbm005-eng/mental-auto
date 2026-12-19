@@ -100,7 +100,7 @@ export function diagnosticLine(row: Row, observe?: ReturnType<typeof circuit>) {
   x.span_bucket = gaps === 0 ? '0' : gaps <= 2 ? '1_2' : gaps <= 5 ? '3_5' : '6_plus';
   g.chars_per_token = g.eval_tokens ? Number((g.output_char_len / g.eval_tokens).toFixed(4)) : 0;
   g.tokens_per_span_ratio = g.eval_tokens / Math.max(gaps,1);
-  const high = g.eval_tokens > 1024 || g.tokens_per_span_ratio > 100;
+  const high = g.eval_tokens > 1024 || (gaps > 0 && g.tokens_per_span_ratio > 100);
   if (observe) Object.assign(row,observe(high));
   if (g.stop_reason === 'length' || high) {
     if (high && !x.review_reason_codes.includes('HIGH_RATIO_PER_SPAN')) x.review_reason_codes.push('HIGH_RATIO_PER_SPAN');

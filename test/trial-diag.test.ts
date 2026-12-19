@@ -166,9 +166,10 @@ it('trips once per streak and resets at a normal sample or new run',()=>{
   expect(states.map(x=>x.high_ratio_streak)).toEqual([1,2,3,0,1,2]);
   expect(circuit()(true).circuit_tripped_count).toBe(0);
 });
-it.each([[100,false],[101,true]])('handles ratio-only overflow at %i',(tokens,high)=>{
+it.each([[100,1,false],[101,1,true],[355,0,false],[1024,0,false],[1025,0,true]])('handles overflow at %i tokens and %i gaps',(tokens,gaps,high)=>{
   const r=row();
   r.generation.eval_tokens=Number(tokens);
+  r.extraction.unextracted_span_count=Number(gaps);
   r.extraction.parsed_record_count=2;
   const d=JSON.parse(diagnosticLine(r,circuit()));
   expect(d.extraction.needs_review).toBe(high);
