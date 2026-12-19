@@ -1,3 +1,4 @@
+import { DAILY_MODEL, DAILY_BATCH, readingExamples, needsReadingReview, readingRequest, readingKind } from './reading-review.js';
 import {
   appendFile,
   copyFile,
@@ -1498,16 +1499,20 @@ export function buildOllamaDailyExtractionRequest(
 }
 
 export function createOllamaDailyExtractionProvider(
-  model: string,
+  model: string = DAILY_MODEL,
   endpoint = "http://127.0.0.1:11434/api/chat",
   fetchImpl: typeof fetch = fetch,
 ): (log: AdviceLogInput, sanitize?: boolean) => Promise<AdviceDailyEvidence[]> {
+  const send = (request: OllamaDailyExtractionRequest | ReviewRequest) => {
+    const options = { ...request.options, num_batch: DAILY_BATCH };
+    return postOllamaChat(model === DAILY_MODEL ? Object.assign({}, request, { options }) : request, endpoint, fetchImpl);
+  };
   const confirmed = new Map<string, 'shared-wish' | 'separate'>();
   return async (log, sanitize = false) => {
     const prepared = prepareDailyExtractionLog(log, sanitize);
-    const content = await postOllamaChat(
-      buildOllamaDailyExtractionRequest(prepared, model), endpoint, fetchImpl,
-    );
+    const request = buildOllamaDailyExtractionRequest(prepared, model);
+    if (model === DAILY_MODEL) request.messages[0].content += readingExamples;
+    const content = await send(request);
     let extracted: unknown;
     try {
       extracted = JSON.parse(content);
@@ -1525,7 +1530,18 @@ export function createOllamaDailyExtractionProvider(
         if (error instanceof WishScopePositionError) throw new DailyReviewRequiredError(prepared, evidence, error.index, error.reason, error, error.endIndex);
         throw error;
       }
-      if (!items.length) return normalizeEvidenceBoundaries(prepared.content, evidence);
+      if (!items.length) {
+        const results = normalizeEvidenceBoundaries(prepared.content, evidence);
+        if (model === DAILY_MODEL) {
+          for (const item of results) {
+            if ((item.kind === 'action' || item.kind === 'observation') && needsReadingReview(item.quote)) {
+              const reply = await postOllamaChat(readingRequest(item.quote), endpoint, fetchImpl);
+              item.kind = readingKind(item.quote, item.kind, reply);
+            }
+          }
+        }
+        return results;
+      }
       const reviews = [];
       for (const item of items) {
         let decision: ReturnType<typeof parseWishScopeReview>;
@@ -1533,7 +1549,7 @@ export function createOllamaDailyExtractionProvider(
         try {
           const key = digest(item.request), cached = confirmed.get(key);
           if (cached) decision = cached;
-          else { const response = await postOllamaChat(item.request, endpoint, fetchImpl); reason = 'scope_invalid_response'; decision = parseWishScopeReview(item, response); }
+          else { const response = await send(item.request); reason = 'scope_invalid_response'; decision = parseWishScopeReview(item, response); }
           if (decision === 'uncertain') { reason = 'scope_uncertain'; throw new Error('Scope decision is uncertain'); }
           if (!cached) { if (confirmed.size >= 64) confirmed.delete(confirmed.keys().next().value!); confirmed.set(key, decision); }
         } catch (error) {
@@ -1549,7 +1565,7 @@ export function createOllamaDailyExtractionProvider(
   };
 }
 
-export function createGroundedAdviceProvider(model: string, endpoint?: string, fetchImpl: typeof fetch = fetch): AdviceProvider {
+export function createGroundedAdviceProvider(model: string = DAILY_MODEL, endpoint?: string, fetchImpl: typeof fetch = fetch): AdviceProvider {
   return async input => {
     const extract = createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
     const days: AdviceDailyEvidence[][] = [];
@@ -1591,7 +1607,7 @@ export function createOllamaAdviceProvider(
 
 // Keep transport behavior shared with the existing advice path, including injected fetch.
 async function postOllamaChat(
-  request: OllamaAdviceRequest | OllamaDailyExtractionRequest | PatternExtractionRequest | ReviewRequest,
+  request: OllamaAdviceRequest | OllamaDailyExtractionRequest | PatternExtractionRequest | ReviewRequest | ReturnType<typeof readingRequest>,
   endpoint: string,
   fetchImpl: typeof fetch,
 ): Promise<string> {
@@ -1793,7 +1809,7 @@ export async function runCli(
         adviceContent = await generateAdvice(
           input,
           parsed.groundedAdvice
-            ? createGroundedAdviceProvider(OLLAMA_ADVICE_MODEL)
+            ? createGroundedAdviceProvider()
             : parsed.experimentalPatterns
             ? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL, undefined, fetch, true)
             : dependencies.adviceProvider ?? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL),
