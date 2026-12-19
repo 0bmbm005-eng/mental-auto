@@ -244,3 +244,107 @@ it('reports an enforced deadline without echoing the failure',async()=>{
     expect(JSON.stringify(stdout.mock.calls).includes('SECRET')).toBe(false);
   } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
 });
+
+it('rejects combining --diag-split and --diag-split-v2',async()=>{
+  await expect(runCli(['--diag-stdout','--advice','--advice-provider','ollama','--grounded-advice',
+    '--diag-split','--diag-split-v2'])).rejects.toThrow(/^DIAGNOSTIC_FAILED$/);
+});
+
+it('does not replay with --diag-split-v2 when span count is within trigger_count',async()=>{
+  const before=await readdir(process.cwd());
+  const content=Array.from({length:20},(_,i)=>'🍎'+i+'番。').join('');
+  try {
+    vi.spyOn(mirrors,'readDailySources').mockResolvedValue([{date:'2026-01-01',content}]);
+    const stdout=vi.spyOn(process.stdout,'write').mockReturnValue(true);
+    const stderr=vi.spyOn(process.stderr,'write').mockReturnValue(true);
+    let calls=0;
+    vi.stubGlobal('fetch',vi.fn(async(url,init)=>{
+      if(String(url).endsWith('/ps')) return Response.json({models:[]});
+      calls++;
+      const body=JSON.parse(JSON.parse(init.body).messages[1].content).content;
+      const items=body.match(/[^。]+。/gu).map((quote:string)=>({quote,kind:'action'}));
+      return Response.json({message:{content:JSON.stringify(items)},done_reason:'stop',
+        prompt_eval_count:1200,eval_count:400});
+    }));
+    await runCli(['--diag-stdout','--grounded-advice','--advice','--advice-provider','ollama','--diag-split-v2']);
+    expect(stderr).not.toHaveBeenCalled();
+    expect(calls).toBe(1);
+    const lines=stdout.mock.calls.map(([line])=>JSON.parse(String(line)));
+    const summary=lines.pop();
+    expect(lines).toHaveLength(1);
+    expect(lines[0].split_plan).toEqual([{sub_batch_seq:1,sub_batch_total:1,start:0,end:20}]);
+    expect(summary.replay).toBeNull();
+    expect(await readdir(process.cwd())).toEqual(before);
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
+});
+
+it('replays 35 spans along natural paragraph boundaries with --diag-split-v2 and excludes context leaks',async()=>{
+  const before=await readdir(process.cwd());
+  const sentences=Array.from({length:35},(_,i)=>`🍎${String(i+1).padStart(2,'0')}番。`);
+  // Paragraph breaks after 13th and 25th spans -> v2 chunks of 13, 12, 10
+  const content=[
+    sentences.slice(0,13).join(''),
+    sentences.slice(13,25).join(''),
+    sentences.slice(25,35).join(''),
+  ].join('\n\n');
+  try {
+    vi.spyOn(mirrors,'readDailySources').mockResolvedValue([{date:'2026-01-01',content}]);
+    const stdout=vi.spyOn(process.stdout,'write').mockReturnValue(true);
+    const stderr=vi.spyOn(process.stderr,'write').mockReturnValue(true);
+    const seenBodies: string[]=[];
+    vi.stubGlobal('fetch',vi.fn(async(url,init)=>{
+      if(String(url).endsWith('/ps')) return Response.json({models:[]});
+      const body: string=JSON.parse(JSON.parse(init.body).messages[1].content).content;
+      seenBodies.push(body);
+      // Extract EVERY sentence in body (including leaked context_spans)
+      const items=(body.match(/🍎\d+番。/gu) ?? []).map((quote:string)=>({quote,kind:'action'}));
+      return Response.json({message:{content:JSON.stringify(items)},done_reason:'stop',
+        prompt_eval_count:1500,eval_count:500});
+    }));
+    await runCli(['--diag-stdout','--grounded-advice','--advice','--advice-provider','ollama','--diag-split-v2']);
+    expect(stderr).not.toHaveBeenCalled();
+    expect(seenBodies).toHaveLength(4); // 1 baseline + 3 v2 chunks
+    // Chunk 2 includes span 13 as read-only context; Chunk 3 includes span 25 as read-only context
+    expect(seenBodies[2].startsWith('🍎13番。')).toBe(true);
+    expect(seenBodies[3].startsWith('🍎25番。')).toBe(true);
+    const lines=stdout.mock.calls.map(([line])=>JSON.parse(String(line)));
+    const summary=lines.pop();
+    expect(lines[0].split_plan.map((p:{start:number;end:number})=>[p.start,p.end])).toEqual([[0,13],[13,25],[25,35]]);
+    expect(lines.slice(1).map(d=>d.extraction.candidate_span_count)).toEqual([13,12,10]);
+    expect(lines.slice(1).map(d=>d.extraction.action_count)).toEqual([13,12,10]);
+    expect(summary.replay).toMatchObject({count:3,actions:35,errors:0});
+    expect(JSON.stringify(lines).includes('🍎')).toBe(false);
+    expect(await readdir(process.cwd())).toEqual(before);
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
+});
+
+it('keeps other chunks when one --diag-split-v2 chunk fails',async()=>{
+  const sentences=Array.from({length:35},(_,i)=>`🍎${String(i+1).padStart(2,'0')}番。`);
+  const content=[
+    sentences.slice(0,13).join(''),
+    sentences.slice(13,25).join(''),
+    sentences.slice(25,35).join(''),
+  ].join('\n\n');
+  try {
+    vi.spyOn(mirrors,'readDailySources').mockResolvedValue([{date:'2026-01-01',content}]);
+    const stdout=vi.spyOn(process.stdout,'write').mockReturnValue(true);
+    const stderr=vi.spyOn(process.stderr,'write').mockReturnValue(true);
+    let calls=0;
+    vi.stubGlobal('fetch',vi.fn(async(url,init)=>{
+      if(String(url).endsWith('/ps')) return Response.json({models:[]});
+      const callNo=calls++;
+      if (callNo === 2) return Response.json({message:{content:'NOT_JSON_SECRET'},done_reason:'stop',prompt_eval_count:500,eval_count:50});
+      const body: string=JSON.parse(JSON.parse(init.body).messages[1].content).content;
+      const items=(body.match(/🍎\d+番。/gu) ?? []).map((quote:string)=>({quote,kind:'action'}));
+      return Response.json({message:{content:JSON.stringify(items)},done_reason:'stop',
+        prompt_eval_count:1500,eval_count:80});
+    }));
+    await runCli(['--diag-stdout','--grounded-advice','--advice','--advice-provider','ollama','--diag-split-v2']);
+    expect(stderr).not.toHaveBeenCalled();
+    const lines=stdout.mock.calls.map(([line])=>JSON.parse(String(line)));
+    const summary=lines.pop();
+    expect(lines.slice(1).map(d=>d.status)).toEqual(['ok','error','ok']);
+    expect(summary.replay).toMatchObject({count:3,actions:23,errors:1});
+    expect(JSON.stringify(lines).includes('SECRET')).toBe(false);
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
+});

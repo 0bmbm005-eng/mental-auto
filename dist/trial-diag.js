@@ -3,6 +3,7 @@ import { DAILY_MODEL, DAILY_BATCH } from './reading-review.js';
 import { readDailySources } from './mirrors.js';
 import { DailyReviewRequiredError } from './daily-review-required.js';
 import { normalizeEvidenceBoundaries, evidenceSourceCoverage } from './evidence-boundaries.js';
+import { DEFAULT_SPLIT_V2_CONFIG, planSpanChunksV2, mergeChunkExtractionsV2, unitsToCandidateSpans, mapEvidenceToExtractedItems, } from './span-split-v2.js';
 const api = 'http://127.0.0.1:11434/api/';
 const forbidden = new Set(['text', 'raw', 'response', 'prompt', 'actor', 'date', 'filename', 'path']);
 const reasons = ['NO_ACTION_WITH_SIGNAL', 'SPAN_GAP', 'LOW_CONFIDENCE_IS_SELF', 'FORMAT_FALLBACK', 'GATE_DISAGREEMENT', 'GEN_OVERFLOW', 'HIGH_RATIO_PER_SPAN'];
@@ -230,9 +231,25 @@ export async function runDiagnostics(args, factory) {
         check(Number.isSafeInteger(value) && value > 0 && value <= 2147483647);
         return value;
     }
+    function nonNegativeLimit(name, fallback) {
+        const i = flags.indexOf(name);
+        if (i < 0)
+            return fallback;
+        const value = Number(flags.splice(i, 2)[1]);
+        check(Number.isSafeInteger(value) && value >= 0 && value <= 2147483647);
+        return value;
+    }
     const split = flag('--diag-split');
+    const splitV2 = flag('--diag-split-v2');
+    check(!(split && splitV2));
     const maxSpans = limit('--max-spans-per-batch', 18);
     const maxTokens = limit('--max-prompt-tokens-per-batch', 2500);
+    const splitV2Trigger = limit('--split-v2-trigger', DEFAULT_SPLIT_V2_CONFIG.trigger_count);
+    const splitV2Target = limit('--split-v2-target', DEFAULT_SPLIT_V2_CONFIG.target_chunk_size);
+    const splitV2Max = limit('--split-v2-max', DEFAULT_SPLIT_V2_CONFIG.max_chunk_size);
+    const splitV2Context = nonNegativeLimit('--split-v2-context', DEFAULT_SPLIT_V2_CONFIG.context_window);
+    if (splitV2)
+        check(splitV2Max >= splitV2Target);
     const enforce = flag('--guard-enforce-timeout');
     const timeout = enforce ? limit('--guard-timeout-ms', 120000) : 0;
     const threshold = limit('--guard-streak', 2);
@@ -333,10 +350,73 @@ export async function runDiagnostics(args, factory) {
             codes.push('GATE_DISAGREEMENT');
         x.needs_review = coverage.reviewRequired || codes.length > 0;
         row.status = row.error_code ? 'error' : x.needs_review ? 'review_required' : 'ok';
-        return { sample: row, units: coverage.units };
+        return { sample: row, units: coverage.units, items };
     }
     for (const [index, log] of logs.entries()) {
         const { sample, units } = await measure(log, index);
+        if (splitV2) {
+            const candidateSpans = unitsToCandidateSpans(log.content, units);
+            const chunks = planSpanChunksV2(candidateSpans, {
+                split_v2_enabled: true,
+                trigger_count: splitV2Trigger,
+                target_chunk_size: splitV2Target,
+                max_chunk_size: splitV2Max,
+                context_window: splitV2Context,
+            });
+            sample.split_plan = chunks.length
+                ? chunks.map(chunk => ({
+                    sub_batch_seq: chunk.chunk_index + 1,
+                    sub_batch_total: chunks.length,
+                    start: chunk.target_spans[0].order ?? 0,
+                    end: (chunk.target_spans[chunk.target_spans.length - 1].order ?? 0) + 1,
+                }))
+                : [{ sub_batch_seq: 1, sub_batch_total: 1, start: 0, end: 0 }];
+            process.stdout.write(diagnosticLine(sample, observe) + '\n');
+            rows.push(sample);
+            if (chunks.length <= 1 || sample.error_code)
+                continue;
+            const chars = Array.from(log.content);
+            const chunkResults = [];
+            for (const chunk of chunks) {
+                const firstTargetOrder = chunk.target_spans[0].order ?? 0;
+                const lastTargetOrder = chunk.target_spans[chunk.target_spans.length - 1].order ?? firstTargetOrder;
+                const targetFrom = chunk.chunk_index === 0 ? 0 : chunk.target_spans[0].start;
+                const targetTo = units[lastTargetOrder + 1]?.start ?? chars.length;
+                const chunkFrom = chunk.context_spans.length > 0 ? chunk.context_spans[0].start : targetFrom;
+                const chunkContent = chars.slice(chunkFrom, targetTo).join('');
+                const targetContent = chars.slice(targetFrom, targetTo).join('');
+                const { sample: sub, items: subItems } = await measure({ ...log, content: chunkContent }, index);
+                if (sub.error_code) {
+                    chunkResults.push([chunk, null]);
+                }
+                else {
+                    const { extracted, targetEvidence } = mapEvidenceToExtractedItems(chunk, subItems);
+                    chunkResults.push([chunk, extracted]);
+                    if (chunk.context_spans.length > 0) {
+                        const targetCoverage = evidenceSourceCoverage({ ...log, content: targetContent }, targetEvidence);
+                        sub.extraction.candidate_span_count = targetCoverage.units.length;
+                        sub.extraction.action_count = targetEvidence.filter(e => e.kind === 'action').length;
+                        sub.extraction.unextracted_span_count = targetCoverage.units.reduce((n, u) => n + u.gaps.length, 0);
+                        const codes = sub.extraction.review_reason_codes.filter(c => c !== 'SPAN_GAP' && c !== 'NO_ACTION_WITH_SIGNAL');
+                        if (sub.extraction.unextracted_span_count)
+                            codes.push('SPAN_GAP');
+                        if (!sub.extraction.action_count && /読んだ|読み直した|した。|行った|買った|書いた/.test(targetContent)) {
+                            codes.push('NO_ACTION_WITH_SIGNAL');
+                        }
+                        sub.extraction.review_reason_codes = codes;
+                        sub.extraction.needs_review = targetCoverage.reviewRequired || codes.length > 0;
+                        sub.status = sub.extraction.needs_review ? 'review_required' : 'ok';
+                    }
+                }
+                sub.split_replay = true;
+                sub.sub_batch_seq = chunk.chunk_index + 1;
+                sub.sub_batch_total = chunks.length;
+                process.stdout.write(diagnosticLine(sub, observeReplay) + '\n');
+                replay.push(sub);
+            }
+            mergeChunkExtractionsV2(chunkResults);
+            continue;
+        }
         const plan = planBatches(units.length, sample.input.prompt_tokens, maxSpans, maxTokens);
         sample.split_plan = plan;
         process.stdout.write(diagnosticLine(sample, observe) + '\n');
