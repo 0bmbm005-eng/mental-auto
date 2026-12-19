@@ -395,6 +395,7 @@ export async function runDiagnostics(args, factory) {
                     if (chunk.context_spans.length > 0) {
                         const targetCoverage = evidenceSourceCoverage({ ...log, content: targetContent }, targetEvidence);
                         sub.extraction.candidate_span_count = targetCoverage.units.length;
+                        sub.extraction.parsed_record_count = targetEvidence.length;
                         sub.extraction.action_count = targetEvidence.filter(e => e.kind === 'action').length;
                         sub.extraction.unextracted_span_count = targetCoverage.units.reduce((n, u) => n + u.gaps.length, 0);
                         const codes = sub.extraction.review_reason_codes.filter(c => c !== 'SPAN_GAP' && c !== 'NO_ACTION_WITH_SIGNAL');

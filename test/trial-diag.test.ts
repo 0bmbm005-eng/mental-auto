@@ -313,7 +313,8 @@ it('replays 35 spans along natural paragraph boundaries with --diag-split-v2 and
     expect(lines[0].split_plan.map((p:{start:number;end:number})=>[p.start,p.end])).toEqual([[0,13],[13,25],[25,35]]);
     expect(lines.slice(1).map(d=>d.extraction.candidate_span_count)).toEqual([13,12,10]);
     expect(lines.slice(1).map(d=>d.extraction.action_count)).toEqual([13,12,10]);
-    expect(summary.replay).toMatchObject({count:3,actions:35,errors:0});
+    expect(lines.slice(1).map(d=>d.extraction.parsed_record_count)).toEqual([13,12,10]);
+    expect(summary.replay).toMatchObject({count:3,parsed_records:35,actions:35,errors:0});
     expect(JSON.stringify(lines).includes('🍎')).toBe(false);
     expect(await readdir(process.cwd())).toEqual(before);
   } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
