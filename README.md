@@ -456,8 +456,18 @@ node dist/index.js --advice
 node dist/index.js --advice --advice-provider ollama
 ```
 
-接続先は `http://127.0.0.1:11434/api/chat`、使用モデルは `qwen3.5:9b` です。
+接続先は `http://127.0.0.1:11434/api/chat`、通常の助言モデルは `qwen3.5:9b` です。
 この設定では、ログを端末内のOllamaへ送信します。
+
+`--grounded-advice` の日次抽出には、別途ローカルの `qwen3:14b-q4_K_M` が必要です。バッチサイズは512です。通常の助言と同時には実行しません。マスク済みの読書再確認は原文の匿名化を目的としません。
+
+```bash
+ollama list
+node dist/index.js --advice --advice-provider ollama --grounded-advice
+ollama ps
+```
+
+実行後に `ollama ps` で対象モデルが100% GPUか確認してください。GPU配置は端末の空きメモリとOllamaの設定に依存します。
 
 送信前に限定的なマスクを適用する場合:
 
