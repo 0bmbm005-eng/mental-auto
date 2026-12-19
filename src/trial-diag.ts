@@ -59,6 +59,14 @@ export function trialRow(run_id: string, sample_seq: number, preloaded: boolean)
   };
 }
 type Row = ReturnType<typeof trialRow>;
+export function trialRowV4(run_id: string, sample_seq: number, preloaded: boolean) {
+  const row = trialRow(run_id,sample_seq,preloaded);
+  return {...row, schema_version:'trial_diag_v4',
+    generation:{...row.generation,tokens_per_candidate_span:0},
+    extraction:{...row.extraction,v2_dropped_duplicates:0,v2_quarantined_span_count:0}};
+}
+type RowV4 = ReturnType<typeof trialRowV4>;
+
 function check(ok: unknown): asserts ok {
   if (!ok) throw new Error('INVALID_DIAGNOSTIC');
 }
@@ -89,13 +97,23 @@ function validate(value: unknown, shape: unknown, key = ''): void {
   else if (typeof shape === 'number' || shape === null) {
     if (shape === null && value === null) return;
     check(typeof value === 'number' && Number.isFinite(value) && value >= 0);
-    if (!key.endsWith('_ms') && key !== 'cache_hit_ratio' && key !== 'tokens_per_span_ratio' && key !== 'chars_per_token') check(Number.isSafeInteger(value));
+    if (!key.endsWith('_ms') && key !== 'cache_hit_ratio' && key !== 'tokens_per_span_ratio' && key !== 'tokens_per_candidate_span' && key !== 'chars_per_token') check(Number.isSafeInteger(value));
   } else check(value === shape);
 }
 export function diagnosticLine(row: Row, observe?: ReturnType<typeof circuit>) {
-  const shape = trialRow('',0,false);
+  return serializeRow(row,trialRow('',0,false),observe);
+}
+
+export function diagnosticLineV4(row: RowV4, observe?: ReturnType<typeof circuit>) {
+  return serializeRow(row,trialRowV4('',0,false),observe);
+}
+
+function serializeRow(row: Row, shape: Row, observe?: ReturnType<typeof circuit>) {
   validate(row,shape);
   const {generation: g, extraction: x} = row;
+  if ('tokens_per_candidate_span' in g) {
+    g.tokens_per_candidate_span = Number((g.eval_tokens / Math.max(x.candidate_span_count,1)).toFixed(4));
+  }
   const gaps = x.unextracted_span_count;
   x.span_bucket = gaps === 0 ? '0' : gaps <= 2 ? '1_2' : gaps <= 5 ? '3_5' : '6_plus';
   g.chars_per_token = g.eval_tokens ? Number((g.output_char_len / g.eval_tokens).toFixed(4)) : 0;
@@ -186,13 +204,25 @@ function aggregate(rows: Row[]) {
 }
 
 export function summaryLine(rows: Row[], replay: Row[] = []) {
+  return summarize(rows,replay,trialRow('',0,false),aggregate);
+}
+
+export function summaryLineV4(rows: RowV4[], replay: RowV4[] = []) {
+  return summarize(rows,replay,trialRowV4('',0,false),group=>({
+    ...aggregate(group),
+    v2_dropped_duplicates:group.reduce((n,r)=>n+r.extraction.v2_dropped_duplicates,0),
+    v2_quarantined_span_count:group.reduce((n,r)=>n+r.extraction.v2_quarantined_span_count,0),
+  }));
+}
+
+function summarize<T extends Row>(rows:T[], replay:T[], shape:T, aggregate:(group:T[])=>object) {
   check(rows.length > 0);
-  for (const part of replay) validate(part,trialRow('',0,false));
+  for (const part of replay) validate(part,shape);
   rows.forEach((r,i)=>{
     check(r.run_id === rows[0].run_id && r.sample_seq === i+1);
-    validate(r,trialRow('',0,false));
+    validate(r,shape);
   });
-  return JSON.stringify({schema_version:'trial_diag_v3_summary',first:aggregate(rows.slice(0,1)),
+  return JSON.stringify({schema_version:shape.schema_version+'_summary',first:aggregate(rows.slice(0,1)),
     warm:rows.length>1 ? aggregate(rows.slice(1)) : null,all:aggregate(rows),
     replay:replay.length ? aggregate(replay) : null});
 }
@@ -221,6 +251,10 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
   }
   const split = flag('--diag-split');
   const splitV2 = flag('--diag-split-v2');
+  const splitV2OnlyOnOverflow = flag('--split-v2-only-on-overflow');
+  if (splitV2OnlyOnOverflow) check(splitV2);
+  const diagV4 = flag('--diag-v4');
+  const makeRow = diagV4 ? trialRowV4 : trialRow;
   check(!(split && splitV2));
   const maxSpans = limit('--max-spans-per-batch',18);
   const maxTokens = limit('--max-prompt-tokens-per-batch',2500);
@@ -249,6 +283,10 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
   const logs = fifteen < 0 ? await readDailySources(base,false,true)
     : (await readDailySources(base,false)).slice(-15);
   if (fifteen >= 0) check(logs.length === 15);
+  function emit(sample:Row, observer:ReturnType<typeof circuit>) {
+    const line = diagV4 ? diagnosticLineV4(sample as RowV4,observer) : diagnosticLine(sample,observer);
+    process.stdout.write(line+'\n');
+  }
   const rows: Row[] = [], replay: Row[] = [];
   let deadline: AbortSignal | undefined;
   check(logs.length);
@@ -280,7 +318,7 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
     const ps = await fetch(api+'ps',{redirect:'error',signal:AbortSignal.timeout(5000)});
     check(ps.ok);
     const loaded = (await ps.json()).models.some((m:{name:string}) => m.name === DAILY_MODEL);
-    row = trialRow(id,index+1,loaded);
+    row = makeRow(id,index+1,loaded);
     calls = 0; changed = false;
     const x = row.extraction, codes = x.review_reason_codes;
     const start = performance.now();
@@ -335,10 +373,12 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
           end:(chunk.target_spans[chunk.target_spans.length-1].order ?? 0)+1,
         }))
         : [{sub_batch_seq:1,sub_batch_total:1,start:0,end:0}];
-      process.stdout.write(diagnosticLine(sample,observe)+'\n');
+      emit(sample,observe);
       rows.push(sample);
       if (chunks.length <= 1 || sample.error_code) continue;
       const chars = Array.from(log.content);
+      if (splitV2OnlyOnOverflow && !sample.extraction.review_reason_codes.includes('GEN_OVERFLOW')) continue;
+      const pending: {chunk:SplitChunk; sub:RowV4}[] = [];
       const chunkResults: [SplitChunk, ExtractedItem[] | null][] = [];
       for (const chunk of chunks) {
         const firstTargetOrder = chunk.target_spans[0].order ?? 0;
@@ -373,15 +413,30 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
         sub.split_replay = true;
         sub.sub_batch_seq = chunk.chunk_index+1;
         sub.sub_batch_total = chunks.length;
-        process.stdout.write(diagnosticLine(sub,observeReplay)+'\n');
+        if (diagV4) {
+          pending.push({chunk,sub:sub as RowV4});
+          continue;
+        }
+        emit(sub,observeReplay);
         replay.push(sub);
       }
-      mergeChunkExtractionsV2(chunkResults);
+      if (diagV4) {
+        const merged = mergeChunkExtractionsV2(chunkResults,{
+          onDuplicate(index) { pending[index].sub.extraction.v2_dropped_duplicates++; },
+        });
+        const quarantined = new Set(merged.quarantine_span_ids);
+        for (const {chunk,sub} of pending) {
+          sub.extraction.v2_quarantined_span_count =
+            chunk.target_spans.filter(span=>quarantined.has(span.span_id)).length;
+          emit(sub,observeReplay);
+          replay.push(sub);
+        }
+      } else mergeChunkExtractionsV2(chunkResults);
       continue;
     }
     const plan = planBatches(units.length,sample.input.prompt_tokens,maxSpans,maxTokens);
     sample.split_plan = plan;
-    process.stdout.write(diagnosticLine(sample,observe)+'\n');
+    emit(sample,observe);
     rows.push(sample);
     if (!split || plan.length === 1 || sample.error_code) continue;
     // Preserve headings, separators and trailing whitespace. Unit offsets are code points.
@@ -393,9 +448,10 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
       sub.split_replay = true;
       sub.sub_batch_seq = part.sub_batch_seq;
       sub.sub_batch_total = part.sub_batch_total;
-      process.stdout.write(diagnosticLine(sub,observeReplay)+'\n');
+      emit(sub,observeReplay);
       replay.push(sub);
     }
   }
-  process.stdout.write(summaryLine(rows,replay)+'\n');
+  const summary = diagV4 ? summaryLineV4(rows as RowV4[],replay as RowV4[]) : summaryLine(rows,replay);
+  process.stdout.write(summary+'\n');
 }

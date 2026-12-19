@@ -610,4 +610,8 @@ T20では質問者、T22では曖昧な主語を行為者とする可能性が�
 
 ## ratio偽陽性の修正（案A）
 
-未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。候補数基準のv4は未実装。
+未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。
+
+## 診断の追加オプション `--split-v2-only-on-overflow` と `--diag-v4`
+
+初回の診断行を確定してから GEN_OVERFLOW を判定する。v4 の tokens_per_candidate_span は eval_tokens を候補数（最低1）で割り、小数第4位に丸める。判定式には使わない。v4 の v2 再実行ではログ単位でマージ後に出力し、重複を除外したチャンクに v2_dropped_duplicates を、隔離対象を持つチャンクに v2_quarantined_span_count を計上する。集計には各件数の合計だけを追加する。

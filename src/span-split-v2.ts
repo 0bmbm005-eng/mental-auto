@@ -57,6 +57,7 @@ export interface PlanSpanChunksV2Options {
 }
 
 export interface MergeChunkExtractionsV2Options {
+  onDuplicate?: (chunkIndex: number) => void;
   quarantine_threshold?: number;
 }
 
@@ -214,6 +215,7 @@ export function mergeChunkExtractionsV2(
       }
       if (seenSpanIds.has(item.span_id)) {
         droppedDuplicates += 1;
+        options.onDuplicate?.(chunk.chunk_index);
         continue;
       }
       seenSpanIds.add(item.span_id);

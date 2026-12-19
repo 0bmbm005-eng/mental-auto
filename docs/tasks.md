@@ -352,4 +352,8 @@ Web回答の追加確認（2026-11-30）：本番DBは回答ID3件、全16問完
 
 ## ratio偽陽性の修正（案A）
 
-未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。候補数基準のv4は未実装。
+未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。
+
+## 診断の追加オプション `--split-v2-only-on-overflow` と `--diag-v4`
+
+実装済み。次回の実ログ計測では通常の v2 と比較し、再実行回数、重複除外数、隔離対象数を確認する。

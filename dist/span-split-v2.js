@@ -133,6 +133,7 @@ export function mergeChunkExtractionsV2(chunkResults, options = {}) {
             }
             if (seenSpanIds.has(item.span_id)) {
                 droppedDuplicates += 1;
+                options.onDuplicate?.(chunk.chunk_index);
                 continue;
             }
             seenSpanIds.add(item.span_id);

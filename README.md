@@ -908,4 +908,14 @@ npm run audit:advice -- test/fixtures/advice-audit/input.json test/fixtures/advi
 
 ## ratio偽陽性の修正（案A）
 
-未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。候補数基準のv4は未実装。
+未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。
+
+## 診断の追加オプション `--split-v2-only-on-overflow` と `--diag-v4`
+
+Ollama に日次ログを送信し、匿名の診断 JSONL を標準出力に表示する。
+
+```bash
+node dist/index.js --diag-stdout --grounded-advice --advice --advice-provider ollama --diag-split-v2 --split-v2-only-on-overflow --diag-v4
+```
+
+`--split-v2-only-on-overflow` は `--diag-split-v2` が必須。通常の分割条件を満たし、初回診断で GEN_OVERFLOW が付いた場合だけ再実行する。`--diag-v4` を省くと既定の v3 を出力する。

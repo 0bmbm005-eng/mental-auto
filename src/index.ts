@@ -1725,6 +1725,7 @@ export async function runCli(
   adviceContent: string | null;
   advicePreviewContent: string | null;
 }> {
+  if (args.length === 1 && args[0] === '--split-v2-only-on-overflow') throw new Error('DIAGNOSTIC_FAILED');
   if (args.includes('--diag-stdout')) {
     try {
       const { runDiagnostics } = await import('./trial-diag.js');

@@ -2,7 +2,7 @@ import { it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import * as mirrors from '../src/mirrors.js';
-import { trialRow, diagnosticLine, planBatches, circuit } from '../src/trial-diag.js';
+import { trialRowV4, diagnosticLineV4, summaryLineV4, trialRow, diagnosticLine, planBatches, circuit } from '../src/trial-diag.js';
 import { runCli } from '../src/index.js';
 
 const row = () => trialRow(randomUUID(),1,true);
@@ -348,5 +348,83 @@ it('keeps other chunks when one --diag-split-v2 chunk fails',async()=>{
     expect(lines.slice(1).map(d=>d.status)).toEqual(['ok','error','ok']);
     expect(summary.replay).toMatchObject({count:3,actions:23,errors:1});
     expect(JSON.stringify(lines).includes('SECRET')).toBe(false);
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
+});
+
+const diagArgs=['--diag-stdout','--grounded-advice','--advice','--advice-provider','ollama'];
+it('requires v2 replay for overflow filtering',async()=>{
+  await expect(runCli(['--split-v2-only-on-overflow'])).rejects.toThrow(/^DIAGNOSTIC_FAILED$/);
+  await expect(runCli([...diagArgs,'--split-v2-only-on-overflow'])).rejects.toThrow(/^DIAGNOSTIC_FAILED$/);
+});
+
+it('adds exactly three v4 counters and computes candidate ratios',()=>{
+  const r=trialRowV4(randomUUID(),1,true);
+  const base=trialRow(r.run_id,1,true);
+  expect(r).toStrictEqual({...base,schema_version:'trial_diag_v4',
+    generation:{...base.generation,tokens_per_candidate_span:0},
+    extraction:{...base.extraction,v2_dropped_duplicates:0,v2_quarantined_span_count:0}});
+  r.generation.eval_tokens=80;
+  expect(JSON.parse(diagnosticLineV4(r)).generation.tokens_per_candidate_span).toBe(80);
+  r.extraction.candidate_span_count=3;
+  expect(JSON.parse(diagnosticLineV4(r)).generation.tokens_per_candidate_span).toBe(26.6667);
+  expect(()=>diagnosticLine(r)).toThrow();
+  for(const key of ['text','raw','response','prompt','actor','date','filename','path','span_id']){
+    expect(()=>diagnosticLineV4({...r,input:{...r.input,[key]:'SECRET'}})).toThrow();
+  }
+  for(const key of ['v2_dropped_duplicates','v2_quarantined_span_count']){
+    for(const value of [-1,0.5,NaN,Infinity,2**53]){
+      const bad={...r,extraction:{...r.extraction,[key]:value}};
+      expect(()=>diagnosticLineV4(bad)).toThrow();
+      expect(()=>summaryLineV4([bad])).toThrow();
+    }
+  }
+});
+
+it.each([
+  {tokens:80,v4:false,expected:0},
+  {tokens:1150,v4:false,expected:3},
+  {tokens:80,v4:true,expected:3},
+])('measures 35 spans with $tokens tokens and v4=$v4',async({tokens,v4,expected})=>{
+  const before=await readdir(process.cwd());
+  const sentences=Array.from({length:35},(_,i)=>`🍎${String(i+1).padStart(2,'0')}番。`);
+  const content=[
+    sentences.slice(0,13).join(''),
+    sentences.slice(13,25).join(''),
+    sentences.slice(25,35).join(''),
+  ].join('\n\n');
+  try {
+    vi.spyOn(mirrors,'readDailySources').mockResolvedValue([{date:'2026-01-01',content}]);
+    const stdout=vi.spyOn(process.stdout,'write').mockReturnValue(true);
+    const stderr=vi.spyOn(process.stderr,'write').mockReturnValue(true);
+    let calls=0;
+    vi.stubGlobal('fetch',vi.fn(async(url,init)=>{
+      if(String(url).endsWith('/ps')) return Response.json({models:[]});
+      const callNo=calls++;
+      if (v4 && callNo === 2) return Response.json({message:{content:'NOT_JSON_SECRET'},done_reason:'stop',prompt_eval_count:500,eval_count:50});
+      const body: string=JSON.parse(JSON.parse(init.body).messages[1].content).content;
+      const items=(body.match(/🍎\d+番。/gu) ?? []).map((quote:string)=>({quote,kind:'action'}));
+      if (v4 && callNo===3) items.push({quote:'🍎26',kind:'action'});
+      return Response.json({message:{content:JSON.stringify(items)},done_reason:'stop',
+        prompt_eval_count:1500,eval_count:tokens});
+    }));
+    await runCli([...diagArgs,'--diag-split-v2',v4?'--diag-v4':'--split-v2-only-on-overflow']);
+    expect(stderr).not.toHaveBeenCalled();
+    expect(calls).toBe(1+expected);
+    const lines=stdout.mock.calls.map(([line])=>JSON.parse(String(line)));
+    expect(JSON.stringify(lines)).not.toMatch(/SECRET|🍎|2026-01-01|span_id|filename|messages/);
+    const summary=lines.pop();
+    const version=v4?'trial_diag_v4':'trial_diag_v3';
+    expect(summary.schema_version).toBe(version+'_summary');
+    expect(lines.map(r=>r.schema_version)).toEqual(Array(1+expected).fill(version));
+    expect(lines[0].extraction.unextracted_span_count).toBe(0);
+    if (!expected) expect(summary.replay).toBeNull();
+    else expect(summary.replay.count).toBe(3);
+    if(v4){
+      expect(lines.map(r=>r.extraction.v2_quarantined_span_count)).toEqual([0,0,12,0]);
+      expect(lines.map(r=>r.extraction.v2_dropped_duplicates)).toEqual([0,0,0,1]);
+      expect(summary.replay).toMatchObject({errors:1,v2_quarantined_span_count:12,v2_dropped_duplicates:1});
+      expect(lines[0].generation.tokens_per_candidate_span).toBe(2.2857);
+    }
+    expect(await readdir(process.cwd())).toEqual(before);
   } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
 });

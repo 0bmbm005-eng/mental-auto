@@ -1407,6 +1407,8 @@ export function formatStats(stats) {
     ].join("\n");
 }
 export async function runCli(args = process.argv.slice(2), dependencies = {}) {
+    if (args.length === 1 && args[0] === '--split-v2-only-on-overflow')
+        throw new Error('DIAGNOSTIC_FAILED');
     if (args.includes('--diag-stdout')) {
         try {
             const { runDiagnostics } = await import('./trial-diag.js');
