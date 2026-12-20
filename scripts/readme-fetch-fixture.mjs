@@ -9,6 +9,9 @@ function value(schema) {
   return '';
 }
 globalThis.fetch = async (url, options) => {
+  if (String(url) === "http://127.0.0.1:11434/api/ps" && (options?.method ?? "GET") === "GET") {
+    return Response.json({ models: [] });
+  }
   if (!/^http:\/\/127\.0\.0\.1:1143[45]\/api\/chat$/.test(String(url))) throw new Error('Documentation fixture forbids network: '+url);
   const request=JSON.parse(options.body), schema=request.format;
   let content=value(schema);
