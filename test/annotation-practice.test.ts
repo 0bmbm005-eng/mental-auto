@@ -202,6 +202,26 @@ it('regenerates the collection with tap cancellation and explicit confirmation, 
   expect(el('active-mode').textContent).toContain('保存・集計されません');
   el('example-skip').click();el('sentence').children[0].click();el('confirm-single').click();el('next').click();
   expect(requests).toHaveLength(sent);expect([...disk.entries()]).toEqual(saved);
+  for (let i = 1; i < 5; i++) el('unsure').click();
+  expect(el('progress').textContent).toContain('第6問');
+  el('character-mode').checked = true;
+  runInContext("$('character-mode').onchange()", checked);
+  const tapCharacter = (start: number) => el('sentence').children.find(node =>
+    (node.dataset as { start?: string }).start === String(start))!.click();
+  for (const starts of [[0, 3], [3, 0]]) {
+    tapCharacter(starts[0]); tapCharacter(7);
+    el('add-reading').click();
+    tapCharacter(starts[1]);
+    expect(el('next').disabled).toBe(true);
+    tapCharacter(7);
+    expect(el('selection').children.map(row => row.children[0].textContent))
+      .toEqual(starts.map(start => start ? '洗っていた' : '毎週、洗っていた'));
+    expect(el('next').disabled).toBe(false);
+    if (starts[0] === 0) el('selection-reset').click();
+  }
+  el('next').click();
+  expect(runInContext('state.review.items[5].decision', checked)).toBe('ambiguous');
+  expect(requests).toHaveLength(sent); expect([...disk.entries()]).toEqual(saved);
   // New respondents use a separate state and outbox, resume on reload, and do not
   // send the original browser's pending/accepted response as their own.
   const respondent = randomUUID(), search = '?respondent='+respondent;

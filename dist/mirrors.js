@@ -37,13 +37,13 @@ export async function atomicText(path, text) {
             throw e; });
     }
 }
-export async function readDailySources(base, mirror = false) {
+export async function readDailySources(base, mirror = false, recentOnly = false) {
     const dir = join(base, mirror ? 'mirror-logs' : 'logs');
     const extension = mirror ? '.json' : '.md';
     const files = (await readdir(dir, { withFileTypes: true })).filter(e => e.isFile() &&
         e.name.endsWith(extension) && isDailyDate(e.name.slice(0, -extension.length))).sort((a, b) => a.name.localeCompare(b.name));
     const rows = [];
-    for (const file of files) {
+    for (const file of recentOnly && !mirror ? files.slice(-3) : files) {
         const date = file.name.slice(0, -extension.length), raw = await readFile(join(dir, file.name), 'utf8');
         if (!mirror) {
             rows.push({ date, content: raw });

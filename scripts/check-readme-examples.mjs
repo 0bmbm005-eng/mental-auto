@@ -17,7 +17,7 @@ try{
  for(const p of ['src','dist','test','scripts','package.json','package-lock.json','tsconfig.json','AGENTS.md','README.md'])await cp(join(repo,p),join(work,p),{recursive:true});
  await symlink(join(repo,'node_modules'),join(work,'node_modules'),'dir');await symlink(join(repo,'docs'),join(work,'docs'),'dir');
  const env={...process.env,PATH:bin+':'+process.env.PATH,MENTAL_README_NODE:process.execPath,MENTAL_README_NPM:real('npm'),MENTAL_README_GIT:real('git'),MENTAL_README_PYTHON:python,MENTAL_README_SHIM:join(work,'scripts/readme-command-shim.mjs'),MENTAL_README_TRACE:trace,MENTAL_AUTO_PYTHON:python,NODE_OPTIONS:`--import=${join(work,'scripts/readme-fetch-fixture.mjs')}`,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1'};
- for(const tool of ['npm','npx','git','python3'])await writeFile(join(bin,tool),`#!/bin/sh\nexec "$MENTAL_README_NODE" "$MENTAL_README_SHIM" ${tool} "$@"\n`,{mode:0o755});
+ for(const tool of ['npm','npx','git','python3','ollama'])await writeFile(join(bin,tool),`#!/bin/sh\nexec "$MENTAL_README_NODE" "$MENTAL_README_SHIM" ${tool} "$@"\n`,{mode:0o755});
  await writeFile(join(bin,'mental-auto'),'#!/bin/sh\nexec "$MENTAL_README_NODE" "$MENTAL_README_CLI" "$@"\n',{mode:0o755});env.MENTAL_README_CLI=join(work,'dist/index.js');
  await run(process.execPath,[join(work,'node_modules/typescript/bin/tsc'),'-p','tsconfig.json'],{cwd:work,env});
  await run(env.MENTAL_README_GIT,['init','-q'],{cwd:work,env});

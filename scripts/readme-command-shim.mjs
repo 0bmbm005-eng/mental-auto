@@ -27,4 +27,8 @@ if(tool==='python3'||tool==='python'){
  if(args[0]==='-m'&&args[1]==='pip'&&args[2]==='install'){if(args.length!==4||args[3]!=='Janome==0.5.0')throw new Error('Unexpected pip dependency');log('preinstalled-dependency-fixture');process.exit(0);}
  log('real-python');run(env.MENTAL_README_PYTHON,args);
 }
+if(tool==='ollama'){
+ if(args.length===1&&(args[0]==='list'||args[0]==='ps')){log('ollama-status-fixture');process.exit(0);}
+ throw new Error('Unexpected ollama command');
+}
 throw new Error('Unexpected documentation command shim');

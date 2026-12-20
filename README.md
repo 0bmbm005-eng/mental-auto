@@ -456,8 +456,18 @@ node dist/index.js --advice
 node dist/index.js --advice --advice-provider ollama
 ```
 
-接続先は `http://127.0.0.1:11434/api/chat`、使用モデルは `qwen3.5:9b` です。
+接続先は `http://127.0.0.1:11434/api/chat`、通常の助言モデルは `qwen3.5:9b` です。
 この設定では、ログを端末内のOllamaへ送信します。
+
+`--grounded-advice` の日次抽出には、別途ローカルの `qwen3:14b-q4_K_M` が必要です。バッチサイズは512です。通常の助言と同時には実行しません。マスク済みの読書再確認は原文の匿名化を目的としません。
+
+```bash
+ollama list
+node dist/index.js --advice --advice-provider ollama --grounded-advice
+ollama ps
+```
+
+実行後に `ollama ps` で対象モデルが100% GPUか確認してください。GPU配置は端末の空きメモリとOllamaの設定に依存します。
 
 送信前に限定的なマスクを適用する場合:
 
@@ -783,6 +793,17 @@ mental-auto "夕方に散歩し、帰宅後は休んだ"
 
 複数回答者を比較する際は、[回答完了後の評価手順](docs/annotation-guide.md)に従い、各ペア・全員の原回答の一致と、許容解釈への適合を分けて報告します。モデル3試行との比較も各回答者と裁定基準で分けます。`compare:annotations`、`score:annotations`、`score:evaluation` は末尾に `--decorations POLICY.json` を指定すると、原文位置と理由を明示した絵文字だけを比較から除き、元の採点に `decorationComparison` を追加します。無指定の採点と原回答は変えません。意味を持つ絵文字を自動で装飾とは判断しません。
 
+収集サイトから取得した全件JSONは `compare:collection` で集計します。`evaluation.excluded` と「テスト」（または「テスト」に空白が続く名前）を除外し、r1新版の完全なフォーム記録がある回答と表示版不明を分けます。版不明のr1は比較せず、日付や選択範囲から旧版と推定しません。元のreviewファイルだけを渡す従来CLIは条件を自動分離しないため、収集データにはこの入口を使います。
+
+公開用の作者作成デモで実行できます（本番回答ではありません）：
+
+```bash
+npm run build
+npm run compare:collection -- docs/evidence/review-completion-2026-11-29/human-inputs.json test/fixtures/collection-evaluation.json
+```
+
+本番では2番目のファイルを管理画面から取得した全件JSONに置き換えます。末尾の `--model-output PIPELINE.json` は保存済みの既定候補選択出力との比較を追加します。旧課題のモデルとr1の新版／版不明は同条件でないため、r1をモデル一致率へ含めません。終了0は処理成功であり、意味品質の合格ではありません。不正JSON・入力SHA・重複ID・回答済みIDの不整合は終了1です。原票と過去の採点は変更しません。
+
 `npm run test:annotation-policy` で、[明示した装飾と許容解釈の記録](docs/evidence/annotation-policy-2026-12-01/provenance.json)を保存済みの実モデル応答に対して再検証できます。元回答との一致13/16件を保持し、今回のユーザー方針では単一範囲14/14件・複数解釈2/2件が各3試行で一致します。基準変更による再採点であり、独立注釈の追加やモデルの意味品質改善ではありません。
 
 意味選択の改善比較では、[固定ケースに合わせすぎない検証手順](docs/semantic-evaluation.md)に従い、開発用と未使用の最終確認用を分けます。協力者への追加確認は必要な少数に絞り、新規注釈を得られない場合は未知入力の品質を未確認として残します。新規比較を実施する際は、入力・注釈・比較版・採用条件を先に固定します。
@@ -884,3 +905,17 @@ npm run audit:advice -- test/fixtures/advice-audit/input.json test/fixtures/advi
 ### 問題文を全文カード内へ移動（2026-12-10）
 
 ユーザーが画像案を承認したため、回答ページの同じ白いカード内を「全文」見出し→原文→「問題」見出し→問題文の順に統一する。問題文には赤い下線を付け、外側の重複表示は作らない。本番・動作確認・別枠の場所2問に同じ配置を使う。設問・対象位置・問題順・保存内容は配置変更で変えない。下線は文字装飾で実装し、狭い画面で問題文が折り返されても表示を保つ。
+
+## ratio偽陽性の修正（案A）
+
+未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。
+
+## 診断の追加オプション `--split-v2-only-on-overflow` と `--diag-v4`
+
+Ollama に日次ログを送信し、匿名の診断 JSONL を標準出力に表示する。
+
+```bash
+node dist/index.js --diag-stdout --grounded-advice --advice --advice-provider ollama --diag-split-v2 --split-v2-only-on-overflow --diag-v4
+```
+
+`--split-v2-only-on-overflow` は `--diag-split-v2` が必須。通常の分割条件を満たし、初回診断で GEN_OVERFLOW が付いた場合だけ再実行する。`--diag-v4` を省くと既定の v3 を出力する。

@@ -1,3 +1,4 @@
+import { DAILY_MODEL, DAILY_BATCH, readingExamples, needsReadingReview, readingRequest, readingKind } from './reading-review.js';
 import {
   appendFile,
   copyFile,
@@ -60,6 +61,7 @@ Options:
   --sync-mirrors      Rebuild derived mirror-logs JSON from primary Markdown
   --mirror-stats      Read statistics from validated mirrors
   --mirror-advice     Read recent logs from validated mirrors
+  --diag-stdout       Emit anonymous daily JSONL only (requires --grounded-advice)
   --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
   --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
   --advice            Show the three most recent logs and reflection questions
@@ -1498,16 +1500,21 @@ export function buildOllamaDailyExtractionRequest(
 }
 
 export function createOllamaDailyExtractionProvider(
-  model: string,
+  model: string = DAILY_MODEL,
   endpoint = "http://127.0.0.1:11434/api/chat",
   fetchImpl: typeof fetch = fetch,
+  onReading?: (changed: boolean) => void,
 ): (log: AdviceLogInput, sanitize?: boolean) => Promise<AdviceDailyEvidence[]> {
+  const send = (request: OllamaDailyExtractionRequest | ReviewRequest) => {
+    const options = { ...request.options, num_batch: DAILY_BATCH };
+    return postOllamaChat(model === DAILY_MODEL ? Object.assign({}, request, { options }) : request, endpoint, fetchImpl);
+  };
   const confirmed = new Map<string, 'shared-wish' | 'separate'>();
   return async (log, sanitize = false) => {
     const prepared = prepareDailyExtractionLog(log, sanitize);
-    const content = await postOllamaChat(
-      buildOllamaDailyExtractionRequest(prepared, model), endpoint, fetchImpl,
-    );
+    const request = buildOllamaDailyExtractionRequest(prepared, model);
+    if (model === DAILY_MODEL) request.messages[0].content += readingExamples;
+    const content = await send(request);
     let extracted: unknown;
     try {
       extracted = JSON.parse(content);
@@ -1515,6 +1522,7 @@ export function createOllamaDailyExtractionProvider(
       throw new Error("Invalid advice daily extraction JSON", { cause });
     }
     let evidence = buildAdviceDailyEvidence(prepared, extracted);
+    let readingPending = model === DAILY_MODEL;
     const reviewed = new Set<string>();
     const pairKey = (item: ReturnType<typeof prepareWishScopeReviews>[number]) =>
       JSON.stringify([item.start, item.end, item.actionQuote, item.wishQuote]);
@@ -1525,7 +1533,27 @@ export function createOllamaDailyExtractionProvider(
         if (error instanceof WishScopePositionError) throw new DailyReviewRequiredError(prepared, evidence, error.index, error.reason, error, error.endIndex);
         throw error;
       }
-      if (!items.length) return normalizeEvidenceBoundaries(prepared.content, evidence);
+      if (!items.length) {
+        const results = normalizeEvidenceBoundaries(prepared.content, evidence);
+        if (readingPending) {
+          readingPending = false;
+          let promoted = false;
+          for (const item of results) {
+            if ((item.kind === 'action' || item.kind === 'observation') && needsReadingReview(item.quote)) {
+              const reply = await postOllamaChat(readingRequest(item.quote), endpoint, fetchImpl);
+              const kind = readingKind(item.quote, item.kind, reply);
+              onReading?.(kind !== item.kind);
+              if (item.kind === 'observation' && kind === 'action') promoted = true;
+              item.kind = kind;
+            }
+          }
+          if (promoted) {
+            evidence = results;
+            continue;
+          }
+        }
+        return results;
+      }
       const reviews = [];
       for (const item of items) {
         let decision: ReturnType<typeof parseWishScopeReview>;
@@ -1533,7 +1561,7 @@ export function createOllamaDailyExtractionProvider(
         try {
           const key = digest(item.request), cached = confirmed.get(key);
           if (cached) decision = cached;
-          else { const response = await postOllamaChat(item.request, endpoint, fetchImpl); reason = 'scope_invalid_response'; decision = parseWishScopeReview(item, response); }
+          else { const response = await send(item.request); reason = 'scope_invalid_response'; decision = parseWishScopeReview(item, response); }
           if (decision === 'uncertain') { reason = 'scope_uncertain'; throw new Error('Scope decision is uncertain'); }
           if (!cached) { if (confirmed.size >= 64) confirmed.delete(confirmed.keys().next().value!); confirmed.set(key, decision); }
         } catch (error) {
@@ -1549,7 +1577,7 @@ export function createOllamaDailyExtractionProvider(
   };
 }
 
-export function createGroundedAdviceProvider(model: string, endpoint?: string, fetchImpl: typeof fetch = fetch): AdviceProvider {
+export function createGroundedAdviceProvider(model: string = DAILY_MODEL, endpoint?: string, fetchImpl: typeof fetch = fetch): AdviceProvider {
   return async input => {
     const extract = createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
     const days: AdviceDailyEvidence[][] = [];
@@ -1591,7 +1619,7 @@ export function createOllamaAdviceProvider(
 
 // Keep transport behavior shared with the existing advice path, including injected fetch.
 async function postOllamaChat(
-  request: OllamaAdviceRequest | OllamaDailyExtractionRequest | PatternExtractionRequest | ReviewRequest,
+  request: OllamaAdviceRequest | OllamaDailyExtractionRequest | PatternExtractionRequest | ReviewRequest | ReturnType<typeof readingRequest>,
   endpoint: string,
   fetchImpl: typeof fetch,
 ): Promise<string> {
@@ -1705,6 +1733,15 @@ export async function runCli(
   adviceContent: string | null;
   advicePreviewContent: string | null;
 }> {
+  if (args.length === 1 && args[0] === '--split-v2-only-on-overflow') throw new Error('DIAGNOSTIC_FAILED');
+  if (args.includes('--diag-stdout')) {
+    try {
+      const { runDiagnostics } = await import('./trial-diag.js');
+      await runDiagnostics(args, createOllamaDailyExtractionProvider);
+      return { filePath: null, help: false, safeShareText: null, mobileImportPlans: null,
+        dryRun: false, stats: null, adviceContent: null, advicePreviewContent: null };
+    } catch { throw new Error('DIAGNOSTIC_FAILED'); }
+  }
   const parsed = parseArgs(args);
 
   if (parsed.help) {
@@ -1793,7 +1830,7 @@ export async function runCli(
         adviceContent = await generateAdvice(
           input,
           parsed.groundedAdvice
-            ? createGroundedAdviceProvider(OLLAMA_ADVICE_MODEL)
+            ? createGroundedAdviceProvider()
             : parsed.experimentalPatterns
             ? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL, undefined, fetch, true)
             : dependencies.adviceProvider ?? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL),
@@ -1923,6 +1960,7 @@ if (isDirectExecution) {
       }
     })
     .catch((error: unknown) => {
+      if (process.argv.includes('--diag-stdout')) { process.exitCode = 1; return; }
       const message = error instanceof Error ? error.message : String(error);
       console.error(`mental-auto failed: ${message}`);
       process.exitCode = 1;
