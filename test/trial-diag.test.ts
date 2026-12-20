@@ -1,3 +1,4 @@
+import { evidenceSourceCoverage } from '../src/evidence-boundaries.js';
 import { it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
@@ -363,6 +364,18 @@ const zeroQuality = {
   action_signal_omitted_count: 0,
   action_signal_non_action_count: 0,
 };
+
+it('matches a partial quote across both sentence boundaries by source overlap', () => {
+  const log = { date: '2026-01-01', content: '今日は本を読んだ。感想を書いた。' };
+  for (const kind of ['action', 'observation'] as const) {
+    const evidence = [{ id: '1', date: log.date, quote: '本を読んだ。感想', kind }];
+    const { units } = evidenceSourceCoverage(log, evidence);
+    expect(classifySpanQuality(units, evidence, log.content)).toMatchObject({
+      action_signal_omitted_count: 0,
+      action_signal_non_action_count: kind === 'action' ? 0 : 2,
+    });
+  }
+});
 
 it('counts gaps by unit ending and distinguishes omitted signals from covered signals',()=>{
   const gap={quote:'a',start:0,end:1};
