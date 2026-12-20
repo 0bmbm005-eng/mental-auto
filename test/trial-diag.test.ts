@@ -1,8 +1,9 @@
+import { evidenceSourceCoverage } from '../src/evidence-boundaries.js';
 import { it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import * as mirrors from '../src/mirrors.js';
-import { trialRowV4, diagnosticLineV4, summaryLineV4, trialRow, diagnosticLine, planBatches, circuit } from '../src/trial-diag.js';
+import { classifySpanQuality, trialRowV4, diagnosticLineV4, summaryLineV4, trialRow, diagnosticLine, planBatches, circuit } from '../src/trial-diag.js';
 import { runCli } from '../src/index.js';
 
 const row = () => trialRow(randomUUID(),1,true);
@@ -357,12 +358,64 @@ it('requires v2 replay for overflow filtering',async()=>{
   await expect(runCli([...diagArgs,'--split-v2-only-on-overflow'])).rejects.toThrow(/^DIAGNOSTIC_FAILED$/);
 });
 
-it('adds exactly three v4 counters and computes candidate ratios',()=>{
+const zeroQuality = {
+  punctuated_unextracted_span_count: 0,
+  unpunctuated_unextracted_span_count: 0,
+  action_signal_omitted_count: 0,
+  action_signal_non_action_count: 0,
+};
+
+it('matches a partial quote across both sentence boundaries by source overlap', () => {
+  const log = { date: '2026-01-01', content: '今日は本を読んだ。感想を書いた。' };
+  for (const kind of ['action', 'observation'] as const) {
+    const evidence = [{ id: '1', date: log.date, quote: '本を読んだ。感想', kind }];
+    const { units } = evidenceSourceCoverage(log, evidence);
+    expect(classifySpanQuality(units, evidence, log.content)).toMatchObject({
+      action_signal_omitted_count: 0,
+      action_signal_non_action_count: kind === 'action' ? 0 : 2,
+    });
+  }
+});
+
+it('counts gaps by unit ending and distinguishes omitted signals from covered signals',()=>{
+  const gap={quote:'a',start:0,end:1};
+  const units=[{quote:'本を読んだ！  ',gaps:[gap,gap]},{quote:'メモ',gaps:[gap]}];
+  const observation={quote:'本',kind:'observation' as const,id:'1',date:'2026-01-01'};
+  const action={...observation,quote:'昨日、本を読んだ！',kind:'action' as const};
+  const gaps={...zeroQuality,punctuated_unextracted_span_count:2,unpunctuated_unextracted_span_count:1};
+  expect(classifySpanQuality(units,[])).toEqual({...gaps,action_signal_omitted_count:1});
+  expect(classifySpanQuality(units,[observation])).toEqual({...gaps,action_signal_non_action_count:1});
+  expect(classifySpanQuality(units,[observation,action])).toEqual(gaps);
+  const row=trialRowV4(randomUUID(),1,true);
+  Object.assign(row.extraction,classifySpanQuality(units,[]));
+  const next=trialRowV4(row.run_id,2,true);
+  Object.assign(next.extraction,classifySpanQuality(units,[observation]));
+  expect(JSON.parse(summaryLineV4([row,next])).all).toMatchObject({
+    punctuated_unextracted_span_count:4,unpunctuated_unextracted_span_count:2,
+    action_signal_omitted_count:1,action_signal_non_action_count:1,
+  });
+});
+
+it('measures mixed gaps in v4 diagnostics',async()=>{
+  try {
+    vi.spyOn(mirrors,'readDailySources').mockResolvedValue([{date:'2026-01-01',content:'本を読んだ。新しく買った。\nメモ'}]);
+    const stdout=vi.spyOn(process.stdout,'write').mockReturnValue(true);
+    vi.stubGlobal('fetch',vi.fn(async url=>Response.json(String(url).endsWith('/ps') ? {models:[]} :
+      {message:{content:JSON.stringify([{quote:'本を読んだ。',kind:'observation'}])},done_reason:'stop',prompt_eval_count:50,eval_count:10})));
+    await runCli([...diagArgs,'--diag-v4']);
+    const x=JSON.parse(String(stdout.mock.calls[0][0])).extraction;
+    expect(x).toMatchObject({punctuated_unextracted_span_count:1,unpunctuated_unextracted_span_count:1,
+      action_signal_omitted_count:1,action_signal_non_action_count:1});
+    expect(x.punctuated_unextracted_span_count+x.unpunctuated_unextracted_span_count).toBe(x.unextracted_span_count);
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
+});
+
+it('adds only the declared v4 counters and computes candidate ratios',()=>{
   const r=trialRowV4(randomUUID(),1,true);
   const base=trialRow(r.run_id,1,true);
   expect(r).toStrictEqual({...base,schema_version:'trial_diag_v4',
     generation:{...base.generation,tokens_per_candidate_span:0},
-    extraction:{...base.extraction,v2_dropped_duplicates:0,v2_quarantined_span_count:0}});
+    extraction:{...base.extraction,...zeroQuality,v2_dropped_duplicates:0,v2_quarantined_span_count:0}});
   r.generation.eval_tokens=80;
   expect(JSON.parse(diagnosticLineV4(r)).generation.tokens_per_candidate_span).toBe(80);
   r.extraction.candidate_span_count=3;
@@ -371,7 +424,7 @@ it('adds exactly three v4 counters and computes candidate ratios',()=>{
   for(const key of ['text','raw','response','prompt','actor','date','filename','path','span_id']){
     expect(()=>diagnosticLineV4({...r,input:{...r.input,[key]:'SECRET'}})).toThrow();
   }
-  for(const key of ['v2_dropped_duplicates','v2_quarantined_span_count']){
+  for(const key of [...Object.keys(zeroQuality),'v2_dropped_duplicates','v2_quarantined_span_count']){
     for(const value of [-1,0.5,NaN,Infinity,2**53]){
       const bad={...r,extraction:{...r.extraction,[key]:value}};
       expect(()=>diagnosticLineV4(bad)).toThrow();

@@ -919,3 +919,5 @@ node dist/index.js --diag-stdout --grounded-advice --advice --advice-provider ol
 ```
 
 `--split-v2-only-on-overflow` は `--diag-split-v2` が必須。通常の分割条件を満たし、初回診断で GEN_OVERFLOW が付いた場合だけ再実行する。`--diag-v4` を省くと既定の v3 を出力する。
+
+診断 v4 のみ、未抽出区間数を元の単位の末尾（末尾空白を除く）に「。！？!?」のいずれかがある場合の `punctuated_unextracted_span_count` と、それ以外の `unpunctuated_unextracted_span_count` に分ける。合計は `unextracted_span_count` と一致する。行動の手がかりがある単位のうち、引用が対応しない件数を `action_signal_omitted_count`、対応する引用がすべて action 以外の件数を `action_signal_non_action_count` として集計する。いずれも診断用で判定には使わない。

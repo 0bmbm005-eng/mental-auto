@@ -615,3 +615,5 @@ T20では質問者、T22では曖昧な主語を行為者とする可能性が�
 ## 診断の追加オプション `--split-v2-only-on-overflow` と `--diag-v4`
 
 初回の診断行を確定してから GEN_OVERFLOW を判定する。v4 の tokens_per_candidate_span は eval_tokens を候補数（最低1）で割り、小数第4位に丸める。判定式には使わない。v4 の v2 再実行ではログ単位でマージ後に出力し、重複を除外したチャンクに v2_dropped_duplicates を、隔離対象を持つチャンクに v2_quarantined_span_count を計上する。集計には各件数の合計だけを追加する。
+
+診断 v4 のみ、未抽出区間数を元の単位の末尾（末尾空白を除く）に「。！？!?」のいずれかがある場合の `punctuated_unextracted_span_count` と、それ以外の `unpunctuated_unextracted_span_count` に分ける。合計は `unextracted_span_count` と一致する。行動の手がかりがある単位のうち、引用が対応しない件数を `action_signal_omitted_count`、対応する引用がすべて action 以外の件数を `action_signal_non_action_count` として集計する。いずれも診断用で判定には使わない。

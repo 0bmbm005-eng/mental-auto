@@ -45,11 +45,51 @@ export function trialRow(run_id, sample_seq, preloaded) {
         status: 'ok', error_code: null,
     };
 }
+const ACTION_SIGNAL_RE = /読んだ|読み直した|した。|行った|買った|書いた/;
+const SENTENCE_END_RE = /[。！？!?]\s*$/u;
+export function classifySpanQuality(units, evidence, source) {
+    const spans = evidence.map(({ quote }) => {
+        const intervals = [];
+        if (source !== undefined && quote) {
+            const length = Array.from(quote).length;
+            for (let at = source.indexOf(quote); at >= 0; at = source.indexOf(quote, at + 1)) {
+                const start = Array.from(source.slice(0, at)).length;
+                intervals.push({ start, end: start + length });
+            }
+        }
+        return intervals;
+    });
+    const counts = {
+        punctuated_unextracted_span_count: 0,
+        unpunctuated_unextracted_span_count: 0,
+        action_signal_omitted_count: 0,
+        action_signal_non_action_count: 0,
+    };
+    for (const unit of units) {
+        if (SENTENCE_END_RE.test(unit.quote))
+            counts.punctuated_unextracted_span_count += unit.gaps.length;
+        else
+            counts.unpunctuated_unextracted_span_count += unit.gaps.length;
+        if (!ACTION_SIGNAL_RE.test(unit.quote))
+            continue;
+        const { start, end } = unit;
+        const covering = evidence.filter((e, i) => {
+            if (source === undefined || start === undefined || end === undefined)
+                return unit.quote.includes(e.quote) || e.quote.includes(unit.quote.trim());
+            return spans[i].some(span => span.start < end && span.end > start);
+        });
+        if (!covering.length)
+            counts.action_signal_omitted_count++;
+        else if (!covering.some(e => e.kind === 'action'))
+            counts.action_signal_non_action_count++;
+    }
+    return counts;
+}
 export function trialRowV4(run_id, sample_seq, preloaded) {
     const row = trialRow(run_id, sample_seq, preloaded);
     return { ...row, schema_version: 'trial_diag_v4',
         generation: { ...row.generation, tokens_per_candidate_span: 0 },
-        extraction: { ...row.extraction, v2_dropped_duplicates: 0, v2_quarantined_span_count: 0 } };
+        extraction: { ...row.extraction, ...classifySpanQuality([], []), v2_dropped_duplicates: 0, v2_quarantined_span_count: 0 } };
 }
 function check(ok) {
     if (!ok)
@@ -222,6 +262,10 @@ export function summaryLine(rows, replay = []) {
 export function summaryLineV4(rows, replay = []) {
     return summarize(rows, replay, trialRowV4('', 0, false), group => ({
         ...aggregate(group),
+        punctuated_unextracted_span_count: group.reduce((n, r) => n + r.extraction.punctuated_unextracted_span_count, 0),
+        unpunctuated_unextracted_span_count: group.reduce((n, r) => n + r.extraction.unpunctuated_unextracted_span_count, 0),
+        action_signal_omitted_count: group.reduce((n, r) => n + r.extraction.action_signal_omitted_count, 0),
+        action_signal_non_action_count: group.reduce((n, r) => n + r.extraction.action_signal_non_action_count, 0),
         v2_dropped_duplicates: group.reduce((n, r) => n + r.extraction.v2_dropped_duplicates, 0),
         v2_quarantined_span_count: group.reduce((n, r) => n + r.extraction.v2_quarantined_span_count, 0),
     }));
@@ -372,10 +416,12 @@ export async function runDiagnostics(args, factory) {
         x.candidate_span_count = coverage.units.length;
         x.action_count = items.filter(e => e.kind === 'action').length;
         x.unextracted_span_count = coverage.units.reduce((n, u) => n + u.gaps.length, 0);
+        if (diagV4)
+            Object.assign(x, classifySpanQuality(coverage.units, items, log.content));
         x.reading_gate_fired = x.reading_gate_count > 0;
         if (x.unextracted_span_count)
             codes.push('SPAN_GAP');
-        if (!x.action_count && /読んだ|読み直した|した。|行った|買った|書いた/.test(log.content))
+        if (!x.action_count && ACTION_SIGNAL_RE.test(log.content))
             codes.push('NO_ACTION_WITH_SIGNAL');
         if (x.unclear_count)
             codes.push('LOW_CONFIDENCE_IS_SELF');
@@ -434,10 +480,12 @@ export async function runDiagnostics(args, factory) {
                         sub.extraction.parsed_record_count = targetEvidence.length;
                         sub.extraction.action_count = targetEvidence.filter(e => e.kind === 'action').length;
                         sub.extraction.unextracted_span_count = targetCoverage.units.reduce((n, u) => n + u.gaps.length, 0);
+                        if (diagV4)
+                            Object.assign(sub.extraction, classifySpanQuality(targetCoverage.units, targetEvidence, targetContent));
                         const codes = sub.extraction.review_reason_codes.filter(c => c !== 'SPAN_GAP' && c !== 'NO_ACTION_WITH_SIGNAL');
                         if (sub.extraction.unextracted_span_count)
                             codes.push('SPAN_GAP');
-                        if (!sub.extraction.action_count && /読んだ|読み直した|した。|行った|買った|書いた/.test(targetContent)) {
+                        if (!sub.extraction.action_count && ACTION_SIGNAL_RE.test(targetContent)) {
                             codes.push('NO_ACTION_WITH_SIGNAL');
                         }
                         sub.extraction.review_reason_codes = codes;
