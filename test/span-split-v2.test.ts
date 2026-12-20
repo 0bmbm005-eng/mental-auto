@@ -287,3 +287,16 @@ describe('span-split-v2', () => {
     expect(mapped.targetEvidence.map((e) => e.quote)).toEqual(['二文目。']);
   });
 });
+
+it('maps one quote per chunk to every covered target without duplicating evidence', () => {
+  const spans = makeSpans(35, {11:'paragraph',23:'paragraph'});
+  const chunks = planSpanChunksV2(spans);
+  const merged = mergeChunkExtractionsV2(chunks.map(chunk => {
+    const item = {quote:chunk.target_spans.map(span => span.text).join('')};
+    const {extracted,targetEvidence} = mapEvidenceToExtractedItems(chunk,[item]);
+    expect(targetEvidence).toEqual([item]);
+    return [chunk,extracted];
+  }));
+  expect(merged.items.map(item => item.span_id)).toEqual(spans.map(span => span.span_id));
+  expect(merged.quarantine_span_ids).toEqual([]);
+});

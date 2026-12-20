@@ -1232,6 +1232,7 @@ export function createOllamaDailyExtractionProvider(model = DAILY_MODEL, endpoin
             throw new Error("Invalid advice daily extraction JSON", { cause });
         }
         let evidence = buildAdviceDailyEvidence(prepared, extracted);
+        let readingPending = model === DAILY_MODEL;
         const reviewed = new Set();
         const pairKey = (item) => JSON.stringify([item.start, item.end, item.actionQuote, item.wishQuote]);
         for (;;) {
@@ -1246,14 +1247,22 @@ export function createOllamaDailyExtractionProvider(model = DAILY_MODEL, endpoin
             }
             if (!items.length) {
                 const results = normalizeEvidenceBoundaries(prepared.content, evidence);
-                if (model === DAILY_MODEL) {
+                if (readingPending) {
+                    readingPending = false;
+                    let promoted = false;
                     for (const item of results) {
                         if ((item.kind === 'action' || item.kind === 'observation') && needsReadingReview(item.quote)) {
                             const reply = await postOllamaChat(readingRequest(item.quote), endpoint, fetchImpl);
                             const kind = readingKind(item.quote, item.kind, reply);
                             onReading?.(kind !== item.kind);
+                            if (item.kind === 'observation' && kind === 'action')
+                                promoted = true;
                             item.kind = kind;
                         }
+                    }
+                    if (promoted) {
+                        evidence = results;
+                        continue;
                     }
                 }
                 return results;

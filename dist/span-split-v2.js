@@ -192,23 +192,14 @@ export function mapEvidenceToExtractedItems(chunk, evidence) {
     const extracted = [];
     const targetEvidence = [];
     for (const item of evidence) {
-        const targetSpan = chunk.target_spans.find((span) => spanMatchesQuote(span, item.quote));
-        if (targetSpan) {
-            extracted.push({
-                span_id: targetSpan.span_id,
-                speaker: targetSpan.speaker ?? null,
-                quote: item.quote,
-                confidence: null,
-                source_chunk: chunk.chunk_index,
-            });
+        const targets = chunk.target_spans.filter(span => spanMatchesQuote(span, item.quote));
+        if (targets.length)
             targetEvidence.push(item);
-            continue;
-        }
-        const contextSpan = chunk.context_spans.find((span) => spanMatchesQuote(span, item.quote));
-        if (contextSpan) {
+        const matches = targets.length ? targets : chunk.context_spans.filter(span => spanMatchesQuote(span, item.quote));
+        for (const span of matches) {
             extracted.push({
-                span_id: contextSpan.span_id,
-                speaker: contextSpan.speaker ?? null,
+                span_id: span.span_id,
+                speaker: span.speaker ?? null,
                 quote: item.quote,
                 confidence: null,
                 source_chunk: chunk.chunk_index,

@@ -406,7 +406,7 @@ export async function runDiagnostics(args, factory) {
                 : [{ sub_batch_seq: 1, sub_batch_total: 1, start: 0, end: 0 }];
             emit(sample, observe);
             rows.push(sample);
-            if (chunks.length <= 1 || sample.error_code)
+            if (chunks.length <= 1 || (sample.error_code && sample.generation.stop_reason !== 'length'))
                 continue;
             const chars = Array.from(log.content);
             if (splitV2OnlyOnOverflow && !sample.extraction.review_reason_codes.includes('GEN_OVERFLOW'))

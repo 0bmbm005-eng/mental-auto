@@ -66,3 +66,16 @@ it.each(['other','invalid'])('keeps actor private in grounded advice for %s', as
   if (role === 'other') expect(result.evidence[0]).toMatchObject({quote:text,kind:'observation'});
   else expect(result.processingErrors[0].error).toContain('Invalid reading review');
 });
+
+it('rechecks quoted wish scope after promoting a reading observation', async () => {
+  const quote = '明日「集合」を読んだ';
+  const wish = 'あとで、返事を書きたい。';
+  const mock = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(reply([{quote,kind:'observation'}, {quote:wish,kind:'wish'}]))
+    .mockResolvedValueOnce(reply(JSON.parse(decision('implicit_self'))));
+  const extract = createOllamaDailyExtractionProvider(undefined, undefined, mock);
+  await expect(extract({date:'2026-12-19',content:quote+wish})).rejects.toMatchObject({
+    name:'DailyReviewRequiredError', issue:{reason:'quoted_scope'},
+  });
+  expect(mock).toHaveBeenCalledTimes(2);
+});

@@ -428,3 +428,27 @@ it.each([
     expect(await readdir(process.cwd())).toEqual(before);
   } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
 });
+
+it.each(['length','error','stop'])('checks v2 replay and multi-span coverage after %s', async stop => {
+  const sentences = Array.from({length:35},(_,i)=>`🍎${i+1}番。`);
+  const parts = [sentences.slice(0,13),sentences.slice(13,25),sentences.slice(25)].map(part=>part.join(''));
+  try {
+    vi.spyOn(mirrors,'readDailySources').mockResolvedValue([{date:'2026-01-01',content:parts.join('\n\n')}]);
+    const stdout = vi.spyOn(process.stdout,'write').mockReturnValue(true);
+    let calls = 0;
+    vi.stubGlobal('fetch',vi.fn(async url=>{
+      if (String(url).endsWith('/ps')) return Response.json({models:[]});
+      const call = calls++;
+      const items = call ? [{quote:parts[call-1],kind:'action'}] : [];
+      return Response.json({message:{content:JSON.stringify(items)},done_reason:call?'stop':stop,
+        prompt_eval_count:1500,eval_count:80});
+    }));
+    await runCli([...diagArgs,'--diag-split-v2','--diag-v4',...(stop==='stop'?[]:['--split-v2-only-on-overflow'])]);
+    const lines = stdout.mock.calls.map(([line])=>JSON.parse(String(line)));
+    expect(lines[0].generation.stop_reason).toBe(stop);
+    const summary = lines.pop();
+    expect(calls).toBe(stop==='error'?1:4);
+    if (stop==='error') expect(summary.replay).toBeNull();
+    else expect(summary.replay).toMatchObject({count:3,parsed_records:3,actions:3,errors:0,v2_quarantined_span_count:0});
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
+});
