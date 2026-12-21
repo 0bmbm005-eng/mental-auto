@@ -2380,3 +2380,37 @@ it("preserves safe targets and independent review issues across overflow chunks"
   expect(report.reviewIssues.map((issue: { reason: string }) => issue.reason)).toEqual(["scope_uncertain", "scope_uncertain"]);
   expect(report.evidence.map((item: { quote: string }) => item.quote)).toEqual(observations);
 });
+
+it.each(["withheld", "partial"])("handles %s evidence across split boundaries", async mode => {
+  const observations = Array.from({ length: mode === "withheld" ? 35 : 30 }, (_, i) => `観察${i}。`);
+  const action = "道具を並べて、";
+  const wish = "作業を始めたい。";
+  const partial = "机を\n片付けて";
+  const content = mode === "withheld"
+    ? observations.slice(0, 11).join("") + action + "\n\n" + wish + observations.slice(11).join("")
+    : "午後、机を\n片付けて作業した。" + observations.join("");
+  const chunks: string[] = [];
+  const post = vi.fn<typeof fetch>(async (_, init) => {
+    const input = JSON.parse(JSON.parse(String(init?.body)).messages[1].content);
+    if (input.reviewId) return Response.json({ message: {
+      content: JSON.stringify({ reviewId: input.reviewId, decision: "uncertain" }),
+    } });
+    chunks.push(input.content);
+    const items = observations.filter(q => input.content.includes(q)).map(quote => ({ quote, kind: "observation" }));
+    if (input.content.includes(action)) items.push({ quote: action, kind: "action" });
+    if (input.content.includes(wish)) items.push({ quote: wish, kind: "wish" });
+    if (input.content.includes(partial)) items.unshift({ quote: partial, kind: "action" });
+    if (mode === "partial" && chunks.length === 2) items.push({ quote: input.content.slice(0, input.content.indexOf("。") + 1), kind: "action" });
+    return Response.json({ message: { content: JSON.stringify(items) } });
+  });
+  const provider = createGroundedAdviceProvider(undefined, undefined, post, true);
+  const report = JSON.parse(await provider(buildAdviceInput([{ date: "2026-01-01", content }])));
+  if (mode === "withheld") {
+    expect(chunks[0]).toContain(action);
+    expect(chunks[0]).not.toContain(wish);
+    expect(chunks[1]).toContain(action + "\n\n" + wish);
+    expect(report.reviewIssues).toMatchObject([{ reason: "scope_uncertain" }]);
+  }
+  expect(report.evidence.map((item: { quote: string }) => item.quote))
+    .toEqual(mode === "partial" ? [partial, ...observations] : observations);
+});

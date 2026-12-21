@@ -291,14 +291,25 @@ function spanMatchesQuote(span: CandidateSpan, quote: string): boolean {
 export function mapEvidenceToExtractedItems<T extends EvidenceLike>(
   chunk: SplitChunk,
   evidence: ReadonlyArray<T>,
+  chunkContent?: string,
+  chunkFrom?: number,
 ): { extracted: ExtractedItem[]; targetEvidence: T[] } {
   const extracted: ExtractedItem[] = [];
   const targetEvidence: T[] = [];
 
   for (const item of evidence) {
-    const targets = chunk.target_spans.filter(span => spanMatchesQuote(span, item.quote));
+    let overlaps = (span: CandidateSpan) => spanMatchesQuote(span, item.quote);
+    if (chunkContent !== undefined && chunkFrom !== undefined) {
+      const starts: number[] = [];
+      const length = Array.from(item.quote).length;
+      for (let at = chunkContent.indexOf(item.quote); length && at >= 0; at = chunkContent.indexOf(item.quote, at + 1)) {
+        starts.push(chunkFrom + Array.from(chunkContent.slice(0, at)).length);
+      }
+      overlaps = span => starts.some(start => start < span.end && start + length > span.start);
+    }
+    const targets = chunk.target_spans.filter(overlaps);
     if (targets.length) targetEvidence.push(item);
-    const matches = targets.length ? targets : chunk.context_spans.filter(span => spanMatchesQuote(span, item.quote));
+    const matches = targets.length ? targets : chunk.context_spans.filter(overlaps);
     for (const span of matches) {
       extracted.push({
         span_id: span.span_id,
@@ -327,5 +338,5 @@ export function sliceChunkContent(content: string, units: ReadonlyArray<SourceUn
   const chunkFrom = chunk.context_spans.length > 0 ? chunk.context_spans[0].start : targetFrom;
   const chunkContent = chars.slice(chunkFrom,targetTo).join('');
   const targetContent = chars.slice(targetFrom,targetTo).join('');
-  return { chunkContent, targetContent };
+  return { chunkContent, targetContent, chunkFrom };
 }

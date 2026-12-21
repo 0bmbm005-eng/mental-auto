@@ -1,3 +1,5 @@
+import { sourceUnits } from "../src/advice-audit.js";
+import { sliceChunkContent } from "../src/span-split-v2.js";
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_SPLIT_V2_CONFIG,
@@ -299,4 +301,18 @@ it('maps one quote per chunk to every covered target without duplicating evidenc
   }));
   expect(merged.items.map(item => item.span_id)).toEqual(spans.map(span => span.span_id));
   expect(merged.quarantine_span_ids).toEqual([]);
+});
+
+it("maps partial multiline quotes by code point and excludes context", () => {
+  const content = "🌱前文。背景。午後、机を\n片付けて作業した。" +
+    Array.from({ length: 30 }, (_, i) => `観察${i}。`).join("");
+  const units = sourceUnits(content);
+  const spans = unitsToCandidateSpans(content, units);
+  const chunk = { chunk_index: 1, context_spans: [spans[1]], target_spans: spans.slice(2, 4) };
+  const { chunkContent, chunkFrom } = sliceChunkContent(content, units, chunk);
+  expect(chunkFrom).toBe(4);
+  const item = { quote: "机を\n片付けて" };
+  const mapped = mapEvidenceToExtractedItems(chunk, [item, { quote: "背景。" }], chunkContent, chunkFrom);
+  expect(mapped.targetEvidence).toEqual([item]);
+  expect(mapped.extracted.map(e => e.span_id)).toEqual([spans[2].span_id, spans[3].span_id, spans[1].span_id]);
 });

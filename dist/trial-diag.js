@@ -459,13 +459,13 @@ export async function runDiagnostics(args, factory) {
             const pending = [];
             const chunkResults = [];
             for (const chunk of chunks) {
-                const { chunkContent, targetContent } = sliceChunkContent(log.content, units, chunk);
+                const { chunkContent, targetContent, chunkFrom } = sliceChunkContent(log.content, units, chunk);
                 const { sample: sub, items: subItems } = await measure({ ...log, content: chunkContent }, index);
                 if (sub.error_code) {
                     chunkResults.push([chunk, null]);
                 }
                 else {
-                    const { extracted, targetEvidence } = mapEvidenceToExtractedItems(chunk, subItems);
+                    const { extracted, targetEvidence } = mapEvidenceToExtractedItems(chunk, subItems, chunkContent, chunkFrom);
                     chunkResults.push([chunk, extracted]);
                     if (chunk.context_spans.length > 0) {
                         const targetCoverage = evidenceSourceCoverage({ ...log, content: targetContent }, targetEvidence);

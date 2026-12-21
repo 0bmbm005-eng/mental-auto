@@ -1629,27 +1629,30 @@ function withSplitV2OnOverflow(model: string, endpoint: string | undefined, fetc
       }
     }
 
-    const merged: AdviceDailyEvidence[] = [];
-    const seen = new Set<string>();
+    const merged = new Map<string, AdviceDailyEvidence>();
+    const withheld = new Set<string>();
     const reviews: DailyReviewRequiredError[] = [];
     for (const chunk of chunks) {
-      const { chunkContent } = sliceChunkContent(log.content, units, chunk);
+      const { chunkContent, chunkFrom } = sliceChunkContent(log.content, units, chunk);
       let items: AdviceDailyEvidence[];
       try {
         items = await extractChunk({ date: log.date, content: chunkContent });
       } catch (error) {
         if (!(error instanceof DailyReviewRequiredError)) throw error;
         reviews.push(error);
+        for (const proposal of error.issue.proposals) {
+          const key = JSON.stringify([proposal.quote, proposal.kind]);
+          withheld.add(key);
+          merged.delete(key);
+        }
         items = error.safeEvidence;
       }
-      for (const item of mapEvidenceToExtractedItems(chunk, items).targetEvidence) {
+      for (const item of mapEvidenceToExtractedItems(chunk, items, chunkContent, chunkFrom).targetEvidence) {
         const key = JSON.stringify([item.quote, item.kind]);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        merged.push(item);
+        if (!withheld.has(key) && !merged.has(key)) merged.set(key, item);
       }
     }
-    const evidence = buildAdviceDailyEvidence(log, merged.map(({ quote, kind }) => ({ quote, kind })));
+    const evidence = buildAdviceDailyEvidence(log, [...merged.values()].map(({ quote, kind }) => ({ quote, kind })));
     if (reviews.length) throw new SplitReviewRequiredError(log, evidence, reviews);
     return evidence;
   };
