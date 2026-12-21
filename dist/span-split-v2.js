@@ -209,3 +209,14 @@ export function mapEvidenceToExtractedItems(chunk, evidence) {
     return { extracted, targetEvidence };
 }
 export { planSpanChunksV2 as plan_span_chunks_v2, mergeChunkExtractionsV2 as merge_chunk_extractions_v2, };
+export function sliceChunkContent(content, units, chunk) {
+    const chars = Array.from(content);
+    const firstTargetOrder = chunk.target_spans[0].order ?? 0;
+    const lastTargetOrder = chunk.target_spans[chunk.target_spans.length - 1].order ?? firstTargetOrder;
+    const targetFrom = chunk.chunk_index === 0 ? 0 : chunk.target_spans[0].start;
+    const targetTo = units[lastTargetOrder + 1]?.start ?? chars.length;
+    const chunkFrom = chunk.context_spans.length > 0 ? chunk.context_spans[0].start : targetFrom;
+    const chunkContent = chars.slice(chunkFrom, targetTo).join('');
+    const targetContent = chars.slice(targetFrom, targetTo).join('');
+    return { chunkContent, targetContent };
+}

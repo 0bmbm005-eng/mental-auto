@@ -3,7 +3,7 @@ import { DAILY_MODEL, DAILY_BATCH } from './reading-review.js';
 import { readDailySources } from './mirrors.js';
 import { DailyReviewRequiredError } from './daily-review-required.js';
 import { normalizeEvidenceBoundaries, evidenceSourceCoverage } from './evidence-boundaries.js';
-import { DEFAULT_SPLIT_V2_CONFIG, planSpanChunksV2, mergeChunkExtractionsV2, unitsToCandidateSpans, mapEvidenceToExtractedItems, } from './span-split-v2.js';
+import { DEFAULT_SPLIT_V2_CONFIG, planSpanChunksV2, mergeChunkExtractionsV2, sliceChunkContent, unitsToCandidateSpans, mapEvidenceToExtractedItems, } from './span-split-v2.js';
 const api = 'http://127.0.0.1:11434/api/';
 const forbidden = new Set(['text', 'raw', 'response', 'prompt', 'actor', 'date', 'filename', 'path']);
 const reasons = ['NO_ACTION_WITH_SIGNAL', 'SPAN_GAP', 'LOW_CONFIDENCE_IS_SELF', 'FORMAT_FALLBACK', 'GATE_DISAGREEMENT', 'GEN_OVERFLOW', 'HIGH_RATIO_PER_SPAN'];
@@ -454,19 +454,12 @@ export async function runDiagnostics(args, factory) {
             rows.push(sample);
             if (chunks.length <= 1 || (sample.error_code && sample.generation.stop_reason !== 'length'))
                 continue;
-            const chars = Array.from(log.content);
             if (splitV2OnlyOnOverflow && !sample.extraction.review_reason_codes.includes('GEN_OVERFLOW'))
                 continue;
             const pending = [];
             const chunkResults = [];
             for (const chunk of chunks) {
-                const firstTargetOrder = chunk.target_spans[0].order ?? 0;
-                const lastTargetOrder = chunk.target_spans[chunk.target_spans.length - 1].order ?? firstTargetOrder;
-                const targetFrom = chunk.chunk_index === 0 ? 0 : chunk.target_spans[0].start;
-                const targetTo = units[lastTargetOrder + 1]?.start ?? chars.length;
-                const chunkFrom = chunk.context_spans.length > 0 ? chunk.context_spans[0].start : targetFrom;
-                const chunkContent = chars.slice(chunkFrom, targetTo).join('');
-                const targetContent = chars.slice(targetFrom, targetTo).join('');
+                const { chunkContent, targetContent } = sliceChunkContent(log.content, units, chunk);
                 const { sample: sub, items: subItems } = await measure({ ...log, content: chunkContent }, index);
                 if (sub.error_code) {
                     chunkResults.push([chunk, null]);

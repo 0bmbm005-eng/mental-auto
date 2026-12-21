@@ -1,3 +1,5 @@
+import { sourceUnits } from './advice-audit.js';
+import { DEFAULT_SPLIT_V2_CONFIG, planSpanChunksV2, unitsToCandidateSpans, sliceChunkContent, mapEvidenceToExtractedItems } from './span-split-v2.js';
 import { DAILY_MODEL, DAILY_BATCH, readingExamples, needsReadingReview, readingRequest, readingKind } from './reading-review.js';
 import {
   appendFile,
@@ -19,7 +21,7 @@ import { DAILY_SCOPE_CLARIFICATION } from "./daily-scope.js";
 import { prepareWishScopeReviews, parseWishScopeReview, applyWishScopeReviews, WishScopePositionError } from "./wish-scope-review.js";
 import { digest, type ReviewRequest } from "./semantic-review.js";
 import { DailyReviewRequiredError } from "./daily-review-required.js";
-import { normalizeEvidenceBoundaries, evidenceSourceCoverage } from "./evidence-boundaries.js";
+import { isLogHeading, normalizeEvidenceBoundaries, evidenceSourceCoverage } from "./evidence-boundaries.js";
 import { groundedAdvice } from "./grounded-advice.js";
 import { atomicText, readDailySources, syncMirrors } from "./mirrors.js";
 import { createHash } from "node:crypto";
@@ -62,6 +64,7 @@ Options:
   --mirror-stats      Read statistics from validated mirrors
   --mirror-advice     Read recent logs from validated mirrors
   --diag-stdout       Emit anonymous daily JSONL only (requires --grounded-advice)
+  --split-v2-on-overflow  Split dense grounded days or retry on Ollama overflow
   --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
   --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
   --advice            Show the three most recent logs and reflection questions
@@ -697,6 +700,7 @@ function parseArgs(
   focusSelection: boolean;
   reviewSelection: boolean;
   groundedAdvice: boolean;
+  splitV2OnOverflow: boolean;
   mirrorSource: boolean;
   syncMirror: boolean;
   maskTermsPath: string | null;
@@ -721,6 +725,7 @@ function parseArgs(
   let focusSelection = false;
   let reviewSelection = false;
   let groundedAdvice = false;
+  let splitV2OnOverflow = false;
   let mirrorSource = false;
   let syncMirror = false;
   let maskTermsPath: string | null = null;
@@ -758,6 +763,7 @@ function parseArgs(
       if (!value || value.startsWith("--")) throw new Error("Missing value for --mask-terms");
       maskTermsPath = resolve(value); continue;
     }
+    if (arg === "--split-v2-on-overflow") { splitV2OnOverflow = true; continue; }
     if (arg === "--grounded-advice") { groundedAdvice = true; continue; }
     if (arg === "--sync-mirrors") { syncMirror = true; continue; }
     if (arg === "--mirror-stats") { mirrorSource = true; stats = true; continue; }
@@ -939,6 +945,8 @@ function parseArgs(
       throw new Error('Mode cannot be combined with --memo or --date');
     if ((candidateInput || syncMirror || mirrorSource || groundedAdvice) && memoParts.length) throw new Error("Mode cannot be combined with memo arguments");
     if (modeCount > 1) throw new Error("Choose only one CLI mode");
+    if (splitV2OnOverflow && (!groundedAdvice || !advice || adviceProvider !== "ollama"))
+      throw new Error("--split-v2-on-overflow requires --advice --grounded-advice --advice-provider ollama");
     if (groundedAdvice && (!advice || adviceProvider !== "ollama" || previewAdvice || experimentalPatterns))
       throw new Error("--grounded-advice requires Ollama advice and rejects preview/experimental modes");
     if (maskTermsPath && safeShareInput === null && !sanitizeAdvice) throw new Error("--mask-terms requires --safe-share or --sanitize-advice");
@@ -954,7 +962,7 @@ function parseArgs(
     sanitizeAdvice,
     previewAdvice,
     experimentalPatterns,
-    candidateInput, runSelection, focusSelection, reviewSelection, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
+    candidateInput, runSelection, focusSelection, reviewSelection, splitV2OnOverflow, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
     safeShareInput,
     importMobilePath,
     dryRun,
@@ -1577,17 +1585,93 @@ export function createOllamaDailyExtractionProvider(
   };
 }
 
-export function createGroundedAdviceProvider(model: string = DAILY_MODEL, endpoint?: string, fetchImpl: typeof fetch = fetch): AdviceProvider {
+class SplitReviewRequiredError extends DailyReviewRequiredError {
+  constructor(log: AdviceLogInput, evidence: AdviceDailyEvidence[], readonly reviews: DailyReviewRequiredError[]) {
+    // Each chunk has already withheld its unsafe proposals.
+    super(log, [], 0, reviews[0].issue.reason, reviews[0], 0);
+    this.safeEvidence.push(...evidence);
+    Object.assign(this.issue, reviews[0].issue);
+  }
+}
+
+function withSplitV2OnOverflow(model: string, endpoint: string | undefined, fetchImpl: typeof fetch) {
+  const extractChunk = createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
+  return async (log: AdviceLogInput) => {
+    let primary = true;
+    let lengthStop = false;
+    let overflow = false;
+    const extract = createOllamaDailyExtractionProvider(model, endpoint, async (url, init) => {
+      const observe = primary;
+      primary = false;
+      const response = await fetchImpl(url, init);
+      if (observe && response.ok) {
+        const meta: unknown = await response.clone().json().catch(() => null);
+        if (isRecord(meta)) {
+          lengthStop = meta.done_reason === 'length';
+          overflow = lengthStop || (typeof meta.eval_count === 'number' && meta.eval_count > 1024);
+        }
+      }
+      return response;
+    });
+
+    // The grounded input already contains the prepared (optionally masked) text.
+    const units = sourceUnits(log.content).filter(u => !isLogHeading(u.quote));
+    const punctuatedCount = units.filter(u => /[。！？!?]\s*$/u.test(u.quote)).length;
+    const chunks = units.length > DEFAULT_SPLIT_V2_CONFIG.trigger_count
+      ? planSpanChunksV2(unitsToCandidateSpans(log.content, units), { split_v2_enabled: true })
+      : [];
+    if (punctuatedCount <= DEFAULT_SPLIT_V2_CONFIG.trigger_count || chunks.length <= 1) {
+      try {
+        const items = await extract(log);
+        if (!overflow || chunks.length <= 1) return items;
+      } catch (error) {
+        if (!lengthStop || chunks.length <= 1) throw error;
+      }
+    }
+
+    const merged: AdviceDailyEvidence[] = [];
+    const seen = new Set<string>();
+    const reviews: DailyReviewRequiredError[] = [];
+    for (const chunk of chunks) {
+      const { chunkContent } = sliceChunkContent(log.content, units, chunk);
+      let items: AdviceDailyEvidence[];
+      try {
+        items = await extractChunk({ date: log.date, content: chunkContent });
+      } catch (error) {
+        if (!(error instanceof DailyReviewRequiredError)) throw error;
+        reviews.push(error);
+        items = error.safeEvidence;
+      }
+      for (const item of mapEvidenceToExtractedItems(chunk, items).targetEvidence) {
+        const key = JSON.stringify([item.quote, item.kind]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(item);
+      }
+    }
+    const evidence = buildAdviceDailyEvidence(log, merged.map(({ quote, kind }) => ({ quote, kind })));
+    if (reviews.length) throw new SplitReviewRequiredError(log, evidence, reviews);
+    return evidence;
+  };
+}
+
+export function createGroundedAdviceProvider(model: string = DAILY_MODEL, endpoint?: string, fetchImpl: typeof fetch = fetch, splitV2OnOverflow = false): AdviceProvider {
   return async input => {
-    const extract = createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
+    const extract = splitV2OnOverflow ? withSplitV2OnOverflow(model, endpoint, fetchImpl)
+      : createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
     const days: AdviceDailyEvidence[][] = [];
     const reviewIssues: object[] = [], processingErrors: { date: string; error: string }[] = [];
     for (const log of input.logs) {
       try { days.push(await extract(log)); }
       catch (error) {
         if (error instanceof DailyReviewRequiredError) {
-          days.push(normalizeEvidenceBoundaries(log.content, error.safeEvidence)); reviewIssues.push(error.issue);
-          if (['scope_transport_failed', 'scope_invalid_response'].includes(error.issue.reason)) processingErrors.push({ date: log.date, error: error.issue.error });
+          days.push(normalizeEvidenceBoundaries(log.content, error.safeEvidence));
+          for (const { issue } of error instanceof SplitReviewRequiredError ? error.reviews : [error]) {
+            reviewIssues.push(issue);
+            if (['scope_transport_failed', 'scope_invalid_response'].includes(issue.reason)) {
+              processingErrors.push({ date: log.date, error: issue.error });
+            }
+          }
         }
         else { days.push([]); processingErrors.push({ date: log.date, error: String(error) }); }
       }
@@ -1830,7 +1914,7 @@ export async function runCli(
         adviceContent = await generateAdvice(
           input,
           parsed.groundedAdvice
-            ? createGroundedAdviceProvider()
+            ? createGroundedAdviceProvider(undefined, undefined, fetch, parsed.splitV2OnOverflow)
             : parsed.experimentalPatterns
             ? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL, undefined, fetch, true)
             : dependencies.adviceProvider ?? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL),
