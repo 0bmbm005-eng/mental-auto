@@ -467,6 +467,12 @@ node dist/index.js --advice --advice-provider ollama --grounded-advice
 ollama ps
 ```
 
+既定の出力は JSON v2（`--advice-format json`）です。引用と要確認事項を端末で読むには次を実行します。どちらの形式でも終了コードは通常 0、要確認 2、処理エラー 1 です。
+
+```bash
+node dist/index.js --advice --advice-provider ollama --grounded-advice --advice-format text
+```
+
 実行後に `ollama ps` で対象モデルが100% GPUか確認してください。GPU配置は端末の空きメモリとOllamaの設定に依存します。
 
 送信前に限定的なマスクを適用する場合:
