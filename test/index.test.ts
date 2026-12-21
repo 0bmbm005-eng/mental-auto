@@ -16,6 +16,7 @@ import {
   buildAdviceDailyEvidence,
   buildOllamaDailyExtractionRequest,
   createOllamaDailyExtractionProvider,
+  createGroundedAdviceProvider,
   buildOllamaAdviceRequest,
   createOllamaAdviceProvider,
   generateAdvice,
@@ -2294,4 +2295,122 @@ describe("daily log file selection", () => {
       await rm(baseDir, { recursive: true, force: true });
     }
   });
+});
+
+describe("--split-v2-on-overflow", () => {
+  const flag = "--split-v2-on-overflow";
+  const args = ["--advice", "--advice-provider", "ollama", "--grounded-advice"];
+  it.each([[flag], [flag, "--advice", "--grounded-advice"], [flag, ...args.slice(0, 3)]])(
+    "rejects incomplete grounded options %s", async (...options) => {
+      await expect(runCli(options)).rejects.toThrow(flag);
+    });
+
+  it.each([
+    [200, "stop", 35, true, 3],
+    [200, "duplicate", 35, true, 3],
+    [200, "stop", 25, true, 1],
+    [1024, "stop", 25, true, 1],
+    [1150, "stop", 35, false, 1],
+    [1150, "stop", 20, true, 1],
+    [1150, "stop", 25, true, 3],
+    [200, "length", 25, true, 3],
+    [200, "length", 20, true, 1],
+    [200, "invalid", 25, true, 1],
+    [1150, "chunk-error", 25, true, 2],
+  ] as const)("eval=%i reason=%s units=%i enabled=%s", async (tokens, reason, count, enabled, calls) => {
+    const root = await mkdtemp(join(tmpdir(), "split-grounded-"));
+    const quotes = Array.from({ length: count }, (_, i) =>
+      `🌱観察${String(i).padStart(2, "0")}${count === 25 && i >= 20 ? "" : "。"}`);
+    if (reason === "duplicate") quotes[17] = quotes[5];
+    const requests: string[][] = [];
+    try {
+      await mkdir(join(root, "logs"));
+      await writeFile(join(root, "logs", "2026-01-01.md"), "# 2026-01-01\n" + quotes.join("\n"));
+      vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+        const body = JSON.parse(String(init.body));
+        const content = JSON.parse(body.messages[1].content).content;
+        const items = [...new Set(quotes.filter(q => content.includes(q)))];
+        requests.push(items);
+        const first = requests.length === 1;
+        const broken = first ? ["length", "invalid"].includes(reason) : reason === "chunk-error";
+        return Response.json({
+          eval_count: tokens, done_reason: first && reason === "length" ? "length" : "stop",
+          message: { content: broken ? "[" : JSON.stringify(items.map(quote => ({ quote, kind: "observation" }))) },
+        });
+      });
+      const result = await runCli([...args, "--output-dir", root, ...(enabled ? [flag] : [])]);
+      const report = JSON.parse(result.adviceContent!);
+      expect(requests).toHaveLength(calls);
+      expect(report.schemaVersion).toBe(2);
+      if (reason === "invalid" || reason === "chunk-error" || (reason === "length" && count === 20)) {
+        expect(report.processingErrors).toHaveLength(1);
+        expect(report.evidence).toEqual([]);
+      } else {
+        if (calls === 3 && count === 35) expect(requests[0].length).toBeLessThan(count);
+        if (count === 25) expect(requests[0]).toEqual(quotes);
+        expect(report.processingErrors).toEqual([]);
+        expect(report.evidence).toEqual([...new Set(quotes)].map((quote, i) => ({
+          date: "2026-01-01", id: `2026-01-01:${i + 1}`, kind: "observation", quote,
+        })));
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+it("preserves safe targets and independent review issues across overflow chunks", async () => {
+  const observations = Array.from({ length: 35 }, (_, i) => `観察${i}。`);
+  const content = observations.map((q, i) => i === 1 || i === 30
+    ? q + "道具を並べて、作業を始めたい。" : q).join("");
+  const post = vi.fn<typeof fetch>(async (_, init) => {
+    const input = JSON.parse(JSON.parse(String(init?.body)).messages[1].content);
+    if (input.reviewId) return Response.json({ message: {
+      content: JSON.stringify({ reviewId: input.reviewId, decision: "uncertain" }),
+    } });
+    const items = observations.filter(q => input.content.includes(q)).map(quote => ({ quote, kind: "observation" }));
+    if (input.content.includes("道具を並べて")) items.push(
+      { quote: "道具を並べて", kind: "action" }, { quote: "作業を始めたい。", kind: "wish" });
+    return Response.json({ message: { content: JSON.stringify(items) } });
+  });
+  const provider = createGroundedAdviceProvider(undefined, undefined, post, true);
+  const report = JSON.parse(await provider(buildAdviceInput([{ date: "2026-01-01", content }])));
+  expect(report.reviewRequired).toBe(true);
+  expect(report.reviewIssues.map((issue: { reason: string }) => issue.reason)).toEqual(["scope_uncertain", "scope_uncertain"]);
+  expect(report.evidence.map((item: { quote: string }) => item.quote)).toEqual(observations);
+});
+
+it.each(["withheld", "partial"])("handles %s evidence across split boundaries", async mode => {
+  const observations = Array.from({ length: mode === "withheld" ? 35 : 30 }, (_, i) => `観察${i}。`);
+  const action = "道具を並べて、";
+  const wish = "作業を始めたい。";
+  const partial = "机を\n片付けて";
+  const content = mode === "withheld"
+    ? observations.slice(0, 11).join("") + action + "\n\n" + wish + observations.slice(11).join("")
+    : "午後、机を\n片付けて作業した。" + observations.join("");
+  const chunks: string[] = [];
+  const post = vi.fn<typeof fetch>(async (_, init) => {
+    const input = JSON.parse(JSON.parse(String(init?.body)).messages[1].content);
+    if (input.reviewId) return Response.json({ message: {
+      content: JSON.stringify({ reviewId: input.reviewId, decision: "uncertain" }),
+    } });
+    chunks.push(input.content);
+    const items = observations.filter(q => input.content.includes(q)).map(quote => ({ quote, kind: "observation" }));
+    if (input.content.includes(action)) items.push({ quote: action, kind: "action" });
+    if (input.content.includes(wish)) items.push({ quote: wish, kind: "wish" });
+    if (input.content.includes(partial)) items.unshift({ quote: partial, kind: "action" });
+    if (mode === "partial" && chunks.length === 2) items.push({ quote: input.content.slice(0, input.content.indexOf("。") + 1), kind: "action" });
+    return Response.json({ message: { content: JSON.stringify(items) } });
+  });
+  const provider = createGroundedAdviceProvider(undefined, undefined, post, true);
+  const report = JSON.parse(await provider(buildAdviceInput([{ date: "2026-01-01", content }])));
+  if (mode === "withheld") {
+    expect(chunks[0]).toContain(action);
+    expect(chunks[0]).not.toContain(wish);
+    expect(chunks[1]).toContain(action + "\n\n" + wish);
+    expect(report.reviewIssues).toMatchObject([{ reason: "scope_uncertain" }]);
+  }
+  expect(report.evidence.map((item: { quote: string }) => item.quote))
+    .toEqual(mode === "partial" ? [partial, ...observations] : observations);
 });

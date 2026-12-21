@@ -610,10 +610,16 @@ T20では質問者、T22では曖昧な主語を行為者とする可能性が�
 
 ## ratio偽陽性の修正（案A）
 
-未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。build成功、488/488テスト合格。実ログ再計測は未実施。
+未抽出0件ではratio単独のHIGH_RATIO_PER_SPAN判定を抑止する。eval_tokens > 1024およびlength停止のGEN_OVERFLOW判定は維持し、trial_diag_v3とratio算式は変更しない。既存診断判定への意図した変更であり、旧分割のNo-Goとv2既定オフ・context=1は維持する。100/101 tokens（未抽出1件）、355/1024/1025 tokens（未抽出0件）を検証。実ログ再計測で初回1150 tokensの両警告を維持し、未抽出0件・355 tokensの分割結果は警告なしと確認。
 
 ## 診断の追加オプション `--split-v2-only-on-overflow` と `--diag-v4`
 
 初回の診断行を確定してから GEN_OVERFLOW を判定する。v4 の tokens_per_candidate_span は eval_tokens を候補数（最低1）で割り、小数第4位に丸める。判定式には使わない。v4 の v2 再実行ではログ単位でマージ後に出力し、重複を除外したチャンクに v2_dropped_duplicates を、隔離対象を持つチャンクに v2_quarantined_span_count を計上する。集計には各件数の合計だけを追加する。
 
 診断 v4 のみ、未抽出区間数を元の単位の末尾（末尾空白を除く）に「。！？!?」のいずれかがある場合の `punctuated_unextracted_span_count` と、それ以外の `unpunctuated_unextracted_span_count` に分ける。合計は `unextracted_span_count` と一致する。行動の手がかりがある単位のうち、引用が対応しない件数を `action_signal_omitted_count`、対応する引用がすべて action 以外の件数を `action_signal_non_action_count` として集計する。いずれも診断用で判定には使わない。
+
+診断 v4 の高密度ログ12件の実測では、11件は再実行なし。1件を3分割して再実行し、再度の生成超過0件、重複除外0件、隔離2件を確認した。
+
+## 日次抽出の先行分割と再試行 `--split-v2-on-overflow`
+
+既定はオフ。`--advice --advice-provider ollama --grounded-advice` と併用する。見出しを除き、末尾が「。」「！」「？」「!」「?」の単位が21件以上で複数区間に分けられる日は、最初から区間ごとに抽出する。それ以外は日単位で抽出し、原文単位が計21件以上で複数区間に分けられ、初回応答が `done_reason: "length"` または `eval_count > 1024` の場合に分割して再試行する。前区間から文脈用に加えた1単位だけに対応する引用を除き、同じ引用と分類の組は初出を残して日単位で再検証する。要確認の判定は保持する。追加の通信時間がかかり、抽出の網羅性は保証しない。

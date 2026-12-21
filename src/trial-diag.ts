@@ -7,6 +7,7 @@ import {
   DEFAULT_SPLIT_V2_CONFIG,
   planSpanChunksV2,
   mergeChunkExtractionsV2,
+  sliceChunkContent,
   unitsToCandidateSpans,
   mapEvidenceToExtractedItems,
   type SplitChunk,
@@ -422,23 +423,16 @@ export async function runDiagnostics(args: string[], factory: typeof createOllam
       emit(sample,observe);
       rows.push(sample);
       if (chunks.length <= 1 || (sample.error_code && sample.generation.stop_reason !== 'length')) continue;
-      const chars = Array.from(log.content);
       if (splitV2OnlyOnOverflow && !sample.extraction.review_reason_codes.includes('GEN_OVERFLOW')) continue;
       const pending: {chunk:SplitChunk; sub:RowV4}[] = [];
       const chunkResults: [SplitChunk, ExtractedItem[] | null][] = [];
       for (const chunk of chunks) {
-        const firstTargetOrder = chunk.target_spans[0].order ?? 0;
-        const lastTargetOrder = chunk.target_spans[chunk.target_spans.length-1].order ?? firstTargetOrder;
-        const targetFrom = chunk.chunk_index === 0 ? 0 : chunk.target_spans[0].start;
-        const targetTo = units[lastTargetOrder+1]?.start ?? chars.length;
-        const chunkFrom = chunk.context_spans.length > 0 ? chunk.context_spans[0].start : targetFrom;
-        const chunkContent = chars.slice(chunkFrom,targetTo).join('');
-        const targetContent = chars.slice(targetFrom,targetTo).join('');
+        const { chunkContent, targetContent, chunkFrom } = sliceChunkContent(log.content, units, chunk);
         const {sample:sub,items:subItems} = await measure({...log,content:chunkContent},index);
         if (sub.error_code) {
           chunkResults.push([chunk,null]);
         } else {
-          const {extracted,targetEvidence} = mapEvidenceToExtractedItems(chunk,subItems);
+          const {extracted,targetEvidence} = mapEvidenceToExtractedItems(chunk, subItems, chunkContent, chunkFrom);
           chunkResults.push([chunk,extracted]);
           if (chunk.context_spans.length > 0) {
             const targetCoverage = evidenceSourceCoverage({...log,content:targetContent},targetEvidence);
