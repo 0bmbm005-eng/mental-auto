@@ -11,7 +11,7 @@ import { prepareWishScopeReviews, parseWishScopeReview, applyWishScopeReviews, W
 import { digest } from "./semantic-review.js";
 import { DailyReviewRequiredError } from "./daily-review-required.js";
 import { isLogHeading, normalizeEvidenceBoundaries, evidenceSourceCoverage } from "./evidence-boundaries.js";
-import { groundedAdvice } from "./grounded-advice.js";
+import { groundedAdvice, formatGroundedAdviceText } from "./grounded-advice.js";
 import { atomicText, readDailySources, syncMirrors } from "./mirrors.js";
 import { createHash } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
@@ -52,6 +52,7 @@ Options:
   --mirror-advice     Read recent logs from validated mirrors
   --diag-stdout       Emit anonymous daily JSONL only (requires --grounded-advice)
   --split-v2-on-overflow  Split dense grounded days or retry on Ollama overflow
+  --advice-format <json|text>  Grounded Ollama advice output (default: json)
   --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
   --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
   --advice            Show the three most recent logs and reflection questions
@@ -518,6 +519,8 @@ function parseArgs(args) {
     let runSelection = false;
     let focusSelection = false;
     let reviewSelection = false;
+    let adviceFormat;
+    let explicitAdvice = false;
     let groundedAdvice = false;
     let splitV2OnOverflow = false;
     let mirrorSource = false;
@@ -570,6 +573,13 @@ function parseArgs(args) {
             splitV2OnOverflow = true;
             continue;
         }
+        if (arg === "--advice-format") {
+            const value = args[++index];
+            if (value !== "json" && value !== "text")
+                throw new Error("--advice-format expects json or text");
+            adviceFormat = value;
+            continue;
+        }
         if (arg === "--grounded-advice") {
             groundedAdvice = true;
             continue;
@@ -605,6 +615,7 @@ function parseArgs(args) {
             continue;
         }
         if (arg === "--advice") {
+            explicitAdvice = true;
             advice = true;
             continue;
         }
@@ -729,6 +740,8 @@ function parseArgs(args) {
             throw new Error(`--preview-advice cannot be combined with ${sanitizeConflict}`);
         }
     }
+    if (adviceFormat && (!explicitAdvice || !groundedAdvice || adviceProvider !== "ollama"))
+        throw new Error("--advice-format requires --advice --grounded-advice --advice-provider ollama");
     if (adviceProvider !== null && !advice && !((sanitizeAdvice || previewAdvice) && help)) {
         throw new Error("--advice-provider requires --advice");
     }
@@ -767,6 +780,7 @@ function parseArgs(args) {
         sanitizeAdvice,
         previewAdvice,
         experimentalPatterns,
+        adviceFormat: adviceFormat ?? "json",
         candidateInput, runSelection, focusSelection, reviewSelection, splitV2OnOverflow, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
         safeShareInput,
         importMobilePath,
@@ -1584,6 +1598,7 @@ export async function runCli(args = process.argv.slice(2), dependencies = {}) {
             throw new Error("No logs found for advice");
         const recentFileNames = recentLogs.map(log => log.date + ".md");
         const recentLogContents = recentLogs.map(log => log.content);
+        let groundedExitCode;
         let adviceContent = null;
         let advicePreviewContent = null;
         if (parsed.adviceProvider === "ollama") {
@@ -1602,6 +1617,12 @@ export async function runCli(args = process.argv.slice(2), dependencies = {}) {
                     : parsed.experimentalPatterns
                         ? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL, undefined, fetch, true)
                         : dependencies.adviceProvider ?? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL));
+                if (parsed.groundedAdvice) {
+                    const report = JSON.parse(adviceContent);
+                    groundedExitCode = report.processingErrors.length ? 1 : report.reviewRequired ? 2 : 0;
+                    if (parsed.adviceFormat === "text")
+                        adviceContent = formatGroundedAdviceText(report);
+                }
             }
         }
         else {
@@ -1614,6 +1635,7 @@ export async function runCli(args = process.argv.slice(2), dependencies = {}) {
             safeShareText: null,
             mobileImportPlans: null,
             dryRun: false,
+            ...(groundedExitCode !== undefined && { groundedExitCode }),
             adviceContent,
             advicePreviewContent,
         };
@@ -1681,12 +1703,8 @@ if (isDirectExecution) {
                 else if (selections.some(item => item.reviewRequired))
                     process.exitCode = 2;
             }
-            else if (process.argv.includes('--grounded-advice')) {
-                const report = JSON.parse(result.adviceContent);
-                if (report.processingErrors?.length)
-                    process.exitCode = 1;
-                else if (report.reviewRequired)
-                    process.exitCode = 2;
+            else if (result.groundedExitCode !== undefined) {
+                process.exitCode = result.groundedExitCode;
             }
             return;
         }

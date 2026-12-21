@@ -39,3 +39,42 @@ export function groundedAdvice(input, days) {
             '繰り返しは複数日の完全一致引用に限定。言い換えや参照先は推測せず、取りこぼす場合がある。'],
     };
 }
+/** Display the verified provider payload without reinterpreting its claims. */
+export function formatGroundedAdviceText(output) {
+    const report = output;
+    const kinds = ['action', 'observation', 'wish', 'inference', 'selfEvaluation'];
+    const days = new Map();
+    for (const { date, kind, quote } of report.evidence) {
+        if (!days.has(date))
+            days.set(date, []);
+        days.get(date).push(`- [${kind}] ${quote}`);
+    }
+    const lines = [
+        '=== Grounded Advice (v2) ===',
+        report.reviewRequired ? '要確認あり' : '確認事項なし',
+        `根拠引用：${report.evidence.length}件`,
+        kinds.map(kind => `${kind}: ${report.evidence.filter(item => item.kind === kind).length}`).join(' / '),
+    ];
+    function section(title, rows) {
+        lines.push('', '## ' + title, ...(rows.length ? rows : ['なし']));
+    }
+    section('振り返り・次の一歩', [report.ruminationNotice, report.nextAction]);
+    section('繰り返しパターン', report.repeatedPatterns.map(p => `- [${p.evidenceDates.join(', ')}] ${p.summary}`));
+    section('自己評価', report.selfEvaluations.map(s => `- [${s.date}] ${s.statement}`));
+    section('日別の根拠引用', [...days.keys()].sort().flatMap(date => ['### ' + date, ...days.get(date)]));
+    const warnings = [];
+    for (const day of report.sourceCoverage) {
+        const gaps = day.units.reduce((sum, unit) => sum + unit.gaps.length, 0);
+        if (day.reviewRequired || gaps || day.ambiguousQuotes.length) {
+            warnings.push(`- [${day.date}] 未引用箇所：${gaps}件、引用位置不明：${day.ambiguousQuotes.length}件`);
+        }
+    }
+    for (const issue of report.reviewIssues)
+        warnings.push(`- [${issue.date}] ${issue.reason}：${issue.error}`);
+    for (const item of report.processingErrors)
+        warnings.push(`- [${item.date}] 処理エラー：${item.error}`);
+    if (report.reviewRequired || warnings.length)
+        section('要確認事項', warnings.length ? warnings : ['要確認あり']);
+    section('注意事項', report.limitations.map(item => '- ' + item));
+    return lines.join('\n');
+}
