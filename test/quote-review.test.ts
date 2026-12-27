@@ -77,8 +77,8 @@ it('preserves default candidate pipeline validation errors when quote intent opt
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {execFileSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
+import {renderQuoteReviewPreviewHtml} from '../scripts/render-quote-review-preview.mjs';
 const resumeReport=(status='selected',mode='executed',reviewRequired=false)=>({schemaVersion:1,mode,partialQuoteIntended:true,partialQuoteCases:['q'],sources:[{caseId:'q',source:'本文」'}],results:[{caseId:'q',status,reviewRequired,partialQuoteIntended:true,proposedSelection:{selectedQuote:'本文」'}}]});
 async function withReport(value:unknown,check:(file:string)=>Promise<void>){const dir=await mkdtemp(join(tmpdir(),'resume-review-'));try{const file=join(dir,'report.json');await writeFile(file,typeof value==='string'?value:JSON.stringify(value));await check(file);}finally{await rm(dir,{recursive:true,force:true});}}
 it.each([
@@ -119,8 +119,11 @@ it('preserves pending order and copies only report view fields without filesyste
  await withReport(report,async file=>{const result=JSON.parse((await runCli(['--resume-quote-review',file])).adviceContent!);expect(result.pendingCases.map((r:any)=>r.caseId)).toEqual(['q','b']);expect(JSON.stringify(result)).not.toContain('/Users/private');});
 });
 it('generated preview restores decisions atomically and rejects malformed trial files',async()=>{
- execFileSync(process.execPath,['evals/build-quote-review-preview.mjs']);
- const html=await readFile('evals/results/quote-review-preview/index.html','utf8');
+ const html=renderQuoteReviewPreviewHtml([
+  {id:'q1',title:'実際に欠落した引用',source:'「本文」と書かれた本。',quote:'本文」と書かれた',span:[1,9],candidates:[{quote:'「本文」と書かれた',span:[0,9]}],note:'開き記号（「）がありません。'},
+  {id:'partial',title:'部分引用を残したい場合',source:'発言の末尾「明日は行く」を記録した。',quote:'明日は行く」',span:[7,13],candidates:[],note:'閉じ引用符を含む部分引用です。'},
+  {id:'l1',title:'括弧の問題がない引用',source:'夕方、倉庫で長く使っていた脚立を物置に戻した。',quote:'倉庫で長く使っていた',span:[3,13],candidates:[],note:'括弧の不整合は検出されていません。'},
+ ]);
  expect(html).toContain('保存済みJSONを読み込む');expect(html).toContain('load-status');
  const elements=new Map<string,any>();
  const element=()=>({textContent:'',checked:false,files:[],value:'',listeners:{} as Record<string,Function>,append(){},setAttribute(){},addEventListener(name:string,fn:Function){this.listeners[name]=fn;},click(){}});
