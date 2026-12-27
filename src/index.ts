@@ -1,3 +1,6 @@
+import { resumeQuoteReview } from './quote-review-resume.js';
+import { resolveQuoteIntent } from './quote-intent.js';
+import { writeQuoteReviewReport } from './quote-review-report.js';
 import { sourceUnits } from './advice-audit.js';
 import { DEFAULT_SPLIT_V2_CONFIG, planSpanChunksV2, unitsToCandidateSpans, sliceChunkContent, mapEvidenceToExtractedItems } from './span-split-v2.js';
 import { DAILY_MODEL, DAILY_BATCH, readingExamples, needsReadingReview, readingRequest, readingKind } from './reading-review.js';
@@ -57,8 +60,14 @@ Options:
   --select-modifiers FILE
                       Generate positioned candidates and preview requests from JSON sources
                       Exit 1 on errors; exit 2 when manual review is required
+  --resume-quote-review FILE Read a CLI review JSON without changing it (standalone)
+                      Exit 1 on errors; 2 for preview or pending review; otherwise 0
   --run-selection    Send candidate requests to local Ollama (requires --select-modifiers)
   --focus-selection  Experimental sentence context and fixed IDs (requires --select-modifiers)
+  --partial-quote-case ID Record intent for one case (repeatable; requires quote review)
+  --partial-quote-intended Record partial-quote intent; holds remain in force
+  --quote-review-output FILE Write a new private JSON review report (requires --review-quote-selection)
+  --review-quote-selection Hold selections with unmatched quotation delimiters (requires --select-modifiers)
   --review-selection Blind scope review; abstain on ambiguity/disagreement (requires --select-modifiers)
   --sync-mirrors      Rebuild derived mirror-logs JSON from primary Markdown
   --mirror-stats      Read statistics from validated mirrors
@@ -700,6 +709,10 @@ function parseArgs(
   runSelection: boolean;
   focusSelection: boolean;
   reviewSelection: boolean;
+  reviewQuoteSelection: boolean;
+  partialQuoteIntended: boolean;
+  partialQuoteCases: string[];
+  quoteReviewOutput: string | null;
   adviceFormat: 'json' | 'text';
   groundedAdvice: boolean;
   splitV2OnOverflow: boolean;
@@ -726,6 +739,10 @@ function parseArgs(
   let runSelection = false;
   let focusSelection = false;
   let reviewSelection = false;
+  let reviewQuoteSelection = false;
+  let partialQuoteIntended = false;
+  const partialQuoteCases: string[] = [];
+  let quoteReviewOutput: string | null = null;
   let adviceFormat: 'json' | 'text' | undefined;
   let explicitAdvice = false;
   let groundedAdvice = false;
@@ -756,6 +773,19 @@ function parseArgs(
 
     if (arg === "--run-selection") { runSelection = true; continue; }
     if (arg === "--focus-selection") { focusSelection = true; continue; }
+    if (arg === "--partial-quote-case") {
+      const value = args[++index];
+      if (!value || value.startsWith('--')) throw new Error('Missing value for --partial-quote-case');
+      partialQuoteCases.push(value); continue;
+    }
+    if (arg === "--partial-quote-intended") { partialQuoteIntended = true; continue; }
+    if (arg === "--quote-review-output") {
+      if (quoteReviewOutput !== null) throw new Error('Duplicate --quote-review-output');
+      const value = args[++index];
+      if (!value || value.startsWith('--')) throw new Error('Missing value for --quote-review-output');
+      quoteReviewOutput = value; continue;
+    }
+    if (arg === "--review-quote-selection") { reviewQuoteSelection = true; continue; }
     if (arg === "--review-selection") { reviewSelection = true; continue; }
     if (arg === "--select-modifiers") {
       const value = args[++index];
@@ -954,6 +984,8 @@ function parseArgs(
     const modeCount = [stats, advice, safeShareInput !== null, importMobilePath !== null, monthlySummaryMonth !== null, weeklySummaryWeek !== null, syncMirror, candidateInput !== null].filter(Boolean).length;
     if (runSelection && candidateInput === null) throw new Error("--run-selection requires --select-modifiers");
     if (focusSelection && candidateInput === null) throw new Error("--focus-selection requires --select-modifiers");
+    if ((partialQuoteIntended || partialQuoteCases.length > 0 || quoteReviewOutput !== null) && !reviewQuoteSelection) throw new Error('Quote review options require --review-quote-selection');
+    if (reviewQuoteSelection && candidateInput === null) throw new Error("--review-quote-selection requires --select-modifiers");
     if (reviewSelection && candidateInput === null) throw new Error("--review-selection requires --select-modifiers");
     if ((candidateInput || syncMirror || mirrorSource || groundedAdvice) && (memoSpecified || args.includes('--date')))
       throw new Error('Mode cannot be combined with --memo or --date');
@@ -977,7 +1009,7 @@ function parseArgs(
     previewAdvice,
     experimentalPatterns,
     adviceFormat: adviceFormat ?? "json",
-    candidateInput, runSelection, focusSelection, reviewSelection, splitV2OnOverflow, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
+    candidateInput, runSelection, focusSelection, reviewSelection, reviewQuoteSelection, partialQuoteIntended, partialQuoteCases, quoteReviewOutput, splitV2OnOverflow, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
     safeShareInput,
     importMobilePath,
     dryRun,
@@ -1836,6 +1868,17 @@ export async function runCli(
   adviceContent: string | null;
   advicePreviewContent: string | null;
 }> {
+  if (args.includes('--resume-quote-review') && !args.includes('--help') && !args.includes('-h')) {
+    const index = args.indexOf('--resume-quote-review');
+    if (args.lastIndexOf('--resume-quote-review') !== index) throw new Error('Duplicate --resume-quote-review');
+    const file = args[index + 1];
+    if (!file || file.startsWith('--')) throw new Error('Missing value for --resume-quote-review');
+    if (args.length !== 2 || index !== 0) throw new Error('--resume-quote-review cannot be combined with other modes or options');
+    const report = await resumeQuoteReview(file);
+    return { filePath: null, help: false, stats: null, safeShareText: null, mobileImportPlans: null,
+      dryRun: false, adviceContent: JSON.stringify(report, null, 2), advicePreviewContent: null,
+      groundedExitCode: report.summary.error > 0 ? 1 : report.mode === 'preview' || report.summary.pendingReview > 0 ? 2 : 0 };
+  }
   if (args.length === 1 && args[0] === '--split-v2-only-on-overflow') throw new Error('DIAGNOSTIC_FAILED');
   if (args.includes('--diag-stdout')) {
     try {
@@ -1864,7 +1907,26 @@ export async function runCli(
 
   if (parsed.candidateInput) {
     const sources = JSON.parse(await readFile(parsed.candidateInput, "utf8"));
-    return { filePath: null, help: false, stats: null, safeShareText: null, mobileImportPlans: null, dryRun: false, adviceContent: JSON.stringify(await candidatePipeline(sources, !parsed.runSelection, {}, { focusContext: parsed.focusSelection, reviewSelection: parsed.reviewSelection }), null, 2), advicePreviewContent: null };
+    const intendedCases = (parsed.partialQuoteIntended || parsed.partialQuoteCases.length > 0)
+      ? resolveQuoteIntent(sources, parsed.partialQuoteIntended, parsed.partialQuoteCases)
+      : new Set<string>();
+    if (parsed.quoteReviewOutput) {
+      const outputPath = resolve(parsed.quoteReviewOutput);
+      const parentStat = await stat(dirname(outputPath)).catch(() => null);
+      if (!parentStat || !parentStat.isDirectory()) throw new Error('Review output directory does not exist');
+      // Refuse an existing destination before any model request.
+      try { await lstat(outputPath); throw new Error('Review output already exists'); }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+    }
+    const rows = await candidatePipeline(sources, !parsed.runSelection, {}, { focusContext: parsed.focusSelection, reviewSelection: parsed.reviewSelection, reviewQuoteSelection: parsed.reviewQuoteSelection });
+    const annotated = rows.map(row => (parsed.partialQuoteIntended || parsed.partialQuoteCases.length) ? { ...row, partialQuoteIntended: intendedCases.has(row.caseId) } : row);
+    if (parsed.quoteReviewOutput) await writeQuoteReviewReport(parsed.quoteReviewOutput, {
+      schemaVersion: 1, mode: parsed.runSelection ? 'executed' : 'preview',
+      partialQuoteIntended: parsed.partialQuoteIntended, partialQuoteCases: [...intendedCases],
+      note: 'Intent is a user declaration, not validation or approval. No selection is automatically corrected.',
+      sources, results: annotated,
+    });
+    return { filePath: null, help: false, stats: null, safeShareText: null, mobileImportPlans: null, dryRun: false, adviceContent: JSON.stringify(annotated, null, 2), advicePreviewContent: null };
   }
   if (parsed.syncMirror) {
     return { filePath: await syncMirrors(parsed.outputDir), help: false, stats: null, safeShareText: null, mobileImportPlans: null, dryRun: false, adviceContent: null, advicePreviewContent: null };
