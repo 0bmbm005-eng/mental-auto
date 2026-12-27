@@ -937,3 +937,56 @@ node dist/index.js --diag-stdout --grounded-advice --advice --advice-provider ol
 ```bash
 node dist/index.js --advice --advice-provider ollama --grounded-advice --split-v2-on-overflow
 ```
+
+## 引用の括弧確認（任意指定）
+
+`--review-quote-selection` は `--select-modifiers` の選択結果で括弧の対応を確認します。
+
+```bash
+node dist/index.js --select-modifiers docs/evidence/candidate-pipeline-unseen-2026-11-29/inputs.json --review-quote-selection
+```
+
+この例はpreviewで送信しません。実送信には `--run-selection` を追加します。不整合は `status: abstain`、`reviewRequired: true`、終了コード2で返し、`proposedSelection` に元引用、`issues` に理由、`confirmationCandidates` に既存の確認候補を表示します。候補がなくても保留し、自動補正はしません。`--review-selection` 併用時は括弧確認を先に行い、保留時は意味レビューへ追加送信しません。
+
+正当な部分引用にも反応し得るため既定では無効です。ASCII対称引用符・エスケープ・コード文脈は未対応。候補順やモデル設定は変更しません。iPhoneでの試用確認は利用者確認済みで、残課題は実使用での過剰保留の確認と、保存JSONの実使用での内容照合です。
+
+確認候補は、元引用をそのまま含み、拡張部分が括弧・引用符・空白だけの既存候補に限定します。前後の説明語を追加する候補は除外します。開き側・閉じ側の欠落に対応しますが、候補の正しさを保証せず、自動補正は行いません。試用画面は原文中の選択範囲と候補で追加される文字を表示します。部分引用の意図は自動推測しないため、正当な部分引用も任意指定時には保留され得ます。
+
+### 部分引用の意図と確認ファイル
+
+`--partial-quote-intended` はバッチ全体について部分引用の意図を明示します。宣言を記録するだけで、括弧不整合の保留や意味レビューを解除しません。指定には `--review-quote-selection` が必要です。
+
+`--quote-review-output FILE` は原文・元引用・保留理由・確認候補を含むJSONを新規ファイルに出力します。preview時はpreviewと明記され、検査済みとは扱いません。既存ファイルを上書きせず、権限0600で作成します。親ディレクトリは事前に用意してください。stdoutにも従来どおり結果を返します。原文が含まれるため共有前に確認してください。
+
+```bash
+node dist/index.js --help
+```
+
+実送信は従来どおり `--run-selection` の追加が必要です。これらの指定で候補順・モデル・生成設定は変えません。
+
+候補生成用のPython環境を設定した後、送信なしで確認ファイルを作る例（保存先が既存の場合はエラー）:
+
+```bash
+node dist/index.js --select-modifiers docs/evidence/candidate-pipeline-unseen-2026-11-29/inputs.json --review-quote-selection --partial-quote-intended --quote-review-output quote-review.json
+```
+
+### 設問ごとの部分引用意図
+
+`--partial-quote-case ID` は対象のcaseIdごとに意図を記録します。複数回指定できます。`--partial-quote-intended` の全件指定とは併用できません。未知ID・重複IDを候補生成や送信の前に拒否します。いずれも `--review-quote-selection` が必要で、保留を解除しません。指定した問だけ結果に `partialQuoteIntended: true`、その他はfalseを記録します。
+
+試用画面も各例に意図のチェック欄を持ち、判断・意図・原文・引用・確認候補を「確認用JSONを保存」でダウンロードできます。保存物は `kind: quote-review-preview`、`simulated: true` の試用記録で、CLIへの承認・補正入力ではありません。ボタンを押すまでファイル作成や送信はなく、再読込みすると未保存の判断は消えます。一般のCLI出力には原文が含まれるため、保存先と共有範囲を確認してください。
+
+
+## 確認JSONの読込・再開
+
+CLI確認レポート（`--quote-review-output FILE`、schemaVersion 1）を読み取り専用で再表示できます。直前の例などで保存したレポートを指定して実行します。
+
+```bash
+node dist/index.js --resume-quote-review quote-review.json
+```
+
+`--resume-quote-review` は単独で使用します。他モード・メモ・選択用オプションとの併用、重複指定、値不足はエラーです。stdoutへ2スペース整形JSONを出力し、件数と保留／previewケースを元の順序で表示します。ファイルパスなどの管理情報は出力へ追加しません。原文・引用は含むため共有前に内容を確認してください。元ファイルの書換え、モデル送信、自動補正、承認、部分引用意図による保留解除は行いません。
+
+終了コードはerrorが1件以上なら1、その他でpreviewモードまたは保留ありなら2、executedかつエラー・保留なしなら0です。不正JSON・schemaVersion・型・caseId不整合も拒否します。
+
+ローカル試用画面の「保存済みJSONを読み込む」から、保存した `kind: quote-review-preview` / `simulated: true` のJSONで判断と部分引用意図を復元できます。形式・ケース・判断を全件確認してから復元し、不正JSONでは現在の状態を保持します。サーバー送信はなく、再読込で未保存状態は消えます。この試用JSONはCLI再開入力には使えません。実使用での過剰保留の確認は継続課題です。

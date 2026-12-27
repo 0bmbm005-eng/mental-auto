@@ -1,3 +1,4 @@
+import { reviewQuote } from './quote-review.js';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { bindPositionedSelection, parsePositionedSelection, positionedSelectionSchema } from './positional-selection.js';
@@ -74,6 +75,13 @@ export async function candidatePipeline(inputs, preview = true, dependencies = {
             const content = await (dependencies.post ?? postCandidateRequest)(request);
             responseContent = content;
             const selection = context ? restoreSelection(context, content) : parsePositionedSelection(bound, content);
+            if (options.reviewQuoteSelection) {
+                const quoteReview = reviewQuote({ ...inputs[i], candidates: bound.candidates }, selection);
+                if (quoteReview.reviewRequired) {
+                    results.push({ caseId: bound.caseId, ...metadata, ...quoteReview, request, response: content });
+                    continue;
+                }
+            }
             if (reviewRequest) {
                 const reviewResponse = await (dependencies.reviewPost ?? postReview)(reviewRequest);
                 const review = parseScopeReview(bound, reviewResponse);

@@ -22,8 +22,14 @@ Options:
   --select-modifiers FILE
                       Generate positioned candidates and preview requests from JSON sources
                       Exit 1 on errors; exit 2 when manual review is required
+  --resume-quote-review FILE Read a CLI review JSON without changing it (standalone)
+                      Exit 1 on errors; 2 for preview or pending review; otherwise 0
   --run-selection    Send candidate requests to local Ollama (requires --select-modifiers)
   --focus-selection  Experimental sentence context and fixed IDs (requires --select-modifiers)
+  --partial-quote-case ID Record intent for one case (repeatable; requires quote review)
+  --partial-quote-intended Record partial-quote intent; holds remain in force
+  --quote-review-output FILE Write a new private JSON review report (requires --review-quote-selection)
+  --review-quote-selection Hold selections with unmatched quotation delimiters (requires --select-modifiers)
   --review-selection Blind scope review; abstain on ambiguity/disagreement (requires --select-modifiers)
   --sync-mirrors      Rebuild derived mirror-logs JSON from primary Markdown
   --mirror-stats      Read statistics from validated mirrors

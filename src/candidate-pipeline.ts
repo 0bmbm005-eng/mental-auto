@@ -1,3 +1,4 @@
+import { reviewQuote } from './quote-review.js';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { bindPositionedSelection, parsePositionedSelection, positionedSelectionSchema, type PositionedInput } from './positional-selection.js';
@@ -20,7 +21,7 @@ export function generateCandidates(inputs: CandidateSource[]): Promise<Generatio
 }
 export async function candidatePipeline(inputs: CandidateSource[], preview = true,
   dependencies: { generate?: typeof generateCandidates; post?: (request: CandidateRequest) => Promise<string>; reviewPost?: ReviewPost } = {},
-  options: { focusContext?: boolean; reviewSelection?: boolean } = {}) {
+  options: { focusContext?: boolean; reviewSelection?: boolean; reviewQuoteSelection?: boolean } = {}) {
   if (!Array.isArray(inputs) || inputs.length > 100) throw new Error('Expected at most 100 candidate sources');
   const ids = new Set<string>();
   for (const input of inputs) {
@@ -64,6 +65,13 @@ export async function candidatePipeline(inputs: CandidateSource[], preview = tru
       const content = await (dependencies.post ?? postCandidateRequest)(request);
       responseContent = content;
       const selection = context ? restoreSelection(context, content) : parsePositionedSelection(bound, content);
+      if (options.reviewQuoteSelection) {
+        const quoteReview = reviewQuote({ ...inputs[i], candidates: bound.candidates }, selection);
+        if (quoteReview.reviewRequired) {
+          results.push({ caseId: bound.caseId, ...metadata, ...quoteReview, request, response: content });
+          continue;
+        }
+      }
       if (reviewRequest) {
         const reviewResponse = await (dependencies.reviewPost ?? postReview)(reviewRequest);
         const review = parseScopeReview(bound, reviewResponse);
