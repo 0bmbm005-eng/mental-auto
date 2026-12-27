@@ -979,10 +979,10 @@ node dist/index.js --select-modifiers docs/evidence/candidate-pipeline-unseen-20
 
 ## 確認JSONの読込・再開
 
-CLI確認レポート（`--quote-review-output FILE`、schemaVersion 1）を読み取り専用で再表示できます。保存済みのレポートを用意して実行します。
+CLI確認レポート（`--quote-review-output FILE`、schemaVersion 1）を読み取り専用で再表示できます。直前の例などで保存したレポートを指定して実行します。
 
 ```bash
-node dist/index.js --resume-quote-review review.json
+node dist/index.js --resume-quote-review quote-review.json
 ```
 
 `--resume-quote-review` は単独で使用します。他モード・メモ・選択用オプションとの併用、重複指定、値不足はエラーです。stdoutへ2スペース整形JSONを出力し、件数と保留／previewケースを元の順序で表示します。ファイルパスなどの管理情報は出力へ追加しません。原文・引用は含むため共有前に内容を確認してください。元ファイルの書換え、モデル送信、自動補正、承認、部分引用意図による保留解除は行いません。
