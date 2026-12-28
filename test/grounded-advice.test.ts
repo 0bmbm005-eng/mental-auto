@@ -82,21 +82,25 @@ it('formats anonymous day-level progress lines and emits events for empty, ok, a
   const events: GroundedProgressEvent[] = [];
   const post = vi.fn<typeof fetch>(async (_url, options) => {
     const data = JSON.parse(JSON.parse(options!.body as string).messages[1].content);
-    if (data.date === '2026-01-03') throw new Error('offline');
+    if (data.content.includes('休んだ。')) return Response.json({ done: true, done_reason: 'stop', message: { content: '[]' } });
+    if (data.content.includes('走った。')) throw new Error('offline');
     return Response.json({ done: true, done_reason: 'stop', message: { content: '[{"kind":"action","quote":"歩いた。"}]' } });
   });
   const input = buildAdviceInput([
     { date: '2026-01-01', content: '# 2026-01-01\n\n_No memo provided_\n' },
     { date: '2026-01-02', content: '# 2026-01-02\n\n歩いた。\n' },
-    { date: '2026-01-03', content: '# 2026-01-03\n\n走った。\n' },
+    { date: '2026-01-03', content: '# 2026-01-03\n\n休んだ。\n' },
+    { date: '2026-01-04', content: '# 2026-01-04\n\n走った。\n' },
   ]);
   await createGroundedAdviceProvider('local', undefined, post, false, event => events.push(event))(input);
-  expect(post).toHaveBeenCalledTimes(2);
+  expect(post).toHaveBeenCalledTimes(3);
   expect(events).toEqual([
-    { type: 'skip-empty', date: '2026-01-01', index: 1, total: 3 },
-    { type: 'start', date: '2026-01-02', index: 2, total: 3 },
-    { type: 'done', date: '2026-01-02', index: 2, total: 3, evidenceCount: 1, reviewRequired: false, error: false },
-    { type: 'start', date: '2026-01-03', index: 3, total: 3 },
-    { type: 'done', date: '2026-01-03', index: 3, total: 3, evidenceCount: 0, reviewRequired: false, error: true },
+    { type: 'skip-empty', date: '2026-01-01', index: 1, total: 4 },
+    { type: 'start', date: '2026-01-02', index: 2, total: 4 },
+    { type: 'done', date: '2026-01-02', index: 2, total: 4, evidenceCount: 1, reviewRequired: false, error: false },
+    { type: 'start', date: '2026-01-03', index: 3, total: 4 },
+    { type: 'done', date: '2026-01-03', index: 3, total: 4, evidenceCount: 0, reviewRequired: true, error: false },
+    { type: 'start', date: '2026-01-04', index: 4, total: 4 },
+    { type: 'done', date: '2026-01-04', index: 4, total: 4, evidenceCount: 0, reviewRequired: true, error: true },
   ]);
 });

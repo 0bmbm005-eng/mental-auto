@@ -1450,6 +1450,7 @@ export function createGroundedAdviceProvider(model = DAILY_MODEL, endpoint, fetc
         const extract = splitV2OnOverflow ? withSplitV2OnOverflow(model, endpoint, fetchImpl)
             : createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
         const days = [];
+        const sourceCoverage = [];
         const reviewIssues = [], processingErrors = [];
         const total = input.logs.length;
         for (let i = 0; i < total; i++) {
@@ -1457,6 +1458,7 @@ export function createGroundedAdviceProvider(model = DAILY_MODEL, endpoint, fetc
             const index = i + 1;
             if (sourceUnits(log.content).every(u => isNonContentLogLine(u.quote))) {
                 days.push([]);
+                sourceCoverage.push(groundedSourceCoverage(log, []));
                 onProgress?.({ type: 'skip-empty', date: log.date, index, total });
                 continue;
             }
@@ -1484,9 +1486,10 @@ export function createGroundedAdviceProvider(model = DAILY_MODEL, endpoint, fetc
                     processingErrors.push({ date: log.date, error: String(error) });
                 }
             }
-            onProgress?.({ type: 'done', date: log.date, index, total, evidenceCount: days[i].length, reviewRequired: dayReview, error: dayError });
+            const dayCoverage = groundedSourceCoverage(log, days[i]);
+            sourceCoverage.push(dayCoverage);
+            onProgress?.({ type: 'done', date: log.date, index, total, evidenceCount: days[i].length, reviewRequired: dayReview || dayCoverage.reviewRequired, error: dayError });
         }
-        const sourceCoverage = input.logs.map((log, i) => groundedSourceCoverage(log, days[i]));
         const reviewRequired = reviewIssues.length > 0 || processingErrors.length > 0 || sourceCoverage.some(c => c.reviewRequired);
         return JSON.stringify({ ...groundedAdvice(input, days), status: reviewRequired ? 'review-required' : 'reviewed', reviewRequired, reviewIssues, processingErrors, sourceCoverage });
     };
