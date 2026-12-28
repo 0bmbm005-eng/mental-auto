@@ -1,10 +1,10 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildAdviceInput, runCli } from '../src/index.js';
-import { formatGroundedAdviceText, groundedAdvice } from '../src/grounded-advice.js';
+import { buildAdviceInput, createGroundedAdviceProvider, runCli } from '../src/index.js';
+import { formatGroundedAdviceText, formatGroundedProgressLine, groundedAdvice, type GroundedProgressEvent } from '../src/grounded-advice.js';
 
 const date = '2026-01-01';
 const args = ['--advice', '--grounded-advice', '--advice-provider', 'ollama'];
@@ -57,6 +57,7 @@ it.each([0, 2, 1])('preserves exit %i in default JSON, explicit JSON and text', 
       const result = spawnSync(process.execPath, ['--import', fixture, 'dist/index.js', ...args,
         '--output-dir', dir, ...(format ? ['--advice-format', format] : [])], { encoding: 'utf8' });
       expect(result.status, result.stderr + result.stdout).toBe(code);
+      expect(result.stderr).toBe('');
       return result.stdout;
     });
     expect(outputs[0]).toEqual(outputs[1]);
@@ -64,4 +65,42 @@ it.each([0, 2, 1])('preserves exit %i in default JSON, explicit JSON and text', 
     expect(outputs[2]).toContain('=== Grounded Advice (v2) ===');
     expect(outputs[2]).toContain(code === 0 ? '[action] 歩いた。' : code === 2 ? '要確認あり' : '処理エラー');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+it('formats anonymous day-level progress lines and emits events for empty, ok, and failed days', async () => {
+  expect(formatGroundedProgressLine({ type: 'start', date: '2026-01-01', index: 1, total: 3 }))
+    .toBe('[mental-auto] grounded-advice (1/3) 2026-01-01 抽出中...');
+  expect(formatGroundedProgressLine({ type: 'skip-empty', date: '2026-01-02', index: 2, total: 3 }))
+    .toBe('[mental-auto] grounded-advice (2/3) 2026-01-02 空メモのためスキップ');
+  expect(formatGroundedProgressLine({ type: 'done', date: '2026-01-03', index: 3, total: 3, evidenceCount: 2, reviewRequired: false, error: false }))
+    .toBe('[mental-auto] grounded-advice (3/3) 2026-01-03 完了（引用2件）');
+  expect(formatGroundedProgressLine({ type: 'done', date: '2026-01-03', index: 3, total: 3, evidenceCount: 1, reviewRequired: true, error: false }))
+    .toBe('[mental-auto] grounded-advice (3/3) 2026-01-03 完了（引用1件・要確認あり）');
+  expect(formatGroundedProgressLine({ type: 'done', date: '2026-01-03', index: 3, total: 3, evidenceCount: 0, reviewRequired: false, error: true }))
+    .toBe('[mental-auto] grounded-advice (3/3) 2026-01-03 完了（引用0件・エラーあり）');
+
+  const events: GroundedProgressEvent[] = [];
+  const post = vi.fn<typeof fetch>(async (_url, options) => {
+    const data = JSON.parse(JSON.parse(options!.body as string).messages[1].content);
+    if (data.content.includes('休んだ。')) return Response.json({ done: true, done_reason: 'stop', message: { content: '[]' } });
+    if (data.content.includes('走った。')) throw new Error('offline');
+    return Response.json({ done: true, done_reason: 'stop', message: { content: '[{"kind":"action","quote":"歩いた。"}]' } });
+  });
+  const input = buildAdviceInput([
+    { date: '2026-01-01', content: '# 2026-01-01\n\n_No memo provided_\n' },
+    { date: '2026-01-02', content: '# 2026-01-02\n\n歩いた。\n' },
+    { date: '2026-01-03', content: '# 2026-01-03\n\n休んだ。\n' },
+    { date: '2026-01-04', content: '# 2026-01-04\n\n走った。\n' },
+  ]);
+  await createGroundedAdviceProvider('local', undefined, post, false, event => events.push(event))(input);
+  expect(post).toHaveBeenCalledTimes(3);
+  expect(events).toEqual([
+    { type: 'skip-empty', date: '2026-01-01', index: 1, total: 4 },
+    { type: 'start', date: '2026-01-02', index: 2, total: 4 },
+    { type: 'done', date: '2026-01-02', index: 2, total: 4, evidenceCount: 1, reviewRequired: false, error: false },
+    { type: 'start', date: '2026-01-03', index: 3, total: 4 },
+    { type: 'done', date: '2026-01-03', index: 3, total: 4, evidenceCount: 0, reviewRequired: true, error: false },
+    { type: 'start', date: '2026-01-04', index: 4, total: 4 },
+    { type: 'done', date: '2026-01-04', index: 4, total: 4, evidenceCount: 0, reviewRequired: true, error: true },
+  ]);
 });

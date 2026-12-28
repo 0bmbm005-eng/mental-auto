@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { buildAdviceDailyEvidence, buildAdviceInput, createGroundedAdviceProvider, createOllamaDailyExtractionProvider } from '../src/index.js';
 import { evidenceSourceCoverage, isLogHeading, normalizeEvidenceBoundaries } from '../src/evidence-boundaries.js';
+import { groundedSourceCoverage, isEmptyMemoPlaceholder, isNonContentLogLine } from '../src/grounded-advice.js';
 const day = (content: string, date = '2026-11-29') => ({ date, content });
 const response = (value: unknown) => new Response(JSON.stringify({ done: true, done_reason: 'stop', message: { content: JSON.stringify(value) } }));
 const split = [{ quote: '道具を並べて', kind: 'action' }, { quote: '作業を始めたい。', kind: 'wish' }];
@@ -20,11 +21,35 @@ it('counts Unicode positions, omitted clauses and repeated quotes conservatively
  expect(report.reviewRequired).toBe(true);
  expect(evidenceSourceCoverage(day('走った。走った。'), evidence('走った。走った。', [{ quote:'走った。', kind:'action' }]))).toMatchObject({ ambiguousQuotes:['走った。'], reviewRequired:true });
 });
-it('excludes only valid generated headings from literal accounting', () => {
+it('excludes only valid generated headings and empty memo placeholders from literal accounting', () => {
  expect(isLogHeading('# 2026-02-30')).toBe(false);
  expect(isLogHeading('## Entry 2026-11-29 25:00:00 JST')).toBe(false);
+ expect(isEmptyMemoPlaceholder('_No memo provided_')).toBe(true);
+ expect(isEmptyMemoPlaceholder('_No memo provided_\n')).toBe(true);
+ expect(isEmptyMemoPlaceholder('メモ: _No memo provided_')).toBe(false);
+ expect(isNonContentLogLine('# 2026-11-29\n')).toBe(true);
+ expect(isNonContentLogLine('_No memo provided_\n')).toBe(true);
  expect(evidenceSourceCoverage(day('# 2026-11-29\n## Entry 2026-11-29 12:00:00 JST\n'), []).reviewRequired).toBe(false);
+ expect(groundedSourceCoverage(day('# 2026-11-29\n\n_No memo provided_\n'), []).reviewRequired).toBe(false);
+ expect(groundedSourceCoverage(day('# 2026-11-29\n\n_No memo provided_\n\n## Entry 2026-11-29 12:00:00 JST\n\n_No memo provided_\n'), []).reviewRequired).toBe(false);
  expect(evidenceSourceCoverage(day('# 今日は休めなかった'), []).reviewRequired).toBe(true);
+ expect(groundedSourceCoverage(day('メモ: _No memo provided_'), []).reviewRequired).toBe(true);
+});
+it('skips model calls for days containing only generated headings and empty memo placeholders', async () => {
+ const logs = [
+  day('# 2026-11-28\n\n_No memo provided_\n', '2026-11-28'),
+  day('# 2026-11-29\n\n_No memo provided_\n\n## Entry 2026-11-29 12:00:00 JST\n\n歩いた。\n', '2026-11-29'),
+ ];
+ const post = vi.fn<typeof fetch>(async () => response([{ quote: '歩いた。', kind: 'action' }]));
+ const result = JSON.parse(await createGroundedAdviceProvider('local', undefined, post)(buildAdviceInput(logs)));
+ expect(post).toHaveBeenCalledTimes(1);
+ expect(result.status).toBe('reviewed');
+ expect(result.reviewRequired).toBe(false);
+ expect(result.evidence.map((e: { date: string; quote: string }) => [e.date, e.quote])).toEqual([['2026-11-29', '歩いた。']]);
+ expect(result.sourceCoverage.map((c: { date: string; reviewRequired: boolean }) => [c.date, c.reviewRequired])).toEqual([
+  ['2026-11-28', false],
+  ['2026-11-29', false],
+ ]);
 });
 it('preserves independent evidence and later days when one scope is uncertain', async () => {
  const logs = [day('本を読んだ。道具を並べて、作業を始めたい。','2026-11-28'), day('歩いた。')];

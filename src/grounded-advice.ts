@@ -1,4 +1,24 @@
-import type { AdviceDailyEvidence, AdviceInput } from './index.js';
+import type { AdviceDailyEvidence, AdviceInput, AdviceLogInput } from './index.js';
+import { evidenceSourceCoverage, isLogHeading } from './evidence-boundaries.js';
+
+export function isEmptyMemoPlaceholder(quote: string): boolean {
+  return quote.replace(/\r?\n$/u, '') === '_No memo provided_';
+}
+
+export function isNonContentLogLine(quote: string): boolean {
+  return isLogHeading(quote) || isEmptyMemoPlaceholder(quote);
+}
+
+/** Exclude generated empty-memo placeholder lines from grounded-advice literal coverage. */
+export function groundedSourceCoverage(log: AdviceLogInput, evidence: AdviceDailyEvidence[]) {
+  const coverage = evidenceSourceCoverage(log, evidence);
+  const units = coverage.units.filter(u => !isEmptyMemoPlaceholder(u.quote));
+  return {
+    ...coverage,
+    units,
+    reviewRequired: units.some(u => u.gaps.length) || coverage.ambiguousQuotes.length > 0,
+  };
+}
 
 /** Verbatim evidence output: classification remains a model judgment, not verified fact. */
 export function groundedAdvice(input: AdviceInput, days: AdviceDailyEvidence[][]) {
@@ -79,4 +99,18 @@ export function formatGroundedAdviceText(output: Record<string, unknown>): strin
   if (report.reviewRequired || warnings.length) section('要確認事項', warnings.length ? warnings : ['要確認あり']);
   section('注意事項', report.limitations.map(item => '- ' + item));
   return lines.join('\n');
+}
+
+export type GroundedProgressEvent =
+  | { type: 'start'; date: string; index: number; total: number }
+  | { type: 'skip-empty'; date: string; index: number; total: number }
+  | { type: 'done'; date: string; index: number; total: number; evidenceCount: number; reviewRequired: boolean; error: boolean };
+
+/** Format anonymous day-level progress for interactive stderr display. */
+export function formatGroundedProgressLine(event: GroundedProgressEvent): string {
+  const prefix = `[mental-auto] grounded-advice (${event.index}/${event.total}) ${event.date}`;
+  if (event.type === 'start') return `${prefix} 抽出中...`;
+  if (event.type === 'skip-empty') return `${prefix} 空メモのためスキップ`;
+  const suffix = event.error ? '・エラーあり' : event.reviewRequired ? '・要確認あり' : '';
+  return `${prefix} 完了（引用${event.evidenceCount}件${suffix}）`;
 }

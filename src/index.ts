@@ -24,8 +24,8 @@ import { DAILY_SCOPE_CLARIFICATION } from "./daily-scope.js";
 import { prepareWishScopeReviews, parseWishScopeReview, applyWishScopeReviews, WishScopePositionError } from "./wish-scope-review.js";
 import { digest, type ReviewRequest } from "./semantic-review.js";
 import { DailyReviewRequiredError } from "./daily-review-required.js";
-import { isLogHeading, normalizeEvidenceBoundaries, evidenceSourceCoverage } from "./evidence-boundaries.js";
-import { groundedAdvice, formatGroundedAdviceText, type GroundedReport } from "./grounded-advice.js";
+import { normalizeEvidenceBoundaries } from "./evidence-boundaries.js";
+import { groundedAdvice, groundedSourceCoverage, formatGroundedAdviceText, formatGroundedProgressLine, isNonContentLogLine, type GroundedProgressEvent, type GroundedReport } from "./grounded-advice.js";
 import { atomicText, readDailySources, syncMirrors } from "./mirrors.js";
 import { createHash } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
@@ -1662,7 +1662,7 @@ function withSplitV2OnOverflow(model: string, endpoint: string | undefined, fetc
     });
 
     // The grounded input already contains the prepared (optionally masked) text.
-    const units = sourceUnits(log.content).filter(u => !isLogHeading(u.quote));
+    const units = sourceUnits(log.content).filter(u => !isNonContentLogLine(u.quote));
     const punctuatedCount = units.filter(u => /[。！？!?]\s*$/u.test(u.quote)).length;
     const chunks = units.length > DEFAULT_SPLIT_V2_CONFIG.trigger_count
       ? planSpanChunksV2(unitsToCandidateSpans(log.content, units), { split_v2_enabled: true })
@@ -1705,28 +1705,51 @@ function withSplitV2OnOverflow(model: string, endpoint: string | undefined, fetc
   };
 }
 
-export function createGroundedAdviceProvider(model: string = DAILY_MODEL, endpoint?: string, fetchImpl: typeof fetch = fetch, splitV2OnOverflow = false): AdviceProvider {
+export function createGroundedAdviceProvider(
+  model: string = DAILY_MODEL,
+  endpoint?: string,
+  fetchImpl: typeof fetch = fetch,
+  splitV2OnOverflow = false,
+  onProgress?: (event: GroundedProgressEvent) => void,
+): AdviceProvider {
   return async input => {
     const extract = splitV2OnOverflow ? withSplitV2OnOverflow(model, endpoint, fetchImpl)
       : createOllamaDailyExtractionProvider(model, endpoint, fetchImpl);
     const days: AdviceDailyEvidence[][] = [];
+    const sourceCoverage: GroundedReport["sourceCoverage"] = [];
     const reviewIssues: GroundedReport["reviewIssues"] = [], processingErrors: { date: string; error: string }[] = [];
-    for (const log of input.logs) {
+    const total = input.logs.length;
+    for (let i = 0; i < total; i++) {
+      const log = input.logs[i];
+      const index = i + 1;
+      if (sourceUnits(log.content).every(u => isNonContentLogLine(u.quote))) {
+        days.push([]);
+        sourceCoverage.push(groundedSourceCoverage(log, []));
+        onProgress?.({ type: 'skip-empty', date: log.date, index, total });
+        continue;
+      }
+      onProgress?.({ type: 'start', date: log.date, index, total });
+      let dayReview = false;
+      let dayError = false;
       try { days.push(await extract(log)); }
       catch (error) {
         if (error instanceof DailyReviewRequiredError) {
+          dayReview = true;
           days.push(normalizeEvidenceBoundaries(log.content, error.safeEvidence));
           for (const { issue } of error instanceof SplitReviewRequiredError ? error.reviews : [error]) {
             reviewIssues.push(issue);
             if (['scope_transport_failed', 'scope_invalid_response'].includes(issue.reason)) {
+              dayError = true;
               processingErrors.push({ date: log.date, error: issue.error });
             }
           }
         }
-        else { days.push([]); processingErrors.push({ date: log.date, error: String(error) }); }
+        else { dayError = true; days.push([]); processingErrors.push({ date: log.date, error: String(error) }); }
       }
+      const dayCoverage = groundedSourceCoverage(log, days[i]);
+      sourceCoverage.push(dayCoverage);
+      onProgress?.({ type: 'done', date: log.date, index, total, evidenceCount: days[i].length, reviewRequired: dayReview || dayCoverage.reviewRequired, error: dayError });
     }
-    const sourceCoverage = input.logs.map((log, i) => evidenceSourceCoverage(log, days[i]));
     const reviewRequired = reviewIssues.length > 0 || processingErrors.length > 0 || sourceCoverage.some(c => c.reviewRequired);
     return JSON.stringify({ ...groundedAdvice(input, days), status: reviewRequired ? 'review-required' : 'reviewed', reviewRequired, reviewIssues, processingErrors, sourceCoverage } satisfies GroundedReport);
   };
@@ -1993,10 +2016,13 @@ export async function runCli(
           buildOllamaAdviceRequest(input, OLLAMA_ADVICE_MODEL), null, 2,
         );
       } else {
+        const groundedProgress = parsed.groundedAdvice && process.stderr.isTTY
+          ? (event: GroundedProgressEvent) => { process.stderr.write(formatGroundedProgressLine(event) + "\n"); }
+          : undefined;
         adviceContent = await generateAdvice(
           input,
           parsed.groundedAdvice
-            ? createGroundedAdviceProvider(undefined, undefined, fetch, parsed.splitV2OnOverflow)
+            ? createGroundedAdviceProvider(undefined, undefined, fetch, parsed.splitV2OnOverflow, groundedProgress)
             : parsed.experimentalPatterns
             ? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL, undefined, fetch, true)
             : dependencies.adviceProvider ?? createOllamaAdviceProvider(OLLAMA_ADVICE_MODEL),

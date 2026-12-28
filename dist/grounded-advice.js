@@ -1,3 +1,20 @@
+import { evidenceSourceCoverage, isLogHeading } from './evidence-boundaries.js';
+export function isEmptyMemoPlaceholder(quote) {
+    return quote.replace(/\r?\n$/u, '') === '_No memo provided_';
+}
+export function isNonContentLogLine(quote) {
+    return isLogHeading(quote) || isEmptyMemoPlaceholder(quote);
+}
+/** Exclude generated empty-memo placeholder lines from grounded-advice literal coverage. */
+export function groundedSourceCoverage(log, evidence) {
+    const coverage = evidenceSourceCoverage(log, evidence);
+    const units = coverage.units.filter(u => !isEmptyMemoPlaceholder(u.quote));
+    return {
+        ...coverage,
+        units,
+        reviewRequired: units.some(u => u.gaps.length) || coverage.ambiguousQuotes.length > 0,
+    };
+}
 /** Verbatim evidence output: classification remains a model judgment, not verified fact. */
 export function groundedAdvice(input, days) {
     if (days.length !== input.logs.length)
@@ -77,4 +94,14 @@ export function formatGroundedAdviceText(output) {
         section('要確認事項', warnings.length ? warnings : ['要確認あり']);
     section('注意事項', report.limitations.map(item => '- ' + item));
     return lines.join('\n');
+}
+/** Format anonymous day-level progress for interactive stderr display. */
+export function formatGroundedProgressLine(event) {
+    const prefix = `[mental-auto] grounded-advice (${event.index}/${event.total}) ${event.date}`;
+    if (event.type === 'start')
+        return `${prefix} 抽出中...`;
+    if (event.type === 'skip-empty')
+        return `${prefix} 空メモのためスキップ`;
+    const suffix = event.error ? '・エラーあり' : event.reviewRequired ? '・要確認あり' : '';
+    return `${prefix} 完了（引用${event.evidenceCount}件${suffix}）`;
 }
