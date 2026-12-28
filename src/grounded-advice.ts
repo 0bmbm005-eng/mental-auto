@@ -80,3 +80,17 @@ export function formatGroundedAdviceText(output: Record<string, unknown>): strin
   section('注意事項', report.limitations.map(item => '- ' + item));
   return lines.join('\n');
 }
+
+export type GroundedProgressEvent =
+  | { type: 'start'; date: string; index: number; total: number }
+  | { type: 'skip-empty'; date: string; index: number; total: number }
+  | { type: 'done'; date: string; index: number; total: number; evidenceCount: number; reviewRequired: boolean; error: boolean };
+
+/** Format anonymous day-level progress for interactive stderr display. */
+export function formatGroundedProgressLine(event: GroundedProgressEvent): string {
+  const prefix = `[mental-auto] grounded-advice (${event.index}/${event.total}) ${event.date}`;
+  if (event.type === 'start') return `${prefix} 抽出中...`;
+  if (event.type === 'skip-empty') return `${prefix} 空メモのためスキップ`;
+  const suffix = event.error ? '・エラーあり' : event.reviewRequired ? '・要確認あり' : '';
+  return `${prefix} 完了（引用${event.evidenceCount}件${suffix}）`;
+}

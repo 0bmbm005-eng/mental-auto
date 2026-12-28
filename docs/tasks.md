@@ -411,3 +411,7 @@ node dist/index.js --resume-quote-review review.json
 終了コードはerrorが1件以上なら1、その他でpreviewモードまたは保留ありなら2、executedかつエラー・保留なしなら0です。不正JSON・schemaVersion・型・caseId不整合も拒否します。
 
 ローカル試用画面の「保存済みJSONを読み込む」から、保存した `kind: quote-review-preview` / `simulated: true` のJSONで判断と部分引用意図を復元できます。形式・ケース・判断を全件確認してから復元し、不正JSONでは現在の状態を保持します。サーバー送信はなく、再読込で未保存状態は消えます。この試用JSONはCLI再開入力には使えません。実使用での過剰保留の確認は継続課題です。
+
+## 根拠付き助言での空メモプレースホルダー除外と進捗表示（2026-12-28）
+
+`--grounded-advice` の `sourceCoverage` において、CLI が空メモ時に自動生成する `_No memo provided_` 単独行を正規見出しと同様に未引用カウントから除外し、見出しと空メモプレースホルダーだけの日には Ollama への日次抽出送信をスキップする。前後に本文を含む行は除外しない。また、対話端末（`stderr` が TTY）での実行時に限り、ログ本文を含まない日別の進捗（日付・件数・状態）を `stderr` へ表示する。非TTY実行時の出力、既存の抽出プロンプト・終了コード契約・JSON v1 経路は変更しない。
