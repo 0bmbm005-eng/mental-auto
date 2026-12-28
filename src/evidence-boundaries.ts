@@ -8,12 +8,6 @@ export function isLogHeading(quote: string): boolean {
   const date = match[1] ?? match[2], time = Date.parse(date + 'T00:00:00Z');
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date;
 }
-export function isEmptyMemoPlaceholder(quote: string): boolean {
-  return quote.replace(/\r?\n$/u, '') === '_No memo provided_';
-}
-export function isNonContentLogLine(quote: string): boolean {
-  return isLogHeading(quote) || isEmptyMemoPlaceholder(quote);
-}
 const occurrences = (source: string, quote: string) => {
   const positions: number[] = [];
   for (let at = source.indexOf(quote); at >= 0; at = source.indexOf(quote, at + 1)) positions.push(at);
@@ -40,7 +34,7 @@ export function evidenceSourceCoverage(log: AdviceLogInput, evidence: AdviceDail
     const start = Array.from(log.content.slice(0, positions[0])).length;
     for (let i = start; i < start + Array.from(item.quote).length; i++) covered.add(i);
   }
-  const units = sourceUnits(log.content).filter(u => !isNonContentLogLine(u.quote)).map(unit => {
+  const units = sourceUnits(log.content).filter(u => !isLogHeading(u.quote)).map(unit => {
     const gaps: { quote: string; start: number; end: number }[] = []; let start = -1;
     for (let i = unit.start; i <= unit.end; i++) {
       if (i < unit.end && !covered.has(i)) { if (start < 0) start = i; continue; }

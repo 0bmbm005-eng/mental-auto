@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { buildAdviceDailyEvidence, buildAdviceInput, createGroundedAdviceProvider, createOllamaDailyExtractionProvider } from '../src/index.js';
-import { evidenceSourceCoverage, isEmptyMemoPlaceholder, isLogHeading, isNonContentLogLine, normalizeEvidenceBoundaries } from '../src/evidence-boundaries.js';
+import { evidenceSourceCoverage, isLogHeading, normalizeEvidenceBoundaries } from '../src/evidence-boundaries.js';
+import { groundedSourceCoverage, isEmptyMemoPlaceholder, isNonContentLogLine } from '../src/grounded-advice.js';
 const day = (content: string, date = '2026-11-29') => ({ date, content });
 const response = (value: unknown) => new Response(JSON.stringify({ done: true, done_reason: 'stop', message: { content: JSON.stringify(value) } }));
 const split = [{ quote: '道具を並べて', kind: 'action' }, { quote: '作業を始めたい。', kind: 'wish' }];
@@ -29,10 +30,10 @@ it('excludes only valid generated headings and empty memo placeholders from lite
  expect(isNonContentLogLine('# 2026-11-29\n')).toBe(true);
  expect(isNonContentLogLine('_No memo provided_\n')).toBe(true);
  expect(evidenceSourceCoverage(day('# 2026-11-29\n## Entry 2026-11-29 12:00:00 JST\n'), []).reviewRequired).toBe(false);
- expect(evidenceSourceCoverage(day('# 2026-11-29\n\n_No memo provided_\n'), []).reviewRequired).toBe(false);
- expect(evidenceSourceCoverage(day('# 2026-11-29\n\n_No memo provided_\n\n## Entry 2026-11-29 12:00:00 JST\n\n_No memo provided_\n'), []).reviewRequired).toBe(false);
+ expect(groundedSourceCoverage(day('# 2026-11-29\n\n_No memo provided_\n'), []).reviewRequired).toBe(false);
+ expect(groundedSourceCoverage(day('# 2026-11-29\n\n_No memo provided_\n\n## Entry 2026-11-29 12:00:00 JST\n\n_No memo provided_\n'), []).reviewRequired).toBe(false);
  expect(evidenceSourceCoverage(day('# 今日は休めなかった'), []).reviewRequired).toBe(true);
- expect(evidenceSourceCoverage(day('メモ: _No memo provided_'), []).reviewRequired).toBe(true);
+ expect(groundedSourceCoverage(day('メモ: _No memo provided_'), []).reviewRequired).toBe(true);
 });
 it('skips model calls for days containing only generated headings and empty memo placeholders', async () => {
  const logs = [

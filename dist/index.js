@@ -13,8 +13,8 @@ import { DAILY_SCOPE_CLARIFICATION } from "./daily-scope.js";
 import { prepareWishScopeReviews, parseWishScopeReview, applyWishScopeReviews, WishScopePositionError } from "./wish-scope-review.js";
 import { digest } from "./semantic-review.js";
 import { DailyReviewRequiredError } from "./daily-review-required.js";
-import { isNonContentLogLine, normalizeEvidenceBoundaries, evidenceSourceCoverage } from "./evidence-boundaries.js";
-import { groundedAdvice, formatGroundedAdviceText, formatGroundedProgressLine } from "./grounded-advice.js";
+import { normalizeEvidenceBoundaries } from "./evidence-boundaries.js";
+import { groundedAdvice, groundedSourceCoverage, formatGroundedAdviceText, formatGroundedProgressLine, isNonContentLogLine } from "./grounded-advice.js";
 import { atomicText, readDailySources, syncMirrors } from "./mirrors.js";
 import { createHash } from "node:crypto";
 import { basename, dirname, join, resolve } from "node:path";
@@ -1486,7 +1486,7 @@ export function createGroundedAdviceProvider(model = DAILY_MODEL, endpoint, fetc
             }
             onProgress?.({ type: 'done', date: log.date, index, total, evidenceCount: days[i].length, reviewRequired: dayReview, error: dayError });
         }
-        const sourceCoverage = input.logs.map((log, i) => evidenceSourceCoverage(log, days[i]));
+        const sourceCoverage = input.logs.map((log, i) => groundedSourceCoverage(log, days[i]));
         const reviewRequired = reviewIssues.length > 0 || processingErrors.length > 0 || sourceCoverage.some(c => c.reviewRequired);
         return JSON.stringify({ ...groundedAdvice(input, days), status: reviewRequired ? 'review-required' : 'reviewed', reviewRequired, reviewIssues, processingErrors, sourceCoverage });
     };

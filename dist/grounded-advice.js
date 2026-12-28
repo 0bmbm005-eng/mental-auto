@@ -1,3 +1,20 @@
+import { evidenceSourceCoverage, isLogHeading } from './evidence-boundaries.js';
+export function isEmptyMemoPlaceholder(quote) {
+    return quote.replace(/\r?\n$/u, '') === '_No memo provided_';
+}
+export function isNonContentLogLine(quote) {
+    return isLogHeading(quote) || isEmptyMemoPlaceholder(quote);
+}
+/** Exclude generated empty-memo placeholder lines from grounded-advice literal coverage. */
+export function groundedSourceCoverage(log, evidence) {
+    const coverage = evidenceSourceCoverage(log, evidence);
+    const units = coverage.units.filter(u => !isEmptyMemoPlaceholder(u.quote));
+    return {
+        ...coverage,
+        units,
+        reviewRequired: units.some(u => u.gaps.length) || coverage.ambiguousQuotes.length > 0,
+    };
+}
 /** Verbatim evidence output: classification remains a model judgment, not verified fact. */
 export function groundedAdvice(input, days) {
     if (days.length !== input.logs.length)
