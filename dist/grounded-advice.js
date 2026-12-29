@@ -5,10 +5,15 @@ export function isEmptyMemoPlaceholder(quote) {
 export function isNonContentLogLine(quote) {
     return isLogHeading(quote) || isEmptyMemoPlaceholder(quote);
 }
-/** Exclude generated empty-memo placeholder lines from grounded-advice literal coverage. */
+export function isLeadingBulletGap(unit, gap) {
+    return gap.start === unit.start && gap.end < unit.end && /^\s*[・•\-*+]\s*$/u.test(gap.quote);
+}
+/** Exclude generated empty-memo placeholder lines and leading bullet-only gaps from grounded-advice literal coverage. */
 export function groundedSourceCoverage(log, evidence) {
     const coverage = evidenceSourceCoverage(log, evidence);
-    const units = coverage.units.filter(u => !isEmptyMemoPlaceholder(u.quote));
+    const units = coverage.units
+        .filter(u => !isEmptyMemoPlaceholder(u.quote))
+        .map(u => ({ ...u, gaps: u.gaps.filter(g => !isLeadingBulletGap(u, g)) }));
     return {
         ...coverage,
         units,
