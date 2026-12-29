@@ -35,6 +35,20 @@ it('excludes only valid generated headings and empty memo placeholders from lite
  expect(evidenceSourceCoverage(day('# 今日は休めなかった'), []).reviewRequired).toBe(true);
  expect(groundedSourceCoverage(day('メモ: _No memo provided_'), []).reviewRequired).toBe(true);
 });
+it('excludes only leading bullet-only gaps when the following text is present', () => {
+ const bullet1 = '・歩いた。';
+ expect(groundedSourceCoverage(day(bullet1), evidence(bullet1, [{ quote: '歩いた。', kind: 'action' }])).reviewRequired).toBe(false);
+ const bullet2 = '- 休んだ。';
+ expect(groundedSourceCoverage(day(bullet2), evidence(bullet2, [{ quote: '休んだ。', kind: 'action' }])).reviewRequired).toBe(false);
+ expect(groundedSourceCoverage(day('- 休んだ。'), []).reviewRequired).toBe(true);
+ const midDot = '読書・散歩';
+ expect(groundedSourceCoverage(day(midDot), evidence(midDot, [{ quote: '読書', kind: 'action' }, { quote: '散歩', kind: 'action' }])).reviewRequired).toBe(true);
+ const signedMinus = '-5点だった。';
+ expect(groundedSourceCoverage(day(signedMinus), evidence(signedMinus, [{ quote: '5点だった。', kind: 'observation' }])).reviewRequired).toBe(true);
+ const signedPlus = '+2kgだった。';
+ expect(groundedSourceCoverage(day(signedPlus), evidence(signedPlus, [{ quote: '2kgだった。', kind: 'observation' }])).reviewRequired).toBe(true);
+ expect(groundedSourceCoverage(day('・'), []).reviewRequired).toBe(true);
+});
 it('skips model calls for days containing only generated headings and empty memo placeholders', async () => {
  const logs = [
   day('# 2026-11-28\n\n_No memo provided_\n', '2026-11-28'),

@@ -419,3 +419,7 @@ node dist/index.js --resume-quote-review review.json
 ## `--advice-format text` の要確認抜粋表示（2026-12-29）
 
 `--advice-format text` の `## 要確認事項` で、日別の件数行に加えて未引用箇所および位置不明引用の抜粋を各最大10件まで表示する（超過時は残件数と `--advice-format json` の案内を表示）。JSON v2 出力・終了コード契約・抽出プロンプトは変更しない。
+
+## 行頭箇条書き記号のみの未引用ギャップ除外（2026-12-29）
+
+`--grounded-advice` の `groundedSourceCoverage` で、後続本文がある単位の先頭に残った箇条書き記号のみ（`・`/`•`/`-`/`*`/`+` と空白）を未引用ギャップから除外する。行全体が未引用の場合や文中の `・`、記号のみの行は除外しない。凍結済み `src/evidence-boundaries.ts`・抽出プロンプト・終了コード契約は変更しない。
