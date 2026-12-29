@@ -467,7 +467,7 @@ node dist/index.js --advice --advice-provider ollama --grounded-advice
 ollama ps
 ```
 
-既定の出力は JSON v2（`--advice-format json`）です。引用と要確認事項を端末で読むには次を実行します。どちらの形式でも終了コードは通常 0、要確認 2、処理エラー 1 です。
+既定の出力は JSON v2（`--advice-format json`）です。引用と要確認事項（未引用箇所・位置不明引用の抜粋を日別最大10件まで含む）を端末で読むには次を実行します。どちらの形式でも終了コードは通常 0、要確認 2、処理エラー 1 です。
 
 ```bash
 node dist/index.js --advice --advice-provider ollama --grounded-advice --advice-format text
