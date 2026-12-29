@@ -34,7 +34,22 @@ it('keeps all warnings and empty sections', () => {
     processingErrors: [{ date, error: 'failed' }],
   });
   for (const value of ['要確認あり', '## 日別の根拠引用\nなし', '[2026-01-01] 未引用箇所：2件、引用位置不明：1件',
-    'scope_invalid_response', '処理エラー：failed']) expect(text).toContain(value);
+    '  - 位置不明：雨', 'scope_invalid_response', '処理エラー：failed']) expect(text).toContain(value);
+});
+
+it('lists unquoted gap and ambiguous quote excerpts in text warnings up to 10 items per day', () => {
+  const manyGaps = Array.from({ length: 12 }, (_, i) => ({ quote: `抜粋${i + 1}\n続き` }));
+  const text = formatGroundedAdviceText({
+    ...base,
+    reviewRequired: true,
+    sourceCoverage: [{ date, reviewRequired: true, units: [{ gaps: manyGaps }], ambiguousQuotes: ['歩いた。'] }],
+  });
+  expect(text).toContain('- [2026-01-01] 未引用箇所：12件、引用位置不明：1件');
+  expect(text).toContain('  - 未引用：抜粋1 続き');
+  expect(text).toContain('  - 未引用：抜粋10 続き');
+  expect(text).not.toContain('  - 未引用：抜粋11');
+  expect(text).toContain('  - ほか未引用 2件（詳細は --advice-format json を参照）');
+  expect(text).toContain('  - 位置不明：歩いた。');
 });
 
 it.each([[], ['yaml'], ['--help']])('rejects invalid format %s', async value => {

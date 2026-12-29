@@ -87,11 +87,22 @@ export function formatGroundedAdviceText(output: Record<string, unknown>): strin
   section('自己評価', report.selfEvaluations.map(s => `- [${s.date}] ${s.statement}`));
   section('日別の根拠引用', [...days.keys()].sort().flatMap(date => ['### ' + date, ...days.get(date)!]));
 
+  const maxDetailItems = 10;
   const warnings: string[] = [];
   for (const day of report.sourceCoverage) {
+    const gapQuotes = day.units
+      .flatMap(unit => unit.gaps.map(gap => typeof gap?.quote === 'string' ? gap.quote.replace(/\r?\n/gu, ' ').trim() : ''))
+      .filter(Boolean);
     const gaps = day.units.reduce((sum, unit) => sum + unit.gaps.length, 0);
     if (day.reviewRequired || gaps || day.ambiguousQuotes.length) {
       warnings.push(`- [${day.date}] 未引用箇所：${gaps}件、引用位置不明：${day.ambiguousQuotes.length}件`);
+      for (const quote of gapQuotes.slice(0, maxDetailItems)) warnings.push(`  - 未引用：${quote}`);
+      if (gapQuotes.length > maxDetailItems) warnings.push(`  - ほか未引用 ${gapQuotes.length - maxDetailItems}件（詳細は --advice-format json を参照）`);
+      for (const quote of day.ambiguousQuotes.slice(0, maxDetailItems)) {
+        const line = quote.replace(/\r?\n/gu, ' ').trim();
+        if (line) warnings.push(`  - 位置不明：${line}`);
+      }
+      if (day.ambiguousQuotes.length > maxDetailItems) warnings.push(`  - ほか位置不明 ${day.ambiguousQuotes.length - maxDetailItems}件（詳細は --advice-format json を参照）`);
     }
   }
   for (const issue of report.reviewIssues) warnings.push(`- [${issue.date}] ${issue.reason}：${issue.error}`);

@@ -626,7 +626,7 @@ T20では質問者、T22では曖昧な主語を行為者とする可能性が�
 
 ## 根拠付き助言の表示形式
 
-`--advice --advice-provider ollama --grounded-advice` に限り `--advice-format json|text` を指定できる。既定は JSON v2。終了コード（正常 0、要確認 2、エラー 1）を判定後、text 指定時だけ検証済み引用を日付順に表示する。対話端末（`process.stderr.isTTY`）での実行時に限り、ログ本文を含まない日別の進捗（日付・件数・状態）を `stderr` へ出力する。非TTY実行時は `stderr` 出力を追加しない。
+`--advice --advice-provider ollama --grounded-advice` に限り `--advice-format json|text` を指定できる。既定は JSON v2。終了コード（正常 0、要確認 2、エラー 1）を判定後、text 指定時だけ検証済み引用を日付順に表示し、要確認事項では未引用箇所・位置不明引用の抜粋も日別最大10件まで併記する（超過分は件数と JSON 参照案内を表示）。対話端末（`process.stderr.isTTY`）での実行時に限り、ログ本文を含まない日別の進捗（日付・件数・状態）を `stderr` へ出力する。非TTY実行時は `stderr` 出力を追加しない。
 
 ## 引用の括弧確認（任意指定）
 
