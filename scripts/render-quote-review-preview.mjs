@@ -17,7 +17,7 @@ function restoreReport(text){
  for(const row of report.cases){
   const c=cases.find(c=>c.id===row?.id);
   if(!c||Object.hasOwn(next,c.id)||row.source!==c.source||row.quote!==c.quote||JSON.stringify(row.span)!==JSON.stringify(c.span)||JSON.stringify(row.candidates)!==JSON.stringify(c.candidates)||typeof row.partialQuoteIntended!=='boolean'||!['unreviewed','keep','hold',...c.candidates.map((_,i)=>'candidate-'+i)].includes(row.decision))throw Error('試用JSONのケースまたは判断が不正です');
-  next[c.id]={decision:row.decision,partialQuoteIntended:row.partialQuoteIntended};
+  next[c.id]={partialQuoteIntended:row.partialQuoteIntended,decision:row.decision};
  }
  Object.assign(decisions,next);restoreViews.forEach(update=>update());
 }

@@ -138,4 +138,7 @@ it('generated preview restores decisions atomically and rejects malformed trial 
  }
  const load=elements.get('load-file');load.files=[{text:async()=>'{'}];await load.listeners.change({target:load});expect(elements.get('load-status').textContent).toContain('現在の判断は保持');
  load.files=[{text:async()=>JSON.stringify(saved)}];await load.listeners.change({target:load});expect(elements.get('load-status').textContent).toContain('復元しました');
+ const serialize=()=>JSON.stringify({schemaVersion:1,kind:'quote-review-preview',simulated:true,cases:api.cases.map((c:any)=>({...c,...api.decisions[c.id]}))},null,2);
+ const fresh=JSON.stringify({schemaVersion:1,kind:'quote-review-preview',simulated:true,cases:api.cases.map((c:any)=>({...c,partialQuoteIntended:true,decision:'keep'}))},null,2);
+ expect(serialize()).toBe(fresh);
 });
