@@ -43,6 +43,10 @@ it('excludes only leading bullet-only gaps when the following text is present', 
  expect(groundedSourceCoverage(day('- 休んだ。'), []).reviewRequired).toBe(true);
  const midDot = '読書・散歩';
  expect(groundedSourceCoverage(day(midDot), evidence(midDot, [{ quote: '読書', kind: 'action' }, { quote: '散歩', kind: 'action' }])).reviewRequired).toBe(true);
+ const signedMinus = '-5点だった。';
+ expect(groundedSourceCoverage(day(signedMinus), evidence(signedMinus, [{ quote: '5点だった。', kind: 'observation' }])).reviewRequired).toBe(true);
+ const signedPlus = '+2kgだった。';
+ expect(groundedSourceCoverage(day(signedPlus), evidence(signedPlus, [{ quote: '2kgだった。', kind: 'observation' }])).reviewRequired).toBe(true);
  expect(groundedSourceCoverage(day('・'), []).reviewRequired).toBe(true);
 });
 it('skips model calls for days containing only generated headings and empty memo placeholders', async () => {

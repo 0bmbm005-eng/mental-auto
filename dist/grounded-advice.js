@@ -6,7 +6,7 @@ export function isNonContentLogLine(quote) {
     return isLogHeading(quote) || isEmptyMemoPlaceholder(quote);
 }
 export function isLeadingBulletGap(unit, gap) {
-    return gap.start === unit.start && gap.end < unit.end && /^\s*[・•\-*+]\s*$/u.test(gap.quote);
+    return gap.start === unit.start && gap.end < unit.end && /^\s*(?:[・•]\s*|[-*+]\s+)$/u.test(gap.quote);
 }
 /** Exclude generated empty-memo placeholder lines and leading bullet-only gaps from grounded-advice literal coverage. */
 export function groundedSourceCoverage(log, evidence) {
