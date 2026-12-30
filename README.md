@@ -436,11 +436,12 @@ node dist/index.js "夜のメモ"
 ```
 ## `--advice`
 
-`--advice` は直近3件の日次ログを読み込み、古い日付から順に表示します。
+`--advice` は既定で直近3件の日次ログを読み込み、古い日付から順に表示します。`--advice-days N`（1〜30の整数、`--advice` / `--mirror-advice` で利用可）を指定すると、直近N件へ件数を変えられます。
 ログの後には、変化、繰り返している感情やパターン、次の小さな行動を振り返るための質問を表示します。
 
 ```bash
 node dist/index.js --advice
+node dist/index.js --advice --advice-days 1
 ```
 
 ### Ollamaで振り返りを生成する

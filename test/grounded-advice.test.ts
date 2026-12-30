@@ -119,3 +119,40 @@ it('formats anonymous day-level progress lines and emits events for empty, ok, a
     { type: 'done', date: '2026-01-04', index: 4, total: 4, evidenceCount: 0, reviewRequired: true, error: true },
   ]);
 });
+
+it('limits recent logs with --advice-days for advice, mirror-advice, and preview', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'advice-days-'));
+  try {
+    mkdirSync(join(dir, 'logs'));
+    for (const d of ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']) {
+      writeFileSync(join(dir, 'logs', d + '.md'), `# ${d}\n\nメモ ${d}\n`);
+    }
+    const oneDay = await runCli(['--output-dir', dir, '--advice', '--advice-days', '1']);
+    expect(oneDay.adviceContent).toContain('# 2026-01-04');
+    expect(oneDay.adviceContent).not.toContain('# 2026-01-03');
+
+    const fourDays = await runCli(['--output-dir', dir, '--advice', '--advice-days', '5']);
+    expect(fourDays.adviceContent).toContain('# 2026-01-01');
+    expect(fourDays.adviceContent).toContain('# 2026-01-04');
+
+    const previewOne = await runCli(['--output-dir', dir, '--advice', '--advice-days', '1', '--advice-provider', 'ollama', '--preview-advice']);
+    expect(previewOne.advicePreviewContent).toContain('2026-01-04');
+    expect(previewOne.advicePreviewContent).not.toContain('2026-01-03');
+
+    await runCli(['--output-dir', dir, '--sync-mirrors']);
+    const mirrorTwo = await runCli(['--output-dir', dir, '--mirror-advice', '--advice-days', '2']);
+    expect(mirrorTwo.adviceContent).toContain('# 2026-01-03');
+    expect(mirrorTwo.adviceContent).toContain('# 2026-01-04');
+    expect(mirrorTwo.adviceContent).not.toContain('# 2026-01-02');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+it.each([undefined, '0', '-1', '31', '1.5', 'abc', '--help'])('rejects invalid --advice-days %j', async value => {
+  await expect(runCli(['--advice', '--advice-days', ...(value !== undefined ? [value] : [])])).rejects.toThrow('--advice-days');
+});
+
+it('rejects duplicate or standalone --advice-days', async () => {
+  await expect(runCli(['--advice', '--advice-days', '1', '--advice-days', '2'])).rejects.toThrow('Duplicate --advice-days');
+  await expect(runCli(['--advice-days', '2'])).rejects.toThrow('--advice-days requires --advice or --mirror-advice');
+  await expect(runCli(['--stats', '--advice-days', '2'])).rejects.toThrow('--advice-days requires --advice or --mirror-advice');
+});
