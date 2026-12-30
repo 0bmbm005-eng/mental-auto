@@ -130,11 +130,18 @@ const MONTH_PATTERN = /^(\d{4})-(\d{2})$/;
 const WEEK_PATTERN = /^(\d{4})-W(\d{2})$/;
 const MOBILE_IMPORT_PATTERN = /^(\d{4}-\d{2}-\d{2})\.md$/;
 const MOBILE_NOTES_HEADING = "## Mobile notes";
-const ADVICE_QUESTIONS = [
-    "この3件のログの間で、何が変化しましたか？",
+const ADVICE_FOLLOWUP_QUESTIONS = [
     "繰り返し現れている感情やパターンはありますか？",
     "次にできる小さな行動は何ですか？",
 ];
+function getAdviceQuestions(logCount) {
+    const firstQuestion = logCount === 1
+        ? "このログの中で、気づいたことや変化はありますか？"
+        : logCount >= 2
+            ? `この${logCount}件のログの間で、何が変化しましたか？`
+            : "最近のログを振り返って、気づいたことや変化はありますか？";
+    return [firstQuestion, ...ADVICE_FOLLOWUP_QUESTIONS];
+}
 export const ADVICE_DAILY_EXTRACTION_JSON_SCHEMA = {
     type: "array",
     items: {
@@ -1062,7 +1069,7 @@ export function buildAdviceInput(logs, sanitized = false) {
         schemaVersion: 1,
         logCount: logs.length,
         logs: logs.map((log) => ({ ...log })),
-        questions: [...ADVICE_QUESTIONS],
+        questions: getAdviceQuestions(logs.length),
         sanitized,
     };
 }
@@ -1560,7 +1567,7 @@ export function formatAdviceInput(logContents) {
         "",
         "# Reflection questions",
         "",
-        ...ADVICE_QUESTIONS.map((question) => `- ${question}`),
+        ...getAdviceQuestions(logContents.length).map((question) => `- ${question}`),
     ].join("\n");
 }
 export function formatMonthlyTrendSummary(monthlyTrend) {

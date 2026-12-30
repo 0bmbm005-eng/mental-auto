@@ -130,20 +130,24 @@ it('limits recent logs with --advice-days for advice, mirror-advice, and preview
     const oneDay = await runCli(['--output-dir', dir, '--advice', '--advice-days', '1']);
     expect(oneDay.adviceContent).toContain('# 2026-01-04');
     expect(oneDay.adviceContent).not.toContain('# 2026-01-03');
+    expect(oneDay.adviceContent).toContain('- このログの中で、気づいたことや変化はありますか？');
 
     const fourDays = await runCli(['--output-dir', dir, '--advice', '--advice-days', '5']);
     expect(fourDays.adviceContent).toContain('# 2026-01-01');
     expect(fourDays.adviceContent).toContain('# 2026-01-04');
+    expect(fourDays.adviceContent).toContain('- この4件のログの間で、何が変化しましたか？');
 
     const previewOne = await runCli(['--output-dir', dir, '--advice', '--advice-days', '1', '--advice-provider', 'ollama', '--preview-advice']);
     expect(previewOne.advicePreviewContent).toContain('2026-01-04');
     expect(previewOne.advicePreviewContent).not.toContain('2026-01-03');
+    expect(previewOne.advicePreviewContent).toContain('このログの中で、気づいたことや変化はありますか？');
 
     await runCli(['--output-dir', dir, '--sync-mirrors']);
     const mirrorTwo = await runCli(['--output-dir', dir, '--mirror-advice', '--advice-days', '2']);
     expect(mirrorTwo.adviceContent).toContain('# 2026-01-03');
     expect(mirrorTwo.adviceContent).toContain('# 2026-01-04');
     expect(mirrorTwo.adviceContent).not.toContain('# 2026-01-02');
+    expect(mirrorTwo.adviceContent).toContain('- この2件のログの間で、何が変化しましたか？');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
