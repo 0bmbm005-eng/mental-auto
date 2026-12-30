@@ -75,6 +75,7 @@ Options:
   --diag-stdout       Emit anonymous daily JSONL only (requires --grounded-advice)
   --split-v2-on-overflow  Split dense grounded days or retry on Ollama overflow
   --advice-format <json|text>  Grounded Ollama advice output (default: json)
+  --advice-days N     Number of recent logs for --advice/--mirror-advice (1-30, default: 3)
   --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
   --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
   --advice            Show the three most recent logs and reflection questions
@@ -714,6 +715,7 @@ function parseArgs(
   partialQuoteCases: string[];
   quoteReviewOutput: string | null;
   adviceFormat: 'json' | 'text';
+  adviceDays: number;
   groundedAdvice: boolean;
   splitV2OnOverflow: boolean;
   mirrorSource: boolean;
@@ -744,6 +746,7 @@ function parseArgs(
   const partialQuoteCases: string[] = [];
   let quoteReviewOutput: string | null = null;
   let adviceFormat: 'json' | 'text' | undefined;
+  let adviceDays: number | undefined;
   let explicitAdvice = false;
   let groundedAdvice = false;
   let splitV2OnOverflow = false;
@@ -802,6 +805,14 @@ function parseArgs(
       const value = args[++index];
       if (value !== "json" && value !== "text") throw new Error("--advice-format expects json or text");
       adviceFormat = value;
+      continue;
+    }
+    if (arg === "--advice-days") {
+      if (adviceDays !== undefined) throw new Error("Duplicate --advice-days");
+      const value = args[++index];
+      if (!value || !/^[1-9]\d*$/u.test(value) || Number(value) > 30)
+        throw new Error("--advice-days expects an integer between 1 and 30");
+      adviceDays = Number(value);
       continue;
     }
     if (arg === "--grounded-advice") { groundedAdvice = true; continue; }
@@ -991,6 +1002,7 @@ function parseArgs(
       throw new Error('Mode cannot be combined with --memo or --date');
     if ((candidateInput || syncMirror || mirrorSource || groundedAdvice) && memoParts.length) throw new Error("Mode cannot be combined with memo arguments");
     if (modeCount > 1) throw new Error("Choose only one CLI mode");
+    if (adviceDays !== undefined && !advice) throw new Error("--advice-days requires --advice or --mirror-advice");
     if (splitV2OnOverflow && (!groundedAdvice || !advice || adviceProvider !== "ollama"))
       throw new Error("--split-v2-on-overflow requires --advice --grounded-advice --advice-provider ollama");
     if (groundedAdvice && (!advice || adviceProvider !== "ollama" || previewAdvice || experimentalPatterns))
@@ -1009,6 +1021,7 @@ function parseArgs(
     previewAdvice,
     experimentalPatterns,
     adviceFormat: adviceFormat ?? "json",
+    adviceDays: adviceDays ?? 3,
     candidateInput, runSelection, focusSelection, reviewSelection, reviewQuoteSelection, partialQuoteIntended, partialQuoteCases, quoteReviewOutput, splitV2OnOverflow, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
     safeShareInput,
     importMobilePath,
@@ -1995,7 +2008,7 @@ export async function runCli(
 }
 
   if (parsed.advice) {
-    const recentLogs = (await readDailySources(parsed.outputDir, parsed.mirrorSource)).slice(-3);
+    const recentLogs = (await readDailySources(parsed.outputDir, parsed.mirrorSource)).slice(-parsed.adviceDays);
     if (!recentLogs.length) throw new Error("No logs found for advice");
     const recentFileNames = recentLogs.map(log => log.date + ".md");
     const recentLogContents = recentLogs.map(log => log.content);

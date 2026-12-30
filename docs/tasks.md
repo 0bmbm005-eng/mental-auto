@@ -423,3 +423,7 @@ node dist/index.js --resume-quote-review review.json
 ## 行頭箇条書き記号のみの未引用ギャップ除外（2026-12-29）
 
 `--grounded-advice` の `groundedSourceCoverage` で、後続本文がある単位の先頭に残った箇条書き記号のみ（`・`/`•`/`-`/`*`/`+` と空白）を未引用ギャップから除外する。行全体が未引用の場合や文中の `・`、記号のみの行は除外しない。凍結済み `src/evidence-boundaries.ts`・抽出プロンプト・終了コード契約は変更しない。
+
+## 振り返り対象日数の指定 `--advice-days`（2026-12-30）
+
+`--advice` / `--mirror-advice` に `--advice-days N`（1〜30の整数、既定 3）を追加。AI なし助言・Ollama 助言（JSON v1 / `--grounded-advice` / `--preview-advice`）で直近 N 日分を対象にできる。重複指定・範囲外・他モード単独指定はエラーとする。
