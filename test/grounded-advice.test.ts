@@ -160,3 +160,33 @@ it('rejects duplicate or standalone --advice-days', async () => {
   await expect(runCli(['--advice-days', '2'])).rejects.toThrow('--advice-days requires --advice or --mirror-advice');
   await expect(runCli(['--stats', '--advice-days', '2'])).rejects.toThrow('--advice-days requires --advice or --mirror-advice');
 });
+
+it('writes --advice-output as a new 0600 file and refuses existing files or missing parents before model calls', async () => {
+  const { readFileSync, statSync } = await import('node:fs');
+  const dir = mkdtempSync(join(tmpdir(), 'advice-output-'));
+  try {
+    mkdirSync(join(dir, 'logs'));
+    writeFileSync(join(dir, 'logs', '2026-01-01.md'), '# 2026-01-01\n\n歩いた。\n');
+    const outFile = join(dir, 'advice.txt');
+    const result = await runCli(['--output-dir', dir, '--advice', '--advice-days', '1', '--advice-output', outFile]);
+    expect(readFileSync(outFile, 'utf8')).toBe(result.adviceContent + '\n');
+    if (process.platform !== 'win32') expect(statSync(outFile).mode & 0o777).toBe(0o600);
+
+    const provider = vi.fn();
+    await expect(runCli(['--output-dir', dir, '--advice', '--advice-provider', 'ollama', '--advice-output', outFile], { adviceProvider: provider }))
+      .rejects.toThrow('already exists');
+    expect(provider).not.toHaveBeenCalled();
+
+    await expect(runCli(['--output-dir', dir, '--advice', '--advice-output', join(dir, 'missing', 'out.txt')]))
+      .rejects.toThrow('Parent directory does not exist');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+it('rejects invalid, duplicate, standalone, or preview-combined --advice-output', async () => {
+  await expect(runCli(['--advice', '--advice-output'])).rejects.toThrow('Missing value for --advice-output');
+  await expect(runCli(['--advice', '--advice-output', '--stats'])).rejects.toThrow('Missing value for --advice-output');
+  await expect(runCli(['--advice', '--advice-output', 'a.txt', '--advice-output', 'b.txt'])).rejects.toThrow('Duplicate --advice-output');
+  await expect(runCli(['--advice-output', 'a.txt'])).rejects.toThrow('--advice-output requires --advice or --mirror-advice');
+  await expect(runCli(['--advice', '--advice-provider', 'ollama', '--preview-advice', '--advice-output', 'a.txt']))
+    .rejects.toThrow('--advice-output cannot be combined with --preview-advice');
+});
