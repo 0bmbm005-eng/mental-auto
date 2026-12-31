@@ -1,6 +1,16 @@
 # tasks.md
 
-## 現在の状況（2026-12-17整理）
+## 現在の状況（2026-12-31 年末整理）
+
+PR #18〜#30 まで `main` へ統合済み（直近 `366b8867`）。`npm audit` は全重大度 0件、Open Issue 0件・Open PR 0件。12月18日以降の主な完了事項は次のとおり（詳細は各日の[開発ノート](development-notes/2026-12-30.md)等を参照）：
+
+- **診断・分割・根拠付き助言の安定化（PR #20〜#23）**：`trial_diag_v4`・`--split-v2-on-overflow`（句点密度ファストパス＋重複除外）・`--advice-format text` を実装し `main` 統合済み。
+- **引用括弧確認・確認JSON出力・再開機能（PR #24・#28）**：任意指定の `--review-quote-selection`・`--partial-quote-intended` / `--partial-quote-case`・`--quote-review-output`・`--resume-quote-review` を実装・統合。オフライン過剰保留確認（保存済み `selectedQuote` 7,027件で 0件、実ログ行単位 0.08%）、試用画面の不正 JSON 10パターン検証と復元後再保存 JSON のキー順統一・バイト完全一致まで完了。本人限定サイト（`sites/quote-review-mobile`）は Version 2（`0d3b608`）再配信と iPhone 実機確認を利用者確認済み（キー順統一反映の `64d9b4c` はローカルコミット済み・再配信は任意）。
+- **日常利用の使い勝手改善（PR #25〜#30・本日分）**：空メモプレースホルダー `_No memo provided_` 単独行の除外と空メモ日モデル送信スキップ、対話端末（TTY）での匿名 `stderr` 進捗表示、`--advice-format text` の要確認抜粋表示（日別最大10件）、行頭箇条書き記号のみの未引用ギャップ除外（数値符号は保持）、`--advice-days N`（1〜30日）および振り返り質問件数の動的整合、`--advice-output FILE`（排他新規作成 0600・送信前チェック）を整備。
+
+残る任意・外部確認項目は、公開版26（`sites/annotation-tap`）の重なる別解修正後の iPhone 実機確認、必要時の `sites/quote-review-mobile`（`64d9b4c`）再配信、および未知入力全般の意味品質・第三者独立評価（自動必須化しない）。
+
+## 過去の状況（2026-12-17整理）
 
 PR #17はmainへ統合済み（`cdf0c4bf`）、統合後CIも成功。レビューで見つかった重なる別解の取消問題は `565b1a74` で修正し、全399テストとPRのCIが成功した。公開サイトは修正を含むversion 26へ更新済み（Sitesソース `da3d467c`、環境設定revision 4）。詳細は[本日の最終記録](development-notes/2026-12-17.md)を参照する。
 
@@ -426,4 +436,8 @@ node dist/index.js --resume-quote-review review.json
 
 ## 振り返り対象日数の指定 `--advice-days`（2026-12-30）
 
-`--advice` / `--mirror-advice` に `--advice-days N`（1〜30の整数、既定 3）を追加。AI なし助言・Ollama 助言（JSON v1 / `--grounded-advice` / `--preview-advice`）で直近 N 日分を対象にできる。重複指定・範囲外・他モード単独指定はエラーとする。
+`--advice` / `--mirror-advice` に `--advice-days N`（1〜30の整数、既定 3）を追加。AI なし助言・Ollama 助言（JSON v1 / `--grounded-advice` / `--preview-advice`）で直近 N 日分を対象にできる。重複指定・範囲外・他モード単独指定はエラーとする。振り返り質問の先頭文言も実ログ件数（1件／N件／0件）に合わせて動的に整合する。
+
+## 振り返り出力のファイル保存 `--advice-output`（2026-12-31）
+
+`--advice` / `--mirror-advice` に `--advice-output FILE` を追加。出力内容を排他新規作成（`wx`・権限 0600・上書き不可）で保存する。親ディレクトリ不在・既存ファイル存在はモデル送信前に拒否し、`--preview-advice` との併用はエラーとする。stdout 出力と終了コード契約は維持する。

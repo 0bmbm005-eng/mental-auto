@@ -4,7 +4,7 @@ import { writeQuoteReviewReport } from './quote-review-report.js';
 import { sourceUnits } from './advice-audit.js';
 import { DEFAULT_SPLIT_V2_CONFIG, planSpanChunksV2, unitsToCandidateSpans, sliceChunkContent, mapEvidenceToExtractedItems } from './span-split-v2.js';
 import { DAILY_MODEL, DAILY_BATCH, readingExamples, needsReadingReview, readingRequest, readingKind } from './reading-review.js';
-import { copyFile, lstat, mkdir, readFile, readdir, unlink, stat, writeFile, } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readFile, readdir, open, unlink, stat, writeFile, } from "node:fs/promises";
 import { constants } from "node:fs";
 import { candidatePipeline } from "./candidate-pipeline.js";
 import { commitMobileTransaction, recoverMobileTransaction } from "./mobile-transaction.js";
@@ -63,6 +63,7 @@ Options:
   --split-v2-on-overflow  Split dense grounded days or retry on Ollama overflow
   --advice-format <json|text>  Grounded Ollama advice output (default: json)
   --advice-days N     Number of recent logs for --advice/--mirror-advice (1-30, default: 3)
+  --advice-output FILE Write advice output to a new private file (0600, no overwrite)
   --grounded-advice   Use verbatim daily evidence with Ollama advice (JSON v2)
   --mask-terms FILE   Mask literal strings from a JSON array with safe-share/sanitize-advice
   --advice            Show the three most recent logs and reflection questions
@@ -542,6 +543,7 @@ function parseArgs(args) {
     let quoteReviewOutput = null;
     let adviceFormat;
     let adviceDays;
+    let adviceOutput = null;
     let explicitAdvice = false;
     let groundedAdvice = false;
     let splitV2OnOverflow = false;
@@ -633,6 +635,15 @@ function parseArgs(args) {
             if (!value || !/^[1-9]\d*$/u.test(value) || Number(value) > 30)
                 throw new Error("--advice-days expects an integer between 1 and 30");
             adviceDays = Number(value);
+            continue;
+        }
+        if (arg === "--advice-output") {
+            if (adviceOutput !== null)
+                throw new Error("Duplicate --advice-output");
+            const value = args[++index];
+            if (!value || value.startsWith("--"))
+                throw new Error("Missing value for --advice-output");
+            adviceOutput = value;
             continue;
         }
         if (arg === "--grounded-advice") {
@@ -823,6 +834,10 @@ function parseArgs(args) {
             throw new Error("Choose only one CLI mode");
         if (adviceDays !== undefined && !advice)
             throw new Error("--advice-days requires --advice or --mirror-advice");
+        if (adviceOutput !== null && !advice)
+            throw new Error("--advice-output requires --advice or --mirror-advice");
+        if (adviceOutput !== null && previewAdvice)
+            throw new Error("--advice-output cannot be combined with --preview-advice");
         if (splitV2OnOverflow && (!groundedAdvice || !advice || adviceProvider !== "ollama"))
             throw new Error("--split-v2-on-overflow requires --advice --grounded-advice --advice-provider ollama");
         if (groundedAdvice && (!advice || adviceProvider !== "ollama" || previewAdvice || experimentalPatterns))
@@ -843,6 +858,7 @@ function parseArgs(args) {
         experimentalPatterns,
         adviceFormat: adviceFormat ?? "json",
         adviceDays: adviceDays ?? 3,
+        adviceOutput,
         candidateInput, runSelection, focusSelection, reviewSelection, reviewQuoteSelection, partialQuoteIntended, partialQuoteCases, quoteReviewOutput, splitV2OnOverflow, groundedAdvice, mirrorSource, syncMirror, maskTermsPath,
         safeShareInput,
         importMobilePath,
@@ -1714,6 +1730,14 @@ export async function runCli(args = process.argv.slice(2), dependencies = {}) {
         };
     }
     if (parsed.advice) {
+        const adviceOutputPath = parsed.adviceOutput !== null ? resolve(parsed.adviceOutput) : null;
+        if (adviceOutputPath !== null) {
+            const parentInfo = await stat(dirname(adviceOutputPath)).catch(() => null);
+            if (!parentInfo?.isDirectory())
+                throw new Error(`Parent directory does not exist: ${dirname(adviceOutputPath)}`);
+            if (await lstat(adviceOutputPath).then(() => true, () => false))
+                throw new Error(`Advice output file already exists: ${adviceOutputPath}`);
+        }
         const recentLogs = (await readDailySources(parsed.outputDir, parsed.mirrorSource)).slice(-parsed.adviceDays);
         if (!recentLogs.length)
             throw new Error("No logs found for advice");
@@ -1751,6 +1775,19 @@ export async function runCli(args = process.argv.slice(2), dependencies = {}) {
         }
         else {
             adviceContent = formatAdviceInput(recentLogContents);
+        }
+        if (adviceOutputPath !== null && adviceContent !== null) {
+            const payload = adviceContent.endsWith("\n") ? adviceContent : adviceContent + "\n";
+            const file = await open(adviceOutputPath, "wx", 0o600);
+            try {
+                await file.writeFile(payload, "utf8");
+            }
+            catch (error) {
+                await file.close().catch(() => { });
+                await unlink(adviceOutputPath).catch(() => { });
+                throw error;
+            }
+            await file.close();
         }
         return {
             filePath: null,
